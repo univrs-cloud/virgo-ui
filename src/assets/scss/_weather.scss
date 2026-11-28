@@ -7,6 +7,7 @@
 	--tsm: 1;
 	--ths: var(--bgh), calc(var(--bgs) * var(--tsm));
 	--color-text-highlight: hsl(var(--ths), calc(var(--scheme) var(--cm) * 85%));
+	--color-text-subdue: hsl(var(--ths), calc(var(--scheme) var(--cm) * 35%));
 }
 
 .widget-small-content-bounds {
@@ -48,7 +49,8 @@
 	position: absolute;
 	content: '°';
 	left: 100%;
-	color: var(--color-text-highlight);
+	color: var(--color-text-subdue);
+	margin-left: 0.08rem;
 }
 
 .weather-column-value.weather-column-value-negative::before {

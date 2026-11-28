@@ -340,7 +340,7 @@ const render = (state) => {
 
 	const timeOfDay = (state.weather.current_weather.time > state.weather.daily.sunrise[0] && state.weather.current_weather.time < state.weather.daily.sunset[0] ? 'day' : 'night');
 	const weather = weatherCondition(state.weather.current_weather.weathercode, timeOfDay);
-	weather.temperature = `${state.weather.current_weather.temperature?.toFixed(0)} ${state.weather.current_weather_units.temperature}`;
+	weather.temperature = `${Math.round(state.weather.current_weather.temperature)} ${state.weather.current_weather_units.temperature}`;
 	morphdom(
 		container,
 		weatherTemplate({ weather })
