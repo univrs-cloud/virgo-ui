@@ -72,7 +72,7 @@ const render = async (state) => {
 				import('node/peer_requests'),
 				import('node/session'),
 				import('node/favicon'),
-				...(isAdmin ? [] : [import('node/maintenance')])
+				...(isAdmin ? [import('node/terminal')] : [import('node/maintenance')])
 			]);
 			const { modulesLoaded } = await import('node/modules');
 			await modulesLoaded;

@@ -2,7 +2,7 @@ import page from 'page';
 
 const header = document.querySelector('header');
 const main = document.querySelector('main');
-const drawer = document.querySelector('.drawer');
+const drawer = document.querySelector('.menu-drawer');
 const drawerInstance = bootstrap.Drawer.getOrCreateInstance(drawer);
 
 // Auth / MFA screens: each module exports mount(ctx) and renders a full-page card into <main>.
@@ -35,8 +35,8 @@ const showApp = (moduleName) => async (ctx) => {
 	await ensureAppShell();
 	ctx.module = moduleName;
 	await loadModule(moduleName);
-	_.each(document.querySelectorAll(':is(header, .drawer) .nav-link.active'), (element) => { element.classList.remove('active'); });
-	_.each(document.querySelectorAll(`:is(header, .drawer) .nav-link[href="${ctx.pathname}"]`), (element) => { element.classList.add('active'); });
+	_.each(document.querySelectorAll(':is(header, .menu-drawer) .nav-link.active'), (element) => { element.classList.remove('active'); });
+	_.each(document.querySelectorAll(`:is(header, .menu-drawer) .nav-link[href="${ctx.pathname}"]`), (element) => { element.classList.add('active'); });
 	const modules = main.querySelector('.modules');
 	_.each(modules.querySelectorAll(':scope > div'), (element) => { element.classList.add('d-none'); });
 	const moduleElement = modules.querySelector(`#${moduleName}`);
@@ -106,7 +106,7 @@ const navigate = (event) => {
 		return;
 	}
 
-	if (!_.isNull(navLink.closest('.drawer'))) {
+	if (!_.isNull(navLink.closest('.menu-drawer'))) {
 		drawerInstance?.hide();
 	}
 };

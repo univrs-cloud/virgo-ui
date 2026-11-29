@@ -9,7 +9,7 @@ const UPDATE_PATH = '/system-update';
 let hasEnteredUpdate = false;
 
 const header = document.querySelector('header');
-const drawer = document.querySelector('.drawer');
+const drawer = document.querySelector('.menu-drawer');
 const drawerInstance = bootstrap.Drawer.getOrCreateInstance(drawer);
 
 initNodeView();
@@ -19,8 +19,8 @@ const showPage = (ctx) => {
 
 	windowService.background();
 	_.each(document.querySelectorAll('header .navbar .nav'), (nav) => { nav.dataset.module = module; });
-	_.each(document.querySelectorAll(':is(header, .drawer) .nav-link.active'), (element) => { element.classList.remove('active'); });
-	_.each(document.querySelectorAll(`:is(header, .drawer) .nav-link[href="/${module}"]`), (element) => { element.classList.add('active'); });
+	_.each(document.querySelectorAll(':is(header, .menu-drawer) .nav-link.active'), (element) => { element.classList.remove('active'); });
+	_.each(document.querySelectorAll(`:is(header, .menu-drawer) .nav-link[href="/${module}"]`), (element) => { element.classList.add('active'); });
 	
 	_.each(document.querySelectorAll('.modules > div'), (element) => { element.classList.add('d-none') });
 	
@@ -35,7 +35,7 @@ const navigate = (event) => {
 		return;
 	}
 
-	if (!_.isNull(navLink.closest('.drawer'))) {
+	if (!_.isNull(navLink.closest('.menu-drawer'))) {
 		drawerInstance?.hide();
 	}
 };

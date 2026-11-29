@@ -158,7 +158,7 @@ header {
 	}
 }
 header,
-.drawer {
+.menu-drawer {
 	.nav-title {
 		color: var(--shell-fg-muted);
 		font-weight: 500;
@@ -243,7 +243,7 @@ div:not(.navbar) .nav-pills {
 		}
 	}
 }
-.drawer {
+.menu-drawer {
 	background-color: color-mix(in oklch, var(--app-bg) 96%, transparent);
 	backdrop-filter: blur(6px) grayscale(0.8);
 	.navbar-nav {
@@ -252,17 +252,34 @@ div:not(.navbar) .nav-pills {
 		--nav-link-border-width: 0;
 	}
 }
-.drawer-header {
+.menu-drawer .drawer-header {
 	--drawer-padding-x: 0.575rem;
 	--navbar-toggler-font-size: 1.25rem;
 	--navbar-toggler-padding-y: #{map.get($spacers, 1)};
 	--navbar-toggler-padding-x: #{map.get($spacers, 4)};
 	box-shadow: 0 -0.5rem 0.5rem -0.5rem var(--bar-shadow-color);
 }
-.drawer-title {
+.menu-drawer .drawer-title {
 	line-height: 1.15;
 }
-.drawer:not(.hiding)::backdrop {
+.terminal-drawer {
+	--drawer-inset: var(--panel-inset);
+	--drawer-height: calc((100dvh - var(--panel-inset) * 2) / 3);
+	--drawer-border-radius: var(--radius-7);
+	--drawer-bg: var(--black);
+	inset: auto var(--panel-inset) var(--panel-inset) var(--menu-width);
+	&.maximized {
+		--drawer-height: calc(100dvh - var(--panel-inset) * 2);
+	}
+	.terminal-icon {
+		width: 1.25rem;
+	}
+	&:not(.maximized) .restore-terminal,
+	&.maximized .maximize-terminal {
+		display: none;
+	}
+}
+.menu-drawer:not(.hiding)::backdrop {
 	backdrop-filter: blur(6px) grayscale(0.8);
 	background-color: transparent;
 	background-image: linear-gradient(to bottom right, color-mix(in oklch, var(--black) 20%, transparent), color-mix(in oklch, var(--black) 10%, transparent));
@@ -485,7 +502,7 @@ html:not(:has(head > base[href="/"])) {
 			}
 		}
 	}
-	.drawer {
+	.menu-drawer {
 		.navbar-nav {
 			.nav-link {
 				padding-top: map.get($spacers, 4);

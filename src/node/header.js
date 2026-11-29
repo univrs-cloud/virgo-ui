@@ -41,7 +41,7 @@ const setStorageProblems = (state) => {
 
 const renderNavigation = () => {
 	const newNav = `<div>${navigationTemplate({ active: page.current, systemUpdates, hasAppUpdates, hasStorageProblems, isStorageFull })}</div>`;
-	_.each(document.querySelectorAll('header .navbar .nav, .drawer .navbar-nav'), (nav) => {
+	_.each(document.querySelectorAll('header .navbar .nav, .menu-drawer .navbar-nav'), (nav) => {
 		morphdom(
 			nav,
 			newNav,
@@ -123,8 +123,8 @@ const renderNodePicker = (state) => {
 	const currentNodeLabel = currentNode?.name || currentNode?.nodeId || '';
 	const currentNodeTitle = _.join(_.compact([currentNodeLabel, _.toLower(currentNode?.domainName)]), ' · ');
 	document.title = (currentNodeTitle || 'univrs');
-	_.each(document.querySelectorAll('header .navbar > .nodes, .drawer .drawer-title'), (container) => {
-		const isDrawer = !_.isNull(container.closest('.drawer'));
+	_.each(document.querySelectorAll('header .navbar > .nodes, .menu-drawer .drawer-title'), (container) => {
+		const isDrawer = !_.isNull(container.closest('.menu-drawer'));
 		morphdom(container, `<div>${nodePickerTemplate({ nodes: state.nodes, currentNodeLabel, currentNodeTitle, currentNodeId: nodeId, isDrawer })}</div>`, { childrenOnly: true });
 	});
 };

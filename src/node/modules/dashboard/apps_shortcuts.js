@@ -2,7 +2,6 @@ import appsEmptyPartial from 'node/modules/dashboard/partials/apps_empty.html';
 import categoryPartial from 'node/modules/dashboard/partials/category.html';
 import appPartial from 'node/modules/dashboard/partials/app.html';
 import shortcutPartial from 'node/modules/dashboard/partials/shortcut.html';
-import terminalPartial from 'node/modules/dashboard/partials/terminal.html';
 import * as appService from 'node/modules/dashboard/services/app';
 import * as windowService from 'node/services/window';
 import Sortable from 'sortablejs';
@@ -11,7 +10,6 @@ const appsEmptyTemplate = _.template(appsEmptyPartial);
 const categorySomething = _.template(categoryPartial);
 const appTemplate = _.template(appPartial);
 const shortcutTemplate = _.template(shortcutPartial);
-const terminalTemplate = _.template(terminalPartial);
 const container = document.querySelector('#apps-shortcuts');
 let sortable = null;
 let cards = [];
@@ -59,13 +57,12 @@ const toggleOrder = (event) => {
 		animation: 150,
 		draggable: '.col',
 		handle: '.card',
-		filter: '[data-type="terminal"]',
 		onStart: (event) => {
 			event.item.style.opacity = '0.5';
 		},
 		onEnd: (event) => {
 			event.item.style.opacity = '1';
-			cards = _.reject(_.map(Array.from(event.to.children), (col) => { return col.querySelector('.card'); }), (card) => { return _.toLower(card.dataset.type) === 'terminal'; });
+			cards = _.map(Array.from(event.to.children), (col) => { return col.querySelector('.card'); });
 		}
 	});
 };
@@ -126,9 +123,6 @@ const render = (state) => {
 				}
 				if (entity.type === 'shortcut') {
 					return shortcutTemplate({ shortcut: entity });
-				}
-				if (entity.type === 'terminal') {
-					return terminalTemplate();
 				}
 				return '';
 			}), '');
