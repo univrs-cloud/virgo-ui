@@ -34,7 +34,11 @@ textarea {
 .form-control {
 	&[readonly],
 	&.form-adorn:has(> .form-ghost[readonly]) {
-		background-color: var(--bg-2);
+		background-color: var(--control-disabled-bg);
+	}
+	&[readonly],
+	> .form-ghost[readonly] {
+		color: var(--control-disabled-color);
 	}
 }
 
