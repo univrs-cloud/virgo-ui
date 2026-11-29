@@ -5,7 +5,6 @@ import { createSubscription, storeAttach } from 'libs/services/module_store_subs
 
 // The node installs these itself once the pool is ready; this step only watches them arrive.
 const CORE_APPS = [
-	{ name: 'wetty', title: 'Terminal', description: 'Opens a shell on this node from the browser' },
 	{ name: 'authelia', title: 'Authelia', description: 'Owns the accounts everything else signs in with' },
 	{ name: 'traefik', title: 'Traefik', description: 'Answers on this node\'s name and routes to its apps' }
 ];

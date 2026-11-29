@@ -54,7 +54,7 @@ export class WindowManager extends LitElement {
 		}
 
 		const url = String(options.url ?? '').toLowerCase();
-		const existing = this.windows.find((item) => { return url !== '' && item.dataset.url === url; });
+		const existing = this.windows.find((item) => { return (url !== '' && item.dataset.url === url) || (options.content && item.contains(options.content)); });
 		if (existing) {
 			existing.restore();
 			return existing;
@@ -80,6 +80,9 @@ export class WindowManager extends LitElement {
 		if (options.url) {
 			item.dataset.url = url;
 			item.dataset.src = options.url;
+		}
+		if (options.content) {
+			item.append(options.content);
 		}
 		this.append(item);
 		this.#load(item);

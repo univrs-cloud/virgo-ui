@@ -73,6 +73,7 @@ function composeDashboardApps(properties) {
 				urls: Docker.composeUrlFromLabels(containers)
 			};
 		}));
+		apps = _.concat(apps, { type: 'terminal', id: 'terminal', category: 'System', order: 0 });
 	}
 	apps = _.groupBy(apps, 'category');
 	const orderedCategoryNames = _.sortBy(_.keys(apps), [
