@@ -1,6 +1,9 @@
 <u-input
 	<%if (env.readonly) {%>
 		class="env-field"
+		readonly
+	<%} else if (env.disabled) {%>
+		class="env-field"
 		disabled
 	<%} else {%>
 		class="env-field env-<%-_.toLower(env.name)%>"
@@ -22,6 +25,3 @@
 		<span slot="suffix"><%-suffix%></span>
 	<%}%>
 </u-input>
-<%if (env.readonly && !isManaged) {%>
-	<input type="hidden" name="<%-env.name%>" value="<%-env?.default || ''%>">
-<%}%>

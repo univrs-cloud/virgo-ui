@@ -135,9 +135,11 @@ const render = (event) => {
 
 		if (env?.type === 'text') {
 			const isManaged = (_.toLower(app.name) === 'pihole' && env.name.toLowerCase() === 'ingress_ip');
+			const isDisabled = isManaged || (editedApp && (env.editable !== true || isGated(env)));
 			env = {
 				...env,
-				readonly: env.readonly === true || isGated(env) || isManaged || (editedApp && env.editable !== true)
+				disabled: isDisabled,
+				readonly: !editedApp && !isDisabled && (env.readonly === true || isGated(env))
 			};
 			if (isGated(env) || (env.name.toLowerCase() === 'domain' && !editedApp)) {
 				env.default = appDomain;
@@ -148,7 +150,7 @@ const render = (event) => {
 			if (env.name.toLowerCase() === 'nextcloud_trusted_domains') {
 				env.default = `${domainName} auth.${fqdn} nextcloud.${domainName} onlyoffice.${domainName} talk.${domainName}`;
 			}
-			form.querySelector('.inputs').innerHTML += inputTextTemplate({ env, prefix: env?.prefix, suffix: env?.suffix, isGated: isGated(env), isManaged });
+			form.querySelector('.inputs').innerHTML += inputTextTemplate({ env, prefix: env?.prefix, suffix: env?.suffix, isGated: isGated(env) });
 			return;
 		}
 
