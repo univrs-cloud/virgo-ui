@@ -22,6 +22,6 @@
 		<span slot="suffix"><%-suffix%></span>
 	<%}%>
 </u-input>
-<%if (env.readonly) {%>
+<%if (env.readonly && !isManaged) {%>
 	<input type="hidden" name="<%-env.name%>" value="<%-env?.default || ''%>">
 <%}%>

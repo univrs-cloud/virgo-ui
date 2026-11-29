@@ -86,6 +86,10 @@ const getDomainName = () => {
 	return _.replace(getFQDN(), `${Host.getSystem().osInfo?.hostname}.`, '');
 };
 
+const getVirtualIp = () => {
+	return Host.getSystem().virtualIp?.address || '';
+};
+
 const getCertresolver = () => {
 	return Host.getCertificate()?.resolver;
 };
@@ -131,6 +135,7 @@ export {
 	getJobs,
 	getFQDN,
 	getDomainName,
+	getVirtualIp,
 	getCertresolver,
 	getTemplates,
 	getApps,

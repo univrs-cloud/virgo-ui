@@ -134,17 +134,21 @@ const render = (event) => {
 		}
 
 		if (env?.type === 'text') {
+			const isManaged = (_.toLower(app.name) === 'pihole' && env.name.toLowerCase() === 'ingress_ip');
 			env = {
 				...env,
-				readonly: env.readonly === true || isGated(env)
+				readonly: env.readonly === true || isGated(env) || isManaged
 			};
 			if (isGated(env) || (env.name.toLowerCase() === 'domain' && !editedApp)) {
 				env.default = appDomain;
 			}
+			if (isManaged) {
+				env.default = appCenterService.getVirtualIp();
+			}
 			if (env.name.toLowerCase() === 'nextcloud_trusted_domains') {
 				env.default = `${domainName} auth.${fqdn} nextcloud.${domainName} onlyoffice.${domainName} talk.${domainName}`;
 			}
-			form.querySelector('.inputs').innerHTML += inputTextTemplate({ env, prefix: env?.prefix, suffix: env?.suffix, isGated: isGated(env) });
+			form.querySelector('.inputs').innerHTML += inputTextTemplate({ env, prefix: env?.prefix, suffix: env?.suffix, isGated: isGated(env), isManaged });
 			return;
 		}
 
