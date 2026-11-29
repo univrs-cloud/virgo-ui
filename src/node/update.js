@@ -68,9 +68,10 @@ const renderNodePicker = (state) => {
 	const nodeId = getNodeViewId();
 	const currentNode = nodeId ? _.find(state.nodes, { nodeId }) : state.nodes[0];
 	const currentNodeLabel = currentNode?.name || currentNode?.nodeId || '';
+	const currentNodeTitle = _.join(_.compact([currentNodeLabel, _.toLower(currentNode?.domainName)]), ' · ');
 	_.each(document.querySelectorAll('header .navbar > .nodes, .drawer .drawer-title'), (container) => {
 		const isDrawer = !_.isNull(container.closest('.drawer'));
-		morphdom(container, `<div>${nodePickerTemplate({ nodes: state.nodes, currentNodeLabel, currentNodeId: nodeId, isDrawer })}</div>`, { childrenOnly: true });
+		morphdom(container, `<div>${nodePickerTemplate({ nodes: state.nodes, currentNodeLabel, currentNodeTitle, currentNodeId: nodeId, isDrawer })}</div>`, { childrenOnly: true });
 	});
 };
 
