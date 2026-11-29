@@ -1,4 +1,5 @@
 import Docker from 'stores/docker';
+import User from 'stores/user';
 import { createSubscription, storeAttach } from 'libs/services/module_store_subscription';
 
 const CATEGORY_ORDER = ['Productivity', 'Media', 'Dev', 'Networking', 'System'];
@@ -8,6 +9,10 @@ const { subscribe } = createSubscription({
 		{
 			store: Docker,
 			propertyNames: ['configured', 'containers', 'imageUpdates', 'nextcloud']
+		},
+		{
+			store: User,
+			propertyNames: ['users']
 		}
 	],
 	attachStore: storeAttach.beforeCallbacks,
@@ -73,6 +78,8 @@ function composeDashboardApps(properties) {
 				urls: Docker.composeUrlFromLabels(containers)
 			};
 		}));
+	}
+	if (canOpenTerminal(properties?.users)) {
 		apps = _.concat(apps, { type: 'terminal', id: 'terminal', category: 'System', order: 0 });
 	}
 	apps = _.groupBy(apps, 'category');
@@ -86,6 +93,18 @@ function composeDashboardApps(properties) {
 		}
 	]);
 	return _.pick(apps, orderedCategoryNames);
+}
+
+function canOpenTerminal(users) {
+	if (!isAdmin) {
+		return false;
+	}
+	if (_.toLower(runtimeRole) === 'fleet') {
+		return true;
+	}
+
+	const user = _.find(users, (user) => { return _.toLower(user.username) === _.toLower(account.user); });
+	return !_.isEmpty(user?.shell) && !_.includes(_.toLower(user.shell), 'nologin');
 }
 
 const performAction = (data) => {
