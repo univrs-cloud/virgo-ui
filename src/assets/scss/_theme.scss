@@ -126,6 +126,8 @@ u-badge:hover .hover-reveal-text {
 	--dialog-footer-border-width: 0;
 	--dialog-backdrop-blur: 6px;
 	background-clip: initial;
+	outline: 0;
+	filter: opacity(1);
 	@include media-breakpoint-down(sm) {
 		--dialog-margin: #{map.get($spacers, 3)};
 	}

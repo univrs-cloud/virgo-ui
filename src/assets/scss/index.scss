@@ -87,7 +87,7 @@
 		--scrollbar-track-bg: color-mix(in oklch, var(--fg-body) 5%, transparent),
 		--scrollbar-thumb-bg: color-mix(in oklch, var(--fg-body) 30%, transparent),
 		--scrollbar-thumb-hover-bg: color-mix(in oklch, var(--fg-body) 50%, transparent),
-		--btn-input-bg: var(--component-on-container-subtle),
+		--btn-input-bg: light-dark(var(--component-on-container-subtle), var(--surface-sunken)),
 		--toast-spacing: .5rem,
 		--body-font-family: vars.$font-family-sans-serif
 	),
@@ -97,6 +97,10 @@
 	),
 	$button-link-tokens: (
 		--btn-disabled-bg: transparent
+	),
+	$form-control-tokens: (
+		--control-disabled-color: var(--fg-4),
+		--control-disabled-bg: light-dark(var(--bg-2), var(--component-on-container-subtle))
 	),
 	$form-floating-tokens: (
 		--form-floating-label-opacity: 65%,

@@ -37,6 +37,20 @@ textarea {
 	}
 }
 
+:is(.form-control, .form-ghost):disabled {
+	caret-color: transparent;
+}
+
+.form-adorn:has(> .form-ghost:disabled) {
+	color: var(--control-disabled-color);
+	background-color: var(--control-disabled-bg);
+	border-color: var(--control-disabled-border-color);
+}
+
+.form-floating > label:has(~ .form-adorn > .form-ghost:disabled) {
+	color: var(--form-floating-label-disabled-color);
+}
+
 .form-floating {
 	--textarea-label-offset: calc((var(--form-floating-height) - var(--form-floating-input-padding-t) - var(--form-floating-input-padding-b) - var(--border-width) * 2 - var(--form-floating-line-height) * var(--btn-input-font-size)) / 2);
 	> textarea:is(:focus, :not(:placeholder-shown)) {

@@ -4,8 +4,8 @@
 		disabled
 	<%} else {%>
 		class="env-field env-<%-_.toLower(env.name)%>"
-		name="<%-env.name%>"
 	<%}%>
+	name="<%-env.name%>"
 	value="<%-env?.default || ''%>"
 	label="<%-env.label%>"
 	tip="<%-env.description%>"
@@ -13,7 +13,7 @@
 	<%if (prefix || isGated) {%>
 		<span slot="prefix" class="d-flex align-items-center">
 			<%if (isGated) {%>
-				<u-badge color="green" tint="600" class="pe-auto me-2" tip="Private access required. The domain can't be changed." pill><i class="icon-key-round"></i></u-badge>
+				<u-badge color="green" tint="600" class="pe-auto me-2" tip="Private access required.<br>The domain can't be changed." pill><i class="icon-key-round"></i></u-badge>
 			<%}%>
 			<%-prefix%>
 		</span>

@@ -127,7 +127,7 @@ const render = (event) => {
 	const domainName = appCenterService.getDomainName();
 	appDomain = (_.toLower(app.scope) === 'node' ? fqdn : domainName);
 	nodeResolver = appCenterService.getCertresolver();
-	_.each((editedApp ? _.map(_.filter(app.env, (env) => { return env.editable === true && !isGated(env); }), withCurrentValue) : app.env), (env) => {
+	_.each((editedApp ? _.map(_.filter(app.env, (env) => { return env.type !== 'password' || (env.editable === true && !isGated(env)); }), withCurrentValue) : app.env), (env) => {
 		if (env?.type === 'hidden') {
 			form.querySelector('.inputs').innerHTML += inputHiddenTemplate({ env });
 			return;
@@ -137,7 +137,7 @@ const render = (event) => {
 			const isManaged = (_.toLower(app.name) === 'pihole' && env.name.toLowerCase() === 'ingress_ip');
 			env = {
 				...env,
-				readonly: env.readonly === true || isGated(env) || isManaged
+				readonly: env.readonly === true || isGated(env) || isManaged || (editedApp && env.editable !== true)
 			};
 			if (isGated(env) || (env.name.toLowerCase() === 'domain' && !editedApp)) {
 				env.default = appDomain;
