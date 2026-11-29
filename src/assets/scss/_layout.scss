@@ -536,7 +536,8 @@ html:not(:has(head > base[href="/"])) {
 			}
 			&::after {
 				content: "";
-				position: absolute;
+				z-index: -1;
+				position: fixed;
 				top: var(--panel-inset);
 				right: var(--panel-inset);
 				bottom: var(--panel-inset);
