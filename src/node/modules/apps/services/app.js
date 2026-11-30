@@ -105,6 +105,51 @@ function findTemplate(templates, name) {
 	});
 }
 
+function composeUrlTargets(container) {
+	const labels = container.labels || {};
+	const address = container.networkSettings?.networks?.[labels.traefikDockerNetwork || 'virgo']?.ipAddress;
+	if (!address) {
+		return {};
+	}
+
+	const services = {};
+	_.each(labels, (value, key) => {
+		const match = key.match(/^traefikHttpServices(.+)LoadbalancerServer(Port|Scheme)$/);
+		if (!match) {
+			return;
+		}
+
+		const service = _.toLower(match[1]);
+		services[service] = { ...services[service], [_.toLower(match[2])]: value };
+	});
+	const exposedPorts = _.uniq(_.map(_.filter(container.ports, (port) => { return _.toLower(port.type) === 'tcp'; }), 'privatePort'));
+	const targets = {};
+	_.each(labels, (value, key) => {
+		if (!_.startsWith(key, 'traefikHttpRouters') || !_.endsWith(key, 'Rule') || !_.isString(value)) {
+			return;
+		}
+
+		const host = _.get(value.match(/Host\(`([^`]+)`\)/), 1);
+		if (!host) {
+			return;
+		}
+
+		const router = key.slice(0, -'Rule'.length);
+		const serviceName = labels[`${router}Service`];
+		const service = (serviceName
+			? services[_.replace(_.toLower(serviceName), /[^a-z0-9]/g, '')]
+			: (_.size(services) === 1 ? _.head(_.values(services)) : null));
+		const port = service?.port || (_.size(exposedPorts) === 1 ? _.head(exposedPorts) : null);
+		if (!port) {
+			return;
+		}
+
+		const protocol = (labels[`${router}Entrypoints`] === 'https' ? 'https' : 'http');
+		targets[`${protocol}://${host}`] = `${service?.scheme || 'http'}://${address}:${port}`;
+	});
+	return targets;
+}
+
 function composeApps(configured, containers, appsResourceMetrics, imageUpdates, nextcloudAppUpdates, snapshots, templates) {
 	if (_.isNull(configured) || _.isNull(containers)) {
 		return null;
@@ -143,6 +188,7 @@ function composeApps(configured, containers, appsResourceMetrics, imageUpdates, 
 				container.portConflictTip = getPortConflictTip(servicePorts, containers, configured, entity.name, `starting ${service?.name || 'this service'}`);
 				container.hasUpdates = !_.isEmpty(_.filter(imageUpdates, { containerId: container.id }));
 				container.urls = Docker.composeUrlFromLabels([container]);
+				container.urlTargets = composeUrlTargets(container);
 				return container;
 			});
 			let activeCount = _.size(_.filter(entity.projectContainers, (container) => { return _.includes(['running', 'restarting'], container.state); }));
@@ -176,6 +222,7 @@ function composeUnmanaged(configured, containers, appsResourceMetrics, imageUpda
 		const projectContainers = _.map(groupContainers, (container) => {
 			container.hasUpdates = _.some(imageUpdates, { containerId: container.id });
 			container.urls = Docker.composeUrlFromLabels([container]);
+			container.urlTargets = composeUrlTargets(container);
 			return container;
 		});
 		const activeCount = _.size(_.filter(projectContainers, (container) => { return _.includes(['running', 'restarting'], container.state); }));

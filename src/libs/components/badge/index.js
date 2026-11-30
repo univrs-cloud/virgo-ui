@@ -24,6 +24,7 @@ export class Badge extends LitElement {
 			size: { type: String, reflect: true },
 			pill: { type: Boolean, reflect: true },
 			outline: { type: Boolean, reflect: true },
+			flat: { type: String, reflect: true },
 			tip: { type: String, reflect: true }
 		};
 	}
@@ -61,6 +62,8 @@ export class Badge extends LitElement {
 			'badge-sm': this.size === 'sm',
 			'badge-lg': this.size === 'lg',
 			'rounded-pill': this.pill,
+			'rounded-start-0': this.flat === 'start',
+			'rounded-end-0': this.flat === 'end',
 			'border': this.outline
 		};
 		return html`
