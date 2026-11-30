@@ -3,6 +3,7 @@ import * as terminalService from 'node/services/terminal';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
+import * as updateMode from 'libs/update_mode';
 
 const MAXIMIZED_KEY = 'terminal:maximized';
 const ENDED_MESSAGE = 'The terminal session ended. Press Enter to start a new one.';
@@ -135,7 +136,7 @@ const handleClick = (event) => {
 };
 
 const setTerminal = (terminalState) => {
-	canOpenTerminal = terminalState.canOpenTerminal;
+	canOpenTerminal = (terminalState.canOpenTerminal && !updateMode.isActive());
 	if (!canOpenTerminal && drawer.open) {
 		close();
 	}
@@ -183,4 +184,10 @@ drawer.addEventListener('shown.bs.drawer', () => {
 });
 drawer.addEventListener('click', handleClick);
 document.addEventListener('keydown', handleShortcut, true);
+document.addEventListener('update-mode', () => {
+	canOpenTerminal = false;
+	if (terminal) {
+		close();
+	}
+});
 terminalService.subscribe([setTerminal]);
