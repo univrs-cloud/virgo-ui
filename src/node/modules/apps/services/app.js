@@ -150,6 +150,24 @@ function composeUrlTargets(container) {
 	return targets;
 }
 
+function composePrivateUrls(container) {
+	const labels = container.labels || {};
+	return _.compact(_.map(labels, (value, key) => {
+		if (!_.startsWith(key, 'traefikHttpRouters') || !_.endsWith(key, 'Rule') || !_.isString(value)) {
+			return null;
+		}
+
+		const host = _.get(value.match(/Host\(`([^`]+)`\)/), 1);
+		const router = key.slice(0, -'Rule'.length);
+		if (!host || !_.includes(_.toLower(labels[`${router}Middlewares`]), 'authelia@')) {
+			return null;
+		}
+
+		const protocol = (labels[`${router}Entrypoints`] === 'https' ? 'https' : 'http');
+		return `${protocol}://${host}`;
+	}));
+}
+
 function composeApps(configured, containers, appsResourceMetrics, imageUpdates, nextcloudAppUpdates, snapshots, templates) {
 	if (_.isNull(configured) || _.isNull(containers)) {
 		return null;
@@ -189,6 +207,7 @@ function composeApps(configured, containers, appsResourceMetrics, imageUpdates, 
 				container.hasUpdates = !_.isEmpty(_.filter(imageUpdates, { containerId: container.id }));
 				container.urls = Docker.composeUrlFromLabels([container]);
 				container.urlTargets = composeUrlTargets(container);
+				container.privateUrls = composePrivateUrls(container);
 				return container;
 			});
 			let activeCount = _.size(_.filter(entity.projectContainers, (container) => { return _.includes(['running', 'restarting'], container.state); }));
@@ -200,6 +219,7 @@ function composeApps(configured, containers, appsResourceMetrics, imageUpdates, 
 				entity.state = 'warning'; // Some containers are running/restarting, others are not
 			}
 			entity.urls = Docker.composeUrlFromLabels(entity.projectContainers);
+			entity.privateUrls = _.uniq(_.flatMap(entity.projectContainers, 'privateUrls'));
 			entity.resourceMetrics = _.find(appsResourceMetrics, { name: entity.name });
 			entity.snapshots = _.filter(_.values(snapshots), (snapshot) => {
 				return snapshot.dataset === entity.dataset;
@@ -223,6 +243,7 @@ function composeUnmanaged(configured, containers, appsResourceMetrics, imageUpda
 			container.hasUpdates = _.some(imageUpdates, { containerId: container.id });
 			container.urls = Docker.composeUrlFromLabels([container]);
 			container.urlTargets = composeUrlTargets(container);
+			container.privateUrls = composePrivateUrls(container);
 			return container;
 		});
 		const activeCount = _.size(_.filter(projectContainers, (container) => { return _.includes(['running', 'restarting'], container.state); }));
@@ -245,6 +266,7 @@ function composeUnmanaged(configured, containers, appsResourceMetrics, imageUpda
 			hasUpdates: _.some(projectContainers, 'hasUpdates'),
 			state,
 			urls: Docker.composeUrlFromLabels(projectContainers),
+			privateUrls: _.uniq(_.flatMap(projectContainers, 'privateUrls')),
 			resourceMetrics: _.find(appsResourceMetrics, { name }),
 			snapshots: []
 		};

@@ -27,11 +27,16 @@
 			<%}%>
 		</div>
 		<%if (!_.isEmpty(app.urls)) {%>
-			<%_.each(app.urls, (url) => {%>
-				<a href="<%-url%>" target="<%-(app?.target || app.name)%>" referrerpolicy="no-referrer" class="d-inline-flex align-items-center underline-0 hover:underline-80 pe-none md:pe-auto max-w-100">
-					<small class="text-truncate min-w-0"><%-_.replace(url, /^https?:\/\//, '')%></small><i class="icon-external-link icon-fw icon-2xs ms-1 d-none sm:d-block"></i>
-				</a>
-			<%})%>
+			<div class="d-flex flex-wrap align-items-center column-gap-5 min-w-0">
+				<%_.each(app.urls, (url) => {%>
+					<a href="<%-url%>" target="<%-(app?.target || app.name)%>" referrerpolicy="no-referrer" class="d-inline-flex align-items-center underline-0 hover:underline-80 pe-none md:pe-auto max-w-100">
+						<%if (_.includes(app.privateUrls, url)) {%>
+							<i class="icon-key-round icon-fw icon-xs me-1 flex-shrink-0" data-bs-toggle="tooltip" data-bs-original-title="Private access enabled"></i>
+						<%}%>
+						<small class="text-truncate min-w-0"><%-_.replace(url, /^https?:\/\//, '')%></small><i class="icon-external-link icon-fw icon-2xs ms-1 d-none sm:d-block"></i>
+					</a>
+				<%})%>
+			</div>
 		<%} else {%>
 			&mdash;
 		<%}%>

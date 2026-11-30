@@ -32,11 +32,16 @@
 				</div>
 				<div class="card-image-row-urls ps-1 min-w-0">
 					<%if (!_.isEmpty(app.urls)) {%>
-						<%_.each(app.urls, (url) => {%>
-							<a href="<%-url%>" target="<%-(app?.target || app.name)%>" referrerpolicy="no-referrer" class="d-inline-flex align-items-center underline-0 hover:underline-80 max-w-100">
-								<small class="text-truncate min-w-0"><%-_.replace(url, /^https?:\/\//, '')%></small><i class="icon-external-link icon-fw icon-2xs ms-1"></i>
-							</a>
-						<%})%>
+						<div class="d-flex flex-wrap align-items-center column-gap-5 min-w-0">
+							<%_.each(app.urls, (url) => {%>
+								<a href="<%-url%>" target="<%-(app?.target || app.name)%>" referrerpolicy="no-referrer" class="d-inline-flex align-items-center underline-0 hover:underline-80 max-w-100">
+									<%if (_.includes(app.privateUrls, url)) {%>
+										<i class="icon-key-round icon-fw icon-xs me-1 flex-shrink-0" data-bs-toggle="tooltip" data-bs-original-title="Private access enabled"></i>
+									<%}%>
+									<small class="text-truncate min-w-0"><%-_.replace(url, /^https?:\/\//, '')%></small><i class="icon-external-link icon-fw icon-2xs ms-1"></i>
+								</a>
+							<%})%>
+						</div>
 					<%} else {%>
 						&mdash;
 					<%}%>
@@ -392,6 +397,9 @@
 																<div class="d-flex">
 																	<u-badge color="blue" tint="100"<%if (container.urlTargets?.[url]) {%> flat="end"<%}%> pill>
 																		<i class="icon-globe icon-fw me-1"></i>
+																		<%if (_.includes(container.privateUrls, url)) {%>
+																			<i class="icon-key-round icon-fw me-1" data-bs-toggle="tooltip" data-bs-original-title="Private access enabled"></i>
+																		<%}%>
 																		<a href="<%-url%>" target="<%-(app?.target || app.name)%>" referrerpolicy="no-referrer" class="d-inline-flex align-items-center underline-0 hover:underline-80">
 																			<span class="d-inline-block text-truncate" style="max-width: 14rem;"><%-_.replace(url, /^https?:\/\//, '')%></span><i class="icon-external-link icon-fw icon-2xs ms-1"></i>
 																		</a>
