@@ -263,6 +263,7 @@ div:not(.navbar) .nav-pills {
 	line-height: 1.15;
 }
 .terminal-drawer {
+	--drawer-zindex: calc(var(--z-toast) - 1);
 	--drawer-inset: var(--panel-inset);
 	--drawer-height: calc((100dvh - var(--panel-inset) * 2) / 3);
 	--drawer-border-radius: var(--radius-7);
