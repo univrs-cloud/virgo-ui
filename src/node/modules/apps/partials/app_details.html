@@ -152,12 +152,14 @@
 							<%if (!app.isUnmanaged) {%>
 								<li class="nav-item">
 									<button type="button" class="nav-link px-4 <%=(appTab === 'protection' ? 'active border-primary fw-normal' : '')%>" data-app-tab="protection">
-										<span class="position-relative d-inline-flex">
+										<%if (app.snapshotPolicy) {%>
+											<span class="node-icon">
+												<i class="icon-shield icon-fw"></i>
+												<span class="rounded-circle <%=({ enabled: 'bg-success', paused: 'bg-warning', disabled: 'bg-gray-500' })[_.toLower(app.snapshotPolicy.mode)]%>" data-bs-toggle="tooltip" data-bs-original-title="<%-_.upperFirst(app.snapshotPolicy.mode)%>"></span>
+											</span>
+										<%} else {%>
 											<i class="icon-shield icon-fw"></i>
-											<%if (app.snapshotPolicy) {%>
-												<i class="icon-circle icon-2xs icon-width-auto lh-1 position-absolute top-100 start-100 translate-middle <%=({ enabled: 'fg-green-300', paused: 'fg-orange-300', disabled: 'fg-gray-500' })[_.toLower(app.snapshotPolicy.mode)]%>" style="margin: -0.1875rem 0 0 -0.125rem;" data-bs-toggle="tooltip" data-bs-original-title="<%-_.upperFirst(app.snapshotPolicy.mode)%>"></i>
-											<%}%>
-										</span>
+										<%}%>
 										Protection
 									</button>
 								</li>
@@ -266,12 +268,12 @@
 										<div class="service list-group-item pt-5 pb-7" data-id="<%-container.id%>">
 											<div class="row g-3 align-items-center">
 												<div class="col-12">
-													<%const stateColor = (container.state === 'running' ? 'fg-green-300' : (_.includes(['restarting', 'paused'], container.state) ? 'fg-orange-300' : (_.includes(['exited', 'dead'], container.state) ? 'fg-red-400' : 'fg-gray-500')));%>
+													<%const stateColor = (container.state === 'running' ? 'bg-success' : (_.includes(['restarting', 'paused'], container.state) ? 'bg-warning' : (_.includes(['exited', 'dead'], container.state) ? 'bg-danger' : 'bg-gray-500')));%>
 													<div class="d-flex align-items-center justify-content-between w-100 mb-3">
 														<div class="d-flex align-items-center min-w-0">
-															<span class="state-icon position-relative d-inline-flex me-3">
+															<span class="state-icon node-icon me-3">
 																<i class="icon-box icon-width-auto fg-4"></i>
-																<i class="state-dot icon-circle icon-2xs icon-width-auto lh-1 position-absolute top-0 start-100 translate-middle <%=stateColor%>" data-bs-original-title="<%-_.upperFirst(container.state)%>"></i>
+																<span class="state-dot rounded-circle <%=stateColor%>" data-bs-original-title="<%-_.upperFirst(container.state)%>"></span>
 															</span>
 															<div class="text-truncate min-w-0"><%-(container.labels?.comDockerComposeService || app.title)%>
 																<%if (container.state !== 'running') {%>
