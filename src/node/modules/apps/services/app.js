@@ -16,7 +16,7 @@ const { subscribe } = createSubscription({
 		},
 		{
 			store: Docker,
-			propertyNames: ['configured', 'containers', 'imageUpdates', 'nextcloud', 'mailserver', 'appsResourceMetrics', 'templates']
+			propertyNames: ['configured', 'containers', 'imageUpdates', 'nextcloud', 'mailserver', 'traefik', 'appsResourceMetrics', 'templates']
 		},
 		{
 			store: Host,
@@ -33,6 +33,7 @@ const { subscribe } = createSubscription({
 			jobs: properties?.jobs || [],
 			nextcloudAppUpdates: properties?.nextcloud?.appUpdates,
 			mailserver: sortMailserver(properties?.mailserver),
+			traefik: sortTraefik(properties?.traefik),
 			nextcloudAccounts: sortNextcloudAccounts(properties?.nextcloud?.accounts)
 		};
 	}
@@ -49,6 +50,17 @@ function sortMailserver(mailserver) {
 		accounts: _.orderBy(mailserver.accounts, [(account) => { return _.toLower(account.email); }], ['asc']),
 		aliases: _.orderBy(mailserver.aliases, [(alias) => { return _.toLower(alias.address); }], ['asc']),
 		bans: _.orderBy(mailserver.bans, ['since', 'ip'], ['desc', 'asc'])
+	};
+}
+
+function sortTraefik(traefik) {
+	if (!_.isObject(traefik)) {
+		return traefik;
+	}
+
+	return {
+		...traefik,
+		bans: _.orderBy(traefik.bans, ['since', 'ip'], ['desc', 'asc'])
 	};
 }
 
@@ -306,6 +318,10 @@ const getMailserver = () => {
 	return sortMailserver(Docker.getMailserver());
 };
 
+const getTraefik = () => {
+	return sortTraefik(Docker.getTraefik());
+};
+
 const getSnapshotRules = () => {
 	return Host.getSnapshotRules();
 };
@@ -353,6 +369,14 @@ const fetchMailserver = () => {
 
 const manageMailserver = (action, data) => {
 	Docker.manageMailserver(action, data);
+};
+
+const fetchTraefik = () => {
+	Docker.fetchTraefik();
+};
+
+const manageTraefik = (action, data) => {
+	Docker.manageTraefik(action, data);
 };
 
 const performAppAction = (data) => {
@@ -407,6 +431,7 @@ export {
 	getNextcloudAppUpdates,
 	getNextcloudAccounts,
 	getMailserver,
+	getTraefik,
 	getSnapshotRules,
 	getDefaultNetworkInterface,
 	getDefaultNetworkInterfaceSpeed,
@@ -418,6 +443,8 @@ export {
 	manageNextcloudAccounts,
 	fetchMailserver,
 	manageMailserver,
+	fetchTraefik,
+	manageTraefik,
 	performAppAction,
 	performServiceAction,
 	updateSnapshots,

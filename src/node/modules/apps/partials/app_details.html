@@ -153,7 +153,7 @@
 				<div class="detail-main">
 					<div class="nav-overflow" data-bs-toggle="nav-overflow">
 						<ul class="nav nav-underline d-flex gap-0 border-bottom">
-							<li class="nav-item"><button type="button" class="nav-link detail-default-tab px-4 <%=(_.includes(['protection', 'recovery', 'nextcloud-apps', 'nextcloud-accounts', 'mail-domains', 'mail-accounts', 'mail-blocked'], appTab) ? '' : 'active border-primary fw-normal')%>" data-app-tab="services"><i class="icon-box icon-fw"></i>Services <small class="opacity-75"><%=_.size(app.projectContainers)%></small></button></li>
+							<li class="nav-item"><button type="button" class="nav-link detail-default-tab px-4 <%=(_.includes(['protection', 'recovery', 'nextcloud-apps', 'nextcloud-accounts', 'mail-domains', 'mail-accounts', 'mail-blocked', 'traefik-blocked'], appTab) ? '' : 'active border-primary fw-normal')%>" data-app-tab="services"><i class="icon-box icon-fw"></i>Services <small class="opacity-75"><%=_.size(app.projectContainers)%></small></button></li>
 							<%if (!app.isUnmanaged) {%>
 								<li class="nav-item">
 									<button type="button" class="nav-link px-4 <%=(appTab === 'protection' ? 'active border-primary fw-normal' : '')%>" data-app-tab="protection">
@@ -214,6 +214,17 @@
 										</button>
 									</li>
 								<%})%>
+							<%}%>
+							<%if (_.toLower(app.name) === 'traefik' && isIntegrationRunning) {%>
+								<li class="nav-item">
+									<button type="button" class="nav-link px-4 <%=(appTab === 'traefik-blocked' ? 'active border-primary fw-normal' : '')%>" data-app-tab="traefik-blocked">
+										<i class="icon-ban icon-fw"></i>
+										Blocked IPs
+										<%if (!_.isEmpty(traefik?.bans)) {%>
+											<small class="opacity-75"><%=_.size(traefik.bans)%></small>
+										<%}%>
+									</button>
+								</li>
 							<%}%>
 							<%if (app.composeFile) {%>
 								<li class="nav-item nav-overflow-keep d-flex flex-shrink-1 min-w-0 overflow-hidden ms-auto">
@@ -289,7 +300,7 @@
 					</div>
 
 					<div class="table-scroll overflow-y-scroll pe-5 mx-0 me--5">
-						<div class="<%=(_.includes(['protection', 'recovery', 'nextcloud-apps', 'nextcloud-accounts', 'mail-domains', 'mail-accounts', 'mail-blocked'], appTab) ? 'd-none' : '')%>">
+						<div class="<%=(_.includes(['protection', 'recovery', 'nextcloud-apps', 'nextcloud-accounts', 'mail-domains', 'mail-accounts', 'mail-blocked', 'traefik-blocked'], appTab) ? 'd-none' : '')%>">
 							<div class="services">
 								<div class="list-group list-group-flush">
 									<%_.each(app.projectContainers, (container, index) => {%>
@@ -536,6 +547,9 @@
 						<%}%>
 						<%if (_.toLower(app.name) === 'mailserver' && _.startsWith(appTab, 'mail-') && isIntegrationRunning) {%>
 							<%=appMailserverTemplate({ app, appJobs, mailserver, mailTab: appTab, expandedDns, mailDnsRecordsTemplate, prettyBytes, moment })%>
+						<%}%>
+						<%if (_.toLower(app.name) === 'traefik' && appTab === 'traefik-blocked' && isIntegrationRunning) {%>
+							<%=appTraefikTemplate({ appJobs, traefik, moment })%>
 						<%}%>
 					</div>
 				</div>

@@ -8,6 +8,7 @@ class Docker extends Store {
 			imageUpdates: null,
 			nextcloud: null,
 			mailserver: null,
+			traefik: null,
 			appsResourceMetrics: null,
 			templates: null
 		};
@@ -48,6 +49,10 @@ class Docker extends Store {
 
 		this.socket.on('app:mailserver', (mailserver) => {
 			this.setState({ mailserver }, 'set_mailserver');
+		});
+
+		this.socket.on('app:traefik', (traefik) => {
+			this.setState({ traefik }, 'set_traefik');
 		});
 
 		this.socket.on('app:templates', (templates) => {
@@ -91,6 +96,10 @@ class Docker extends Store {
 
 	getMailserver() {
 		return this.getStateProperty('mailserver');
+	}
+
+	getTraefik() {
+		return this.getStateProperty('traefik');
 	}
 
 	getTemplates() {
@@ -139,6 +148,14 @@ class Docker extends Store {
 
 	manageMailserver(action, data) {
 		this.socket.emit(`app:mailserver:${action}`, data);
+	}
+
+	fetchTraefik() {
+		this.socket.emit('app:traefik:fetch', {});
+	}
+
+	manageTraefik(action, data) {
+		this.socket.emit(`app:traefik:${action}`, data);
 	}
 
 	performAppAction(data) {

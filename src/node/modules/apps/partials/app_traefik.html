@@ -1,0 +1,77 @@
+<%
+	const isBusy = !_.isEmpty(appJobs);
+	const isReady = _.isObject(traefik);
+	const isDisabled = (isBusy || !isReady);
+	const reasons = {
+		'crowdsecurity/http-crawl-non_statics': 'Opened too many pages too fast',
+		'crowdsecurity/http-probing': 'Probed for pages that do not exist',
+		'crowdsecurity/http-bad-user-agent': 'Used a known attack tool',
+		'ltsich/http-w00tw00t': 'Used a known attack tool',
+		'crowdsecurity/http-path-traversal-probing': 'Tried to read files outside the site',
+		'crowdsecurity/http-sensitive-files': 'Looked for private files',
+		'crowdsecurity/http-sqli-probing': 'Tried to break into a database',
+		'crowdsecurity/http-xss-probing': 'Tried to inject scripts',
+		'crowdsecurity/http-backdoors-attempts': 'Looked for backdoors',
+		'crowdsecurity/http-generic-bf': 'Too many failed logins',
+		'crowdsecurity/http-open-proxy': 'Tried to use this node as a proxy',
+		'crowdsecurity/http-admin-interface-probing': 'Looked for admin pages',
+		'crowdsecurity/http-wordpress-scan': 'Scanned for WordPress',
+		'crowdsecurity/http-cve-probing': 'Tried known security holes',
+		'crowdsecurity/http-sap-interface-probing': 'Looked for SAP pages',
+		'crowdsecurity/http-technology-probing': 'Probed which software runs here'
+	};
+	const reasonOf = (scenario) => {
+		if (reasons[_.toLower(scenario)]) {
+			return reasons[_.toLower(scenario)];
+		}
+		if (_.startsWith(_.toLower(scenario), 'manual')) {
+			return 'Blocked by hand';
+		}
+		return (_.includes(_.toLower(scenario), 'cve') ? 'Tried known security holes' : 'Suspicious requests');
+	};
+%>
+<div class="card border-0 bg-transparent">
+	<div class="card-body flex-grow-0">
+		<div class="d-flex flex-wrap align-items-center justify-content-between gap-5">
+			<div class="min-w-0">
+				<small class="d-block fg-4 text-uppercase">Blocked IPs</small>
+				<%if (_.isNil(traefik)) {%>
+					<span>Loading...</span>
+				<%} else if (!isReady) {%>
+					<span>Could not read the blocked IPs. Try again later.</span>
+				<%} else {%>
+					<span><%-_.pluralize('blocked IP', _.size(traefik.bans), true)%></span>
+				<%}%>
+			</div>
+			<%if (isBusy) {%>
+				<span class="btn-icon btn-text theme-secondary btn-sm pe-none"><i class="icon-settings icon-fw icon-spin"></i></span>
+			<%}%>
+		</div>
+	</div>
+	<div class="list-group list-group-flush">
+		<%_.each(traefik?.bans, (ban) => {%>
+			<div class="list-group-item pt-5 pb-7">
+				<div class="d-flex align-items-start min-w-0">
+					<i class="icon-ban icon-fw lh-md fg-4 me-3"></i>
+					<div class="min-w-0">
+						<div class="d-flex align-items-center gap-3 min-w-0">
+							<div class="text-truncate"><%-ban.ip%></div>
+							<u-button variant="secondary" size="xs" class="flex-shrink-0" outline data-traefik-action="ban:remove" data-ip="<%-ban.ip%>" <%=(isDisabled ? 'disabled' : '')%>>Unblock</u-button>
+						</div>
+						<small class="d-block fg-4 text-truncate"><%-_.join(_.uniq(_.map(ban.scenarios, reasonOf)), ', ')%></small>
+						<div class="d-flex flex-wrap gap-5 mt-2">
+							<div>
+								<small class="d-block fg-4">Since</small>
+								<small><%=moment(ban.since).format('MMM D, YYYY [at] HH:mm')%></small>
+							</div>
+							<div>
+								<small class="d-block fg-4">Until</small>
+								<small><%=moment(ban.until).format('MMM D, YYYY [at] HH:mm')%></small>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		<%})%>
+	</div>
+</div>
