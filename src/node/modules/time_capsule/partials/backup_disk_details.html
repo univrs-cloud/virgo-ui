@@ -12,7 +12,10 @@
 					</button>
 				</div>
 				<div class="card-image-row-icon card-image card-spacer px-3">
-					<i class="icon-package icon-fw fg-emphasis-secondary"></i>
+					<span class="node-icon">
+						<i class="icon-package icon-fw fg-emphasis-secondary"></i>
+						<span class="rounded-circle <%=(backupDisk.isEnabled ? 'bg-success' : 'bg-gray-500')%>" data-bs-toggle="tooltip" data-bs-original-title="<%=(backupDisk.isEnabled ? 'Enabled' : 'Disabled')%>"></span>
+					</span>
 				</div>
 				<div class="card-image-row-title d-flex align-items-center mb--2 ps-1 min-w-0">
 					<div class="text-truncate min-w-0"><%-backupDisk.comment%></div>
@@ -23,6 +26,7 @@
 					</div>
 				</div>
 				<div class="card-image-row-menu ps-5">
+					<u-switch class="share-switch me-5" <%=(backupDisk.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) ? '' : 'disabled')%>></u-switch>
 					<div class="d-none md:d-block"><%=backupDiskActionsTemplate({ backupDisk, jobs, inline: true })%></div>
 					<div class="md:d-none"><%=backupDiskActionsTemplate({ backupDisk, jobs, inline: false })%></div>
 				</div>

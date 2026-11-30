@@ -37,7 +37,10 @@
 					</button>
 				</div>
 				<div class="card-image-row-icon card-image card-spacer px-3">
-					<i class="<%=(folder.validUsers ? 'icon-folder-lock' : 'icon-folder')%> icon-fw fg-emphasis-secondary"></i>
+					<span class="node-icon">
+						<i class="<%=(folder.validUsers ? 'icon-folder-lock' : 'icon-folder')%> icon-fw fg-emphasis-secondary"></i>
+						<span class="rounded-circle <%=(folder.isEnabled ? 'bg-success' : 'bg-gray-500')%>" data-bs-toggle="tooltip" data-bs-original-title="<%=(folder.isEnabled ? 'Enabled' : 'Disabled')%>"></span>
+					</span>
 				</div>
 				<div class="card-image-row-title d-flex align-items-center mb--2 ps-1 min-w-0">
 					<div class="text-truncate min-w-0"><%-folder.comment%></div>
@@ -48,6 +51,7 @@
 					</div>
 				</div>
 				<div class="card-image-row-menu ps-5">
+					<u-switch class="share-switch me-5" <%=(folder.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) ? '' : 'disabled')%>></u-switch>
 					<div class="d-none md:d-block"><%=folderActionsTemplate({ folder, jobs, inline: true })%></div>
 					<div class="md:d-none"><%=folderActionsTemplate({ folder, jobs, inline: false })%></div>
 				</div>

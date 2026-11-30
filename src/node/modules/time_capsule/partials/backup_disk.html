@@ -8,7 +8,10 @@
 <tr class="item cursor-pointer" data-id="<%-backupDisk.name%>">
 	<td class="d-none md:d-table-cell" style="width: 1px;">
 		<div class="row-image">
-			<i class="icon-package icon-fw fg-emphasis-secondary"></i>
+			<span class="node-icon">
+				<i class="icon-package icon-fw fg-emphasis-secondary"></i>
+				<span class="rounded-circle <%=(backupDisk.isEnabled ? 'bg-success' : 'bg-gray-500')%>" data-bs-toggle="tooltip" data-bs-original-title="<%=(backupDisk.isEnabled ? 'Enabled' : 'Disabled')%>"></span>
+			</span>
 		</div>
 	</td>
 	<td style="min-width: 210px; max-width: 0;">
@@ -57,6 +60,9 @@
 	</td>
 	<td class="text-end text-nowrap d-none md:d-table-cell">
 		<small class="fw-light fg-emphasis-secondary tooltip-hint" data-bs-toggle="tooltip" data-bs-original-title="<%=snapshotTooltip%>"><%=_.sumBy(backupDisk.backups, (m) => { return _.size(m.snapshots || []); })%></small>
+	</td>
+	<td class="text-center">
+		<u-switch class="share-switch d-inline-block align-middle" <%=(backupDisk.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) ? '' : 'disabled')%>></u-switch>
 	</td>
 	<td class="text-center px-0">
 		<%=backupDiskActionsTemplate({ backupDisk, jobs, inline: false })%>

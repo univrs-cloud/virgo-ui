@@ -37,6 +37,10 @@ class Share extends Store {
 		this.socket.emit('share:update', data);
 	}
 
+	toggleShare(data) {
+		this.socket.emit('share:toggle', data);
+	}
+
 	deleteShare(data) {
 		this.socket.emit('share:delete', data);
 	}

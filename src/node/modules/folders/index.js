@@ -78,7 +78,7 @@ const order = (event) => {
 };
 
 const expand = (event) => {
-	if (event.target.closest('a, .dropdown')) {
+	if (event.target.closest('a, .dropdown, u-switch')) {
 		return;
 	}
 
@@ -143,6 +143,31 @@ const filterJobsByFolder = (jobs, folder) => {
 	return _.filter(jobs, (job) => { return job.data?.config?.comment === folder.comment || job.data?.config?.name === folder.name; });
 };
 
+const holdPendingSwitch = (jobs) => {
+	return (fromEl, toEl) => {
+		if (!fromEl.classList.contains('share-switch') || !fromEl.dataset.pending) {
+			return;
+		}
+
+		const name = fromEl.closest('.item').dataset.id;
+		const job = _.find(jobs, (job) => { return job.name === 'share:toggle' && job.data?.config?.name === name; });
+		if (job?.progress?.state === 'failed') {
+			delete fromEl.dataset.pending;
+			fromEl.checked = !fromEl.checked;
+			fromEl.disabled = false;
+			return false;
+		}
+
+		if (!job && toEl.hasAttribute('checked') === fromEl.checked) {
+			delete fromEl.dataset.pending;
+			return;
+		}
+
+		fromEl.disabled = toEl.hasAttribute('disabled');
+		return false;
+	};
+};
+
 const renderFolderDetails = (name) => {
 	if (!name) {
 		return;
@@ -161,7 +186,7 @@ const renderFolderDetails = (name) => {
 	morphdom(
 		details,
 		`<div>${folderDetailsTemplate({ folder, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, folderTab: folderTabs[name] || 'overview', folderActionsTemplate, snapshotsImage, folderSnapshotActionsTemplate, renderSnapshots, prettyBytes })}</div>`,
-		{ childrenOnly: true }
+		{ childrenOnly: true, onBeforeElUpdated: holdPendingSwitch(jobs) }
 	);
 };
 
@@ -197,7 +222,10 @@ const render = (state) => {
 	morphdom(
 		table.querySelector('tbody'),
 		`<tbody>${rows}</tbody>`,
-		{ childrenOnly: true }
+		{
+			childrenOnly: true,
+			onBeforeElUpdated: holdPendingSwitch(state.jobs)
+		}
 	);
 
 	if (routeFolderName && !_.some(state.folders, (folder) => { return _.toLower(folder.name) === _.toLower(routeFolderName); })) {
@@ -244,5 +272,6 @@ folderService.subscribe([render]);
 
 import('node/modules/folders/folder_create');
 import('node/modules/folders/folder_update');
+import('node/modules/folders/folder_toggle');
 import('node/modules/folders/folder_delete');
 import('node/modules/folders/folder_snapshots');

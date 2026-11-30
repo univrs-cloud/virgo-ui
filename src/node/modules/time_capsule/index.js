@@ -74,7 +74,7 @@ const order = (event) => {
 };
 
 const expand = (event) => {
-	if (event.target.closest('a, .dropdown')) {
+	if (event.target.closest('a, .dropdown, u-switch')) {
 		return;
 	}
 
@@ -138,6 +138,31 @@ const filterJobsByBackupDisk = (jobs, backupDisk) => {
 	return _.filter(jobs, (job) => { return job.data?.config?.comment === backupDisk.comment; });
 };
 
+const holdPendingSwitch = (jobs) => {
+	return (fromEl, toEl) => {
+		if (!fromEl.classList.contains('share-switch') || !fromEl.dataset.pending) {
+			return;
+		}
+
+		const name = fromEl.closest('.item').dataset.id;
+		const job = _.find(jobs, (job) => { return job.name === 'share:toggle' && job.data?.config?.name === name; });
+		if (job?.progress?.state === 'failed') {
+			delete fromEl.dataset.pending;
+			fromEl.checked = !fromEl.checked;
+			fromEl.disabled = false;
+			return false;
+		}
+
+		if (!job && toEl.hasAttribute('checked') === fromEl.checked) {
+			delete fromEl.dataset.pending;
+			return;
+		}
+
+		fromEl.disabled = toEl.hasAttribute('disabled');
+		return false;
+	};
+};
+
 const renderBackupDiskDetails = (name) => {
 	if (!name) {
 		return;
@@ -155,7 +180,7 @@ const renderBackupDiskDetails = (name) => {
 	morphdom(
 		details,
 		`<div>${backupDiskDetailsTemplate({ backupDisk, users, jobs, accessOn, networkMaxBytesPerSec, backupDiskTab: backupDiskTabs[name] || 'overview', backupDiskActionsTemplate, prettyBytes, moment })}</div>`,
-		{ childrenOnly: true }
+		{ childrenOnly: true, onBeforeElUpdated: holdPendingSwitch(jobs) }
 	);
 };
 
@@ -191,7 +216,10 @@ const render = (state) => {
 	morphdom(
 		table.querySelector('tbody'),
 		`<tbody>${rows}</tbody>`,
-		{ childrenOnly: true }
+		{
+			childrenOnly: true,
+			onBeforeElUpdated: holdPendingSwitch(state.jobs)
+		}
 	);
 
 	if (routeBackupDiskName && !_.some(state.backupDisks, (backupDisk) => { return _.toLower(backupDisk.name) === _.toLower(routeBackupDiskName); })) {
@@ -238,4 +266,5 @@ backupDiskService.subscribe([render]);
 
 import('node/modules/time_capsule/backup_disk_create');
 import('node/modules/time_capsule/backup_disk_update');
+import('node/modules/time_capsule/backup_disk_toggle');
 import('node/modules/time_capsule/backup_disk_delete');

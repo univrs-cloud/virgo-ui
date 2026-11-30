@@ -153,6 +153,11 @@ const updateFolder = (data) => {
 	Share.updateShare(data);
 };
 
+const toggleFolder = (data) => {
+	data.type = 'folder';
+	Share.toggleShare(data);
+};
+
 const deleteFolder = (data) => {
 	data.type = 'folder';
 	Share.deleteShare(data);
@@ -177,6 +182,7 @@ export {
 	getCustomPaths,
 	createFolder,
 	updateFolder,
+	toggleFolder,
 	deleteFolder,
 	updateFolderSnapshots,
 	rollbackFolder

@@ -117,6 +117,11 @@ const updateBackupDisk = (data) => {
 	Share.updateShare(data);
 };
 
+const toggleBackupDisk = (data) => {
+	data.type = 'backupDisk';
+	Share.toggleShare(data);
+};
+
 const deleteBackupDisk = (data) => {
 	data.type = 'backupDisk';
 	Share.deleteShare(data);
@@ -131,5 +136,6 @@ export {
 	getDefaultNetworkInterfaceSpeed,
 	createBackupDisk,
 	updateBackupDisk,
+	toggleBackupDisk,
 	deleteBackupDisk
 };
