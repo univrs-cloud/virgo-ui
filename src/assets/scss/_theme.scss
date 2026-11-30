@@ -845,6 +845,11 @@ $card-image-size: 30px;
 			padding: 0 map.get($spacers, 5) 0 0;
 			margin: map.get($spacers, 3) map.get($spacers, 1) map.get($spacers, 3) map.get($spacers, 5);
 		}
+		ul[data-level="error"] li:not(.log-error, .log-loading),
+		ul[data-level="warning"] li:not(.log-warning, .log-loading),
+		ul[data-level="info"] li:not(.log-info, .log-loading) {
+			display: none;
+		}
 		li {
 			font-family: var(--font-mono);
 			font-size: var(--font-size-xs);

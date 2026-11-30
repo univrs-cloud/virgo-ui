@@ -2,6 +2,7 @@ import * as appService from 'node/modules/apps/services/app';
 
 const DISCONNECTED_LABEL = 'Disconnected';
 const CONNECT_LINK = '<a href="#" class="reconnect-logs underline-0 hover:underline-80 ms-1">Connect</a>';
+const TIMESTAMP_PATTERN = /^(\d{4}-\d{2}-\d{2}T\S+)(?:\s(.*))?$/s;
 
 const socket = appService.getSocket();
 const module = document.querySelector('#apps');
@@ -14,6 +15,11 @@ let shouldScroll = true;
 let pendingLines = [];
 let flushFrame = null;
 let isDisconnected = false;
+let lineCount = 0;
+let firstTime = null;
+let lastTime = null;
+let levelCounts = { error: 0, warning: 0, info: 0 };
+let levelFilter = '';
 
 const render = (event) => {
 	if (!event.target.closest('.open-logs')) {
@@ -56,6 +62,9 @@ const restore = () => {
 	}
 
 	logsContainer.classList.add('d-none');
+	resetWindow();
+	levelFilter = '';
+	renderLevels();
 	clearPendingLines();
 	socket.emit('docker:container:logs:disconnect');
 	if (logs) {
@@ -121,6 +130,7 @@ const appendLine = (html, level = '') => {
 	li.innerHTML = html;
 	if (level) {
 		li.classList.add(`log-${level}`);
+		levelCounts[level]++;
 	}
 	pendingLines.push(li);
 	if (_.isNull(flushFrame)) {
@@ -142,6 +152,81 @@ const flushLines = () => {
 	pendingLines = [];
 	logs.appendChild(fragment);
 	if (shouldScroll) {
+		logs.scrollTop = logs.scrollHeight;
+	}
+	renderWindow();
+	renderLevels();
+};
+
+const trackLine = (line) => {
+	lineCount++;
+	const [, timestamp] = line.trim().match(TIMESTAMP_PATTERN) || [];
+	const time = (timestamp ? moment(timestamp) : null);
+	if (!time?.isValid()) {
+		return;
+	}
+
+	firstTime = (firstTime || time);
+	lastTime = time;
+};
+
+const renderWindow = () => {
+	const logWindow = logsContainer?.querySelector('.log-window');
+	if (!logWindow) {
+		return;
+	}
+
+	const span = (firstTime && lastTime ? lastTime.diff(firstTime) : 0);
+	logWindow.hidden = (span < 1000);
+	if (logWindow.hidden) {
+		return;
+	}
+
+	const rate = lineCount / (span / 60000);
+	logWindow.querySelector('.log-lines').textContent = lineCount;
+	logWindow.querySelector('.log-span').textContent = prettyMilliseconds(span, { secondsDecimalDigits: 0 });
+	logWindow.querySelector('.log-rate').textContent = _.round(rate, (rate < 10 ? 1 : 0));
+};
+
+const resetWindow = () => {
+	lineCount = 0;
+	firstTime = null;
+	lastTime = null;
+	levelCounts = { error: 0, warning: 0, info: 0 };
+	renderLevels();
+	const logWindow = logsContainer?.querySelector('.log-window');
+	if (logWindow) {
+		logWindow.hidden = true;
+	}
+};
+
+const renderLevels = () => {
+	if (!logsContainer) {
+		return;
+	}
+
+	for (const button of logsContainer.querySelectorAll('.log-level')) {
+		button.querySelector('.count').textContent = levelCounts[button.dataset.level];
+		button.classList.toggle('active', levelFilter === button.dataset.level);
+		button.disabled = (levelCounts[button.dataset.level] === 0 && levelFilter !== button.dataset.level);
+	}
+	const list = logsContainer.querySelector('ul');
+	if (levelFilter) {
+		list.dataset.level = levelFilter;
+	} else {
+		delete list.dataset.level;
+	}
+};
+
+const toggleLevel = (event) => {
+	const button = event.target.closest('.log-level');
+	if (!button || !logsContainer?.contains(button)) {
+		return;
+	}
+
+	levelFilter = (levelFilter === button.dataset.level ? '' : button.dataset.level);
+	renderLevels();
+	if (shouldScroll && logs) {
 		logs.scrollTop = logs.scrollHeight;
 	}
 };
@@ -172,7 +257,7 @@ const shouldScrollEvent = (event) => {
 
 const formatLogLine = (data) => {
 	const dataStr = String(data || '').trim();
-	const [, timestamp = '', content = ''] = dataStr.match(/^(\d{4}-\d{2}-\d{2}T\S+)(?:\s(.*))?$/s) || ['', '', dataStr];
+	const [, timestamp = '', content = ''] = dataStr.match(TIMESTAMP_PATTERN) || ['', '', dataStr];
 	// Color code log levels and status codes
 	let formatted = escapeHtml(content);
 	formatted = colorizeLogLevels(formatted);
@@ -185,13 +270,19 @@ const formatLogLine = (data) => {
 }
 
 const resolveLogLevel = (text) => {
-	const match = text.match(/(?:^|[\s\[])(error|fatal|panic|critical|emerg|warn|warning)[:\]]|\blevel"?[=:]\s*"?(error|fatal|panic|critical|emerg|warn|warning)\b/i);
+	const match = text.match(/(?:^|[\s\[])(error|fatal|panic|critical|emerg|warn|warning|info|notice)[:\]]|\blevel"?[=:]\s*"?(error|fatal|panic|critical|emerg|warn|warning|info|notice)\b/i);
 	const level = _.toLower(match?.[1] || match?.[2] || '');
 	if (!level) {
 		return '';
 	}
+	if (_.startsWith(level, 'warn')) {
+		return 'warning';
+	}
+	if (level === 'info' || level === 'notice') {
+		return 'info';
+	}
 
-	return _.startsWith(level, 'warn') ? 'warning' : 'error';
+	return 'error';
 }
 
 const colorizeLogLevels = (text) => {
@@ -225,6 +316,7 @@ socket.on('docker:container:logs:connected', () => {
 	// Only a successful connect clears the list, so failed attempts keep accumulating feedback. The
 	// stream replays its backlog on every connect, so keeping the old lines would just duplicate them.
 	clearPendingLines();
+	resetWindow();
 	if (resolveLogs()) {
 		logs.innerHTML = '';
 	}
@@ -238,6 +330,7 @@ socket.on('docker:container:logs:output', (lines) => {
 
 	_.each(lines, (data) => {
 		const line = String(data || '');
+		trackLine(line);
 		appendLine(formatLogLine(line), resolveLogLevel(line));
 	});
 });
@@ -261,5 +354,6 @@ socket.on('disconnect', () => {
 module.addEventListener('click', render);
 module.addEventListener('click', reconnect);
 module.addEventListener('click', closeLogs);
+module.addEventListener('click', toggleLevel);
 module.addEventListener('details:hide', restore);
 appService.subscribe([syncDisconnected]);

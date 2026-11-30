@@ -229,10 +229,35 @@
 							<div class="d-flex align-items-center">
 								<i class="icon-box icon-fw me-1 fg-gray-300"></i>
 								<span class="name"></span>
-								<small class="fg-gray-300 border-start border-gray-800 ps-3 ms-3">
+								<small class="d-flex align-items-center fg-gray-300 border-start border-gray-800 ps-3 ms-3">
 									<i class="icon-radio icon-fw me-1"></i>
 									Connecting...
 								</small>
+								<small class="log-window d-none lg:d-flex align-items-center fg-gray-300 border-start border-gray-800 ps-3 ms-3" hidden>
+									<i class="icon-rows-3 icon-fw me-1"></i>
+									<strong class="log-lines me-1"></strong>
+									lines
+									<i class="icon-timer icon-fw ms-3 me-1"></i>
+									span
+									<strong class="log-span ms-1"></strong>
+									<i class="icon-activity icon-fw ms-3 me-1"></i>
+									<strong class="log-rate me-1"></strong>
+									lines/min
+								</small>
+							</div>
+							<div class="log-levels d-flex align-items-center gap-1 color-scheme-dark ms-auto">
+								<button type="button" class="log-level btn-text theme-secondary btn-xs rounded-pill" data-level="error" disabled data-bs-toggle="tooltip" data-bs-original-title="Show only errors">
+									<i class="icon-bug icon-fw fg-red-500 me-1"></i>
+									<span class="count">0</span>
+								</button>
+								<button type="button" class="log-level btn-text theme-secondary btn-xs rounded-pill" data-level="warning" disabled data-bs-toggle="tooltip" data-bs-original-title="Show only warnings">
+									<i class="icon-triangle-alert icon-fw fg-orange-500 me-1"></i>
+									<span class="count">0</span>
+								</button>
+								<button type="button" class="log-level btn-text theme-secondary btn-xs rounded-pill" data-level="info" disabled data-bs-toggle="tooltip" data-bs-original-title="Show only info">
+									<i class="icon-info icon-fw fg-blue-400 me-1"></i>
+									<span class="count">0</span>
+								</button>
 							</div>
 							<a href="#" class="close-logs fg-secondary ms-3"><i class="icon-x"></i></a>
 						</div>
@@ -244,7 +269,7 @@
 							<div class="d-flex align-items-center">
 								<i class="icon-box icon-fw me-1 fg-gray-300"></i>
 								<span class="name"></span>
-								<small class="fg-gray-300 border-start border-gray-800 ps-3 ms-3">
+								<small class="d-flex align-items-center fg-gray-300 border-start border-gray-800 ps-3 ms-3">
 									<i class="icon-radio icon-fw me-1"></i>
 									Connecting...
 								</small>

@@ -48,6 +48,10 @@ const performServiceAction = (data) => {
 	Host.performServiceAction(data);
 };
 
+const fetchEarlierLogs = () => {
+	return Host.fetchEarlierServiceLogs();
+};
+
 const getFilters = () => {
 	let stored = null;
 	try {
@@ -78,5 +82,6 @@ export {
 	getFilters,
 	setFilters,
 	syncServices,
-	performServiceAction
+	performServiceAction,
+	fetchEarlierLogs
 };

@@ -269,6 +269,10 @@ class Host extends Store {
 		return this.socket.timeout(30000).emitWithAck('host:system:services:fetch');
 	}
 
+	fetchEarlierServiceLogs() {
+		return this.socket.timeout(30000).emitWithAck('host:service:logs:earlier');
+	}
+
 	syncFirewall() {
 		this.setState({ firewall: null }, 'firewall_fetch_start');
 		this.socket.emit('host:firewall:fetch');
