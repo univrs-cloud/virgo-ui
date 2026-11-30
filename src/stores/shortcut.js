@@ -22,6 +22,10 @@ class Shortcut extends Store {
 		this.socket.emit('shortcut:update', data);
 	}
 
+	toggleShortcut(data) {
+		this.socket.emit('shortcut:toggle', data);
+	}
+
 	deleteShortcut(data) {
 		this.socket.emit('shortcut:delete', data);
 	}

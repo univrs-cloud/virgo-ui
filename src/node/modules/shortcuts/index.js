@@ -76,7 +76,31 @@ const render = (state) => {
 	morphdom(
 		table.querySelector('tbody'),
 		`<tbody>${rows}</tbody>`,
-		{ childrenOnly: true }
+		{
+			childrenOnly: true,
+			onBeforeElUpdated: (fromEl, toEl) => {
+				if (!fromEl.classList.contains('proxy-switch') || !fromEl.dataset.pending) {
+					return;
+				}
+
+				const name = fromEl.closest('.item').dataset.name;
+				const job = _.find(state.jobs, (job) => { return job.name === 'shortcut:toggle' && job.data?.config?.name === name; });
+				if (job?.progress?.state === 'failed') {
+					delete fromEl.dataset.pending;
+					fromEl.checked = !fromEl.checked;
+					fromEl.disabled = false;
+					return false;
+				}
+
+				if (!job && toEl.hasAttribute('checked') === fromEl.checked) {
+					delete fromEl.dataset.pending;
+					return;
+				}
+
+				fromEl.disabled = toEl.hasAttribute('disabled');
+				return false;
+			}
+		}
 	);
 
 	const isEmpty = _.isEmpty(state.shortcuts);
@@ -95,4 +119,5 @@ shortcutService.subscribe([render]);
 
 import('node/modules/shortcuts/shortcut_create');
 import('node/modules/shortcuts/shortcut_update');
+import('node/modules/shortcuts/shortcut_toggle');
 import('node/modules/shortcuts/shortcut_delete');

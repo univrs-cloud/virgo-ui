@@ -1,14 +1,15 @@
+<%const isDisabled = (shortcut.traefik?.isEnabled === false)%>
 <div class="col xl:col-4 lg:col-4 md:col-6 sm:col-12 col-6">
-	<div class="card border-0" data-id="<%-shortcut.id%>" data-type="shortcut">
+	<div class="card border-0 <%=(isDisabled ? 'stopped pe-none' : '')%>" data-id="<%-shortcut.id%>" data-type="shortcut">
 		<div class="card-body ps-0 pe-3 py-1">
 			<div class="row g-0 align-items-center">
 				<div class="card-image card-spacer col-auto p-3">
 					<img src="<%-(_.includes(shortcut.icon, '/') ? shortcut.icon : `assets/img/shortcuts/${shortcut.icon}`)%>">
 				</div>
-				<div class="col flex-grow-1 text-truncate">
+				<div class="col flex-grow-1 text-truncate <%=(isDisabled ? 'fg-gray-500' : '')%>">
 					<%-shortcut.title%>
 				</div>
-				<%if (isAuthenticated && runtimeRole?.toLowerCase() !== 'fleet' && shortcut.traefik && !_.isEmpty(shortcut.url)) {%>
+				<%if (isAuthenticated && runtimeRole?.toLowerCase() !== 'fleet' && shortcut.traefik && !isDisabled && !_.isEmpty(shortcut.url)) {%>
 					<div class="col-auto d-none lg:d-block">
 						<a href="#" class="open-window btn-icon btn-text theme-secondary btn-xs fs-sm position-relative z-2" data-url="<%-shortcut.url%>" data-label="<%-shortcut.title%>" data-icon="<%-shortcut.icon%>">
 							<i class="icon-app-window icon-fw fg-secondary"></i>

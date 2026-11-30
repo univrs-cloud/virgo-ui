@@ -1,7 +1,14 @@
 <tr class="item" data-name="<%-shortcut.name%>">
 	<td class="d-none md:d-table-cell" style="width: 1px;">
 		<div class="row-image">
-			<img src="<%-(_.includes(shortcut.icon, '/') ? shortcut.icon : `assets/img/shortcuts/${shortcut.icon}`)%>">
+			<%if (shortcut.traefik) {%>
+				<span class="node-icon">
+					<img src="<%-(_.includes(shortcut.icon, '/') ? shortcut.icon : `assets/img/shortcuts/${shortcut.icon}`)%>">
+					<span class="rounded-circle <%=(shortcut.traefik.isEnabled ? 'bg-success' : 'bg-gray-500')%>" data-bs-toggle="tooltip" data-bs-original-title="<%=(shortcut.traefik.isEnabled ? 'Enabled' : 'Disabled')%>"></span>
+				</span>
+			<%} else {%>
+				<img src="<%-(_.includes(shortcut.icon, '/') ? shortcut.icon : `assets/img/shortcuts/${shortcut.icon}`)%>">
+			<%}%>
 		</div>
 	</td>
 	<td style="min-width: 210px; max-width: 0;">
@@ -14,7 +21,7 @@
 		<div class="d-flex align-items-center">
 			<div class="min-w-0">
 				<%if (!_.isEmpty(shortcut.url)) {%>
-					<a href="<%-shortcut.url%>" target="<%-(shortcut?.target || shortcut.name)%>" referrerpolicy="no-referrer" class="d-inline-flex align-items-center underline-0 hover:underline-80 max-w-100">
+					<a href="<%-shortcut.url%>" target="<%-(shortcut?.target || shortcut.name)%>" referrerpolicy="no-referrer" class="d-inline-flex align-items-center underline-0 hover:underline-80 max-w-100 <%=(shortcut.traefik?.isEnabled === false ? 'pe-none fg-4' : '')%>">
 						<small class="text-truncate min-w-0"><%-shortcut.url%></small><i class="icon-external-link icon-fw icon-2xs ms-1 d-none sm:d-block"></i>
 					</a>
 				<%} else {%>
@@ -29,6 +36,11 @@
 	</td>
 	<td class="d-none md:d-table-cell">
 		<u-badge color="purple" pill><%-shortcut.category%></u-badge>
+	</td>
+	<td class="text-center">
+		<%if (shortcut.traefik) {%>
+			<u-switch class="proxy-switch d-inline-block align-middle" <%=(shortcut.traefik.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) ? '' : 'disabled')%>></u-switch>
+		<%}%>
 	</td>
 	<td class="text-center px-0">
 		<%if (!_.isEmpty(jobs)) {%>

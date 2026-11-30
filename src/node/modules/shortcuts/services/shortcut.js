@@ -57,6 +57,10 @@ const updateShortcut = (data) => {
 	Shortcut.updateShortcut(data);
 };
 
+const toggleShortcut = (data) => {
+	Shortcut.toggleShortcut(data);
+};
+
 const deleteShortcut = (data) => {
 	Shortcut.deleteShortcut(data);
 };
@@ -67,5 +71,6 @@ export {
 	getShortcuts,
 	createShortcut,
 	updateShortcut,
+	toggleShortcut,
 	deleteShortcut
 };
