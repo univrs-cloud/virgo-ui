@@ -1,0 +1,61 @@
+<%
+	const services = {
+		sshd: 'SSH',
+		'virgo-pairing': 'Node pairing',
+		mailserver: 'MailServer',
+		traefik: 'Traefik'
+	};
+	const serviceOf = (ban) => {
+		return services[_.toLower(ban.source === 'host' ? ban.jail : ban.source)] || ban.jail;
+	};
+	const isBusy = (ban) => {
+		return _.some(jobs, (job) => {
+			const config = job.data?.config;
+			if (ban.source === 'host') {
+				return _.startsWith(job.name, 'host:firewall:unban') && config?.jail === ban.jail && config?.address === ban.address;
+			}
+			return config?.name === ban.source;
+		});
+	};
+%>
+<div class="dialog-body">
+	<%if (_.isEmpty(bans)) {%>
+		<div class="fg-4">No blocked IPs.</div>
+	<%} else {%>
+		<div class="list-group list-group-flush mt--5">
+			<%_.each(bans, (ban) => {%>
+				<div class="item list-group-item list-group-item-action py-4" data-source="<%-ban.source%>" data-jail="<%-(ban.jail || '')%>" data-address="<%-ban.address%>">
+					<div class="d-flex align-items-start min-w-0">
+						<i class="icon-ban icon-fw lh-md fg-4 me-3"></i>
+						<div class="min-w-0">
+							<div class="d-flex align-items-center gap-3 min-w-0">
+								<div class="text-truncate"><%-ban.address%></div>
+								<u-badge color="gray" tint="100" class="flex-shrink-0"><%-serviceOf(ban)%></u-badge>
+								<%if (isBusy(ban)) {%>
+									<span class="btn-icon btn-text theme-secondary btn-xs pe-none"><i class="icon-settings icon-fw icon-spin"></i></span>
+								<%} else {%>
+									<u-button variant="secondary" size="xs" class="unban flex-shrink-0" outline>Unblock</u-button>
+								<%}%>
+							</div>
+							<small class="d-block fg-4 text-truncate"><%-_.join(_.uniq(_.map(ban.reasons, (reason) => { return banReason(ban.source, reason); })), ', ')%></small>
+							<%if (_.isNumber(ban.since)) {%>
+								<div class="d-flex flex-wrap gap-5 mt-2">
+									<div>
+										<small class="d-block fg-4">Since</small>
+										<small><%=moment(ban.since).format('MMM D, YYYY [at] HH:mm')%></small>
+									</div>
+									<%if (ban.permanent || _.isNumber(ban.until)) {%>
+										<div>
+											<small class="d-block fg-4">Until</small>
+											<small><%=(ban.permanent ? 'Permanently' : moment(ban.until).format('MMM D, YYYY [at] HH:mm'))%></small>
+										</div>
+									<%}%>
+								</div>
+							<%}%>
+						</div>
+					</div>
+				</div>
+			<%})%>
+		</div>
+	<%}%>
+</div>

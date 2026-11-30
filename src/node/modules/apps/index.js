@@ -19,6 +19,7 @@ import noResultsImage from 'assets/img/illustrations/no-results.svg';
 import * as appService from 'node/modules/apps/services/app';
 import { renderSnapshots, clearSnapshots } from 'node/snapshots';
 import { filterListByQuery } from 'utils/list_search';
+import { banReason } from 'utils/ban_reason';
 
 const moduleTemplate = _.template(modulePartial);
 const appTemplate = _.template(appPartial);
@@ -482,7 +483,7 @@ const renderAppDetails = (name) => {
 	const appTab = (!isIntegrationRunning && (_.startsWith(requestedTab, 'mail-') || _.startsWith(requestedTab, 'nextcloud-') || _.startsWith(requestedTab, 'traefik-')) ? 'services' : requestedTab);
 	morphdom(
 		details,
-		`<div>${appDetailsTemplate({ app, jobs, appJobs, serviceJobs, nextcloudJobs, nextcloudAppUpdates, nextcloudAccounts, mailserver, traefik, snapshotRules, appActionsTemplate, appProtectionTemplate, appRecoveryTemplate, appSnapshotActionsTemplate, appNextcloudAppsTemplate, appNextcloudAccountsTemplate, appMailserverTemplate, appTraefikTemplate, mailDnsRecordsTemplate, expandedChangelogs: [...expandedChangelogs], expandedDns: [...expandedDns], renderChangelog, renderSnapshots, networkMaxBytesPerSec, isIntegrationRunning, appTab, prettyBytes, prettyMilliseconds, moment })}</div>`,
+		`<div>${appDetailsTemplate({ app, jobs, appJobs, serviceJobs, nextcloudJobs, nextcloudAppUpdates, nextcloudAccounts, mailserver, traefik, snapshotRules, appActionsTemplate, appProtectionTemplate, appRecoveryTemplate, appSnapshotActionsTemplate, appNextcloudAppsTemplate, appNextcloudAccountsTemplate, appMailserverTemplate, appTraefikTemplate, mailDnsRecordsTemplate, expandedChangelogs: [...expandedChangelogs], expandedDns: [...expandedDns], renderChangelog, renderSnapshots, networkMaxBytesPerSec, isIntegrationRunning, appTab, prettyBytes, prettyMilliseconds, moment, banReason })}</div>`,
 		{
 			childrenOnly: true,
 			onBeforeElUpdated: (fromEl, toEl) => {

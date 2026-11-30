@@ -900,6 +900,11 @@ $card-image-size: 30px;
 		height: 100dvh;
 	}
 }
+#bans-list .list-group {
+	--list-group-bg: transparent;
+	--list-group-item-padding-x: var(--dialog-padding);
+	margin-inline: calc(var(--dialog-padding) * -1);
+}
 .details-toggle[aria-expanded="true"] i {
 	transform: rotate(180deg);
 }

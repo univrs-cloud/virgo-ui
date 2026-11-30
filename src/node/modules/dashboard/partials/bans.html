@@ -1,0 +1,41 @@
+<%
+	const services = {
+		sshd: 'SSH',
+		'virgo-pairing': 'Node pairing',
+		mailserver: 'MailServer',
+		traefik: 'Traefik'
+	};
+	const keyOf = (ban) => {
+		return _.toLower(ban.source === 'host' ? ban.jail : ban.source);
+	};
+	const counts = _.countBy(bans, keyOf);
+	const keys = _.uniq([...sources, ..._.keys(counts)]);
+%>
+<div id="bans">
+	<%if (isAdmin && !_.isNull(bans)) {%>
+		<div class="group">
+			<div class="d-flex align-items-center pb-3">
+				<u-badge color="gray" tint="100" pill>Security</u-badge>
+			</div>
+			<div class="card border-0 cursor-pointer" tabindex="0">
+				<div class="card-body px-4 py-4">
+					<div class="row row-cols-2 sm:row-cols-4 xl:row-cols-6 g-4 font-tabular-nums">
+						<div class="col">
+							<div class="d-flex align-items-center gap-2 fs-sm fg-gray-500">
+								<i class="icon-ban icon-fw <%=(_.isEmpty(bans) ? '' : 'fg-red-500')%>"></i>
+								<span>Blocked IPs</span>
+							</div>
+							<div class="fs-xl fw-medium lh-1 mt-2"><%=_.size(bans)%></div>
+						</div>
+						<%_.each(keys, (key) => {%>
+							<div class="col">
+								<div class="fs-sm fg-gray-500"><%-(services[key] || key)%></div>
+								<div class="fs-xl fw-medium lh-1 mt-2 <%=(counts[key] ? '' : 'fg-gray-500')%>"><%=(counts[key] || 0)%></div>
+							</div>
+						<%})%>
+					</div>
+				</div>
+			</div>
+		</div>
+	<%}%>
+</div>

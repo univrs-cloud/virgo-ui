@@ -9,3 +9,4 @@ import('node/modules/dashboard/resources_monitor');
 import('node/modules/dashboard/apps_shortcuts');
 import('node/modules/dashboard/shares');
 import('node/modules/dashboard/weather');
+import('node/modules/dashboard/bans');
