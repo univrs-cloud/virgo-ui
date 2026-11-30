@@ -5,13 +5,13 @@ const { subscribe: subscribeToAppUpdates } = createSubscription({
 	stores: [
 		{
 			store: Docker,
-			propertyNames: ['containers', 'imageUpdates']
+			propertyNames: ['containers', 'imageUpdates', 'nextcloud']
 		}
 	],
 	attachStore: storeAttach.afterCallbacks,
 	mapState: (properties) => {
 		return {
-			hasAppUpdates: _.some(properties?.containers, (container) => { return _.some(properties?.imageUpdates, { containerId: container.id }); })
+			hasAppUpdates: (_.some(properties?.containers, (container) => { return _.some(properties?.imageUpdates, { containerId: container.id }); }) || !_.isEmpty(properties?.nextcloud?.appUpdates))
 		};
 	}
 });
