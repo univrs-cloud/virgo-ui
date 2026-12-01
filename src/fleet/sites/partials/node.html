@@ -31,7 +31,7 @@
 			return {
 				color: (onBattery ? 'orange' : (ups.isCharging ? 'teal' : 'purple')),
 				tint: 100,
-				icon: (onBattery ? `${batteryIcon} icon-fade` : `icon-plug ${ups.isCharging ? 'icon-beat-fade' : ''}`),
+				icon: (onBattery ? `${batteryIcon} icon-fade` : (ups.isCharging ? 'icon-plug-zap icon-beat-fade' : 'icon-plug')),
 				animation: (onBattery ? '--icon-animation-duration: 2.2s;' : (ups.isCharging ? '--icon-animation-duration: 1.6s;' : '')),
 				label: `${upsPercent}%`,
 				tip: (onBattery ? `On battery · ${upsPercent}% remaining` : (ups.isCharging ? `On grid · charging ${upsPercent}%` : `On grid · ${upsPercent}% charged`))
