@@ -93,7 +93,8 @@ body {
 	&.maintenance,
 	&.starting {
 		header,
-		main {
+		main,
+		#update {
 			display: none !important;
 		}
 	}

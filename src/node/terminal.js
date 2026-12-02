@@ -1,5 +1,6 @@
 import terminalPartial from 'node/partials/terminal.html';
 import * as terminalService from 'node/services/terminal';
+import * as powerService from 'node/services/power';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
@@ -142,6 +143,17 @@ const setTerminal = (terminalState) => {
 	}
 };
 
+const setPower = (powerState) => {
+	if (!powerState.reboot && !powerState.shutdown) {
+		return;
+	}
+
+	canOpenTerminal = false;
+	if (terminal) {
+		close();
+	}
+};
+
 socket.on('host:terminal:connected', () => {
 	if (state !== 'connecting') {
 		return;
@@ -191,3 +203,4 @@ document.addEventListener('update-mode', () => {
 	}
 });
 terminalService.subscribe([setTerminal]);
+powerService.subscribe([setPower]);
