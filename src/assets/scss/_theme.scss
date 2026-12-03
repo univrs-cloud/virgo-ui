@@ -383,11 +383,6 @@ $card-image-size: 30px;
 	align-items: center;
 	height: var(--top-row-height, auto);
 	margin-bottom: calc(#{map.get($spacers, 5)} - var(--top-lift, 0px));
-	> .position-absolute.end-0 {
-		top: 50% !important;
-		margin-top: 0 !important;
-		transform: translateY(-50%);
-	}
 }
 :is(#network, #settings, #system-updates, #about, #profile) > .row > .container-fluid {
 	max-width: 86rem;
@@ -540,9 +535,6 @@ $card-image-size: 30px;
 	--list-inset-right: 0px;
 	.overflow-y-scroll {
 		height: calc(100dvh - 170px - var(--chrome));
-	}
-	> .row > .col-12 > .position-absolute.end-0 {
-		padding-right: var(--list-inset-right) !important;
 	}
 	> .row > .container-fluid > .card {
 		--card-bg: transparent;
