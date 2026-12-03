@@ -52,7 +52,8 @@ const edges = canvas.querySelector('.topology-edges');
 const content = canvas.querySelector('.topology-content');
 const particles = canvas.querySelector('.topology-particles');
 const particlesContext = particles.getContext('2d');
-const trafficSwitch = container.querySelector('.traffic-switch');
+const controls = module.querySelector('.topology-controls');
+const trafficSwitch = controls.querySelector('.traffic-switch');
 const expanded = new Set(['node', 'proxy', 'shares']);
 const view = { x: 0, y: 0, scale: 1 };
 const pointers = new Map();
@@ -100,6 +101,7 @@ const render = (state) => {
 
 	loading.classList.add('d-none');
 	container.classList.remove('d-none');
+	controls.classList.remove('d-none');
 	fillTraffic();
 	drawEdges();
 	if (!hasFitted) {
@@ -710,7 +712,7 @@ const zoom = (event) => {
 };
 
 const startPointer = (event) => {
-	if (event.button !== 0 || event.target.closest('button, a, .topology-controls')) {
+	if (event.button !== 0 || event.target.closest('button, a')) {
 		return;
 	}
 

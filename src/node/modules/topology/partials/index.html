@@ -5,6 +5,14 @@
 				<i class="icon-graph-hub icon-width-auto me-3"></i>
 				Topology
 			</h4>
+			<div class="topology-controls btn-toolbar align-items-center d-none ms-auto">
+				<u-switch class="traffic-switch me-3" on-label="Traffic"></u-switch>
+				<button type="button" class="btn-icon btn-subtle btn-sm theme-secondary border" data-action="fit"><i class="icon-maximize icon-fw"></i></button>
+				<div class="btn-group btn-group-sm">
+					<button type="button" class="btn-icon btn-subtle theme-secondary border" data-action="zoom-out"><i class="icon-minus icon-fw"></i></button>
+					<button type="button" class="btn-icon btn-subtle theme-secondary border" data-action="zoom-in"><i class="icon-plus icon-fw"></i></button>
+				</div>
+			</div>
 		</div>
 		<div class="loading d-flex justify-content-center align-items-center h-100"><div class="spinner-border fg-gray-600"></div></div>
 		<div class="oops d-flex justify-content-center align-items-center h-100 d-none"><span class="fg-red-300">Error fetching data</span></div>
@@ -16,16 +24,6 @@
 							<svg class="topology-edges"></svg>
 							<canvas class="topology-particles topology-flows"></canvas>
 							<div class="topology-content"></div>
-						</div>
-						<div class="topology-controls position-absolute top-0 start-0">
-							<u-switch class="traffic-switch" on-label="Traffic"></u-switch>
-						</div>
-						<div class="topology-controls btn-toolbar position-absolute top-0 end-0">
-							<button type="button" class="btn-icon btn-subtle btn-sm theme-secondary border" data-action="fit"><i class="icon-maximize icon-fw"></i></button>
-							<div class="btn-group btn-group-sm">
-								<button type="button" class="btn-icon btn-subtle theme-secondary border" data-action="zoom-out"><i class="icon-minus icon-fw"></i></button>
-								<button type="button" class="btn-icon btn-subtle theme-secondary border" data-action="zoom-in"><i class="icon-plus icon-fw"></i></button>
-							</div>
 						</div>
 					</div>
 					<div class="d-flex flex-wrap align-items-center column-gap-5 row-gap-1 flex-shrink-0 border-top px-3 py-2">
