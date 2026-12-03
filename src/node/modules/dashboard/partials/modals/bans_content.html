@@ -5,9 +5,23 @@
 		mailserver: 'MailServer',
 		traefik: 'Traefik'
 	};
-	const serviceOf = (ban) => {
-		return services[_.toLower(ban.source === 'host' ? ban.jail : ban.source)] || ban.jail;
+	const serviceKey = (ban) => {
+		return _.toLower(ban.source === 'host' ? ban.jail : ban.source);
 	};
+	const serviceOf = (ban) => {
+		return services[serviceKey(ban)] || ban.jail;
+	};
+	const tabs = _.sortBy(_.map(_.groupBy(bans, serviceKey), (group, key) => { return { key, label: serviceOf(group[0]), count: _.size(group) }; }), 'label');
+	const selected = (_.some(tabs, { key: filter }) ? filter : '');
+	const rows = _.map(_.groupBy(bans, 'address'), (group, address) => {
+		return {
+			address,
+			bans: group,
+			since: _.min(_.filter(_.map(group, 'since'), _.isNumber)),
+			until: _.max(_.filter(_.map(group, 'until'), _.isNumber)),
+			permanent: _.some(group, 'permanent')
+		};
+	});
 	const isBusy = (ban) => {
 		return _.some(jobs, (job) => {
 			const config = job.data?.config;
@@ -18,44 +32,68 @@
 		});
 	};
 %>
-<div class="dialog-body">
-	<%if (_.isEmpty(bans)) {%>
-		<div class="fg-4">No blocked IPs.</div>
-	<%} else {%>
-		<div class="list-group list-group-flush mt--5">
-			<%_.each(bans, (ban) => {%>
-				<div class="item list-group-item list-group-item-action py-4" data-source="<%-ban.source%>" data-jail="<%-(ban.jail || '')%>" data-address="<%-ban.address%>">
-					<div class="d-flex align-items-start min-w-0">
-						<i class="icon-ban icon-fw lh-md fg-4 me-3"></i>
-						<div class="min-w-0">
-							<div class="d-flex align-items-center gap-3 min-w-0">
-								<div class="text-truncate"><%-ban.address%></div>
-								<u-badge color="gray" tint="100" class="flex-shrink-0"><%-serviceOf(ban)%></u-badge>
-								<%if (isBusy(ban)) {%>
-									<span class="btn-icon btn-text theme-secondary btn-xs pe-none"><i class="icon-settings icon-fw icon-spin"></i></span>
-								<%} else {%>
-									<u-button variant="secondary" size="xs" class="unban flex-shrink-0" outline>Unblock</u-button>
-								<%}%>
-							</div>
-							<small class="d-block fg-4 text-truncate"><%-_.join(_.uniq(_.map(ban.reasons, (reason) => { return banReason(ban.source, reason); })), ', ')%></small>
-							<%if (_.isNumber(ban.since)) {%>
-								<div class="d-flex flex-wrap gap-5 mt-2">
-									<div>
-										<small class="d-block fg-4">Since</small>
-										<small><%=moment(ban.since).format('MMM D, YYYY [at] HH:mm')%></small>
-									</div>
-									<%if (ban.permanent || _.isNumber(ban.until)) {%>
-										<div>
-											<small class="d-block fg-4">Until</small>
-											<small><%=(ban.permanent ? 'Permanently' : moment(ban.until).format('MMM D, YYYY [at] HH:mm'))%></small>
-										</div>
+<div class="dialog-content">
+	<div class="dialog-header">
+		<h1 class="dialog-title">Blocked IPs</h1>
+		<%if (_.size(tabs) > 1) {%>
+			<ul class="nav nav-pills d-flex mt--4 mb--4 ms-6">
+				<li class="nav-item">
+					<button type="button" class="nav-link <%=(selected === '' ? 'active' : '')%> d-flex align-items-center lh-1 py-1 pe-1" data-filter="">All
+						<span class="badge rounded-pill bd-red-100"><%=_.size(bans)%></span>
+					</button>
+				</li>
+				<%_.each(tabs, (tab) => {%>
+					<li class="nav-item">
+						<button type="button" class="nav-link <%=(selected === tab.key ? 'active' : '')%> d-flex align-items-center lh-1 py-1 pe-1" data-filter="<%-tab.key%>"><%-tab.label%>
+							<span class="badge rounded-pill bd-red-100"><%=tab.count%></span>
+						</button>
+					</li>
+				<%})%>
+			</ul>
+		<%}%>
+		<button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+	</div>
+	<div class="dialog-body">
+		<%if (_.isEmpty(bans)) {%>
+			<div class="fg-4">No blocked IPs.</div>
+		<%} else {%>
+			<div class="list-group list-group-flush">
+				<%_.each((selected ? _.filter(rows, (row) => { return _.some(row.bans, (ban) => { return serviceKey(ban) === selected; }); }) : rows), (row) => {%>
+					<div class="item list-group-item list-group-item-action py-4" data-address="<%-row.address%>">
+						<div class="d-flex align-items-start min-w-0">
+							<i class="icon-ban icon-fw lh-md fg-4 me-3"></i>
+							<div class="min-w-0">
+								<div class="d-flex align-items-center gap-3 min-w-0">
+									<div class="text-truncate"><%-row.address%></div>
+									<%_.each(_.uniq(_.map(row.bans, serviceOf)), (label) => {%>
+										<u-badge color="gray" tint="100" class="flex-shrink-0"><%-label%></u-badge>
+									<%})%>
+									<%if (_.some(row.bans, isBusy)) {%>
+										<span class="btn-icon btn-text theme-secondary btn-xs pe-none"><i class="icon-settings icon-fw icon-spin"></i></span>
+									<%} else {%>
+										<u-button variant="secondary" size="xs" class="unban flex-shrink-0" outline>Unblock</u-button>
 									<%}%>
 								</div>
-							<%}%>
+								<small class="d-block fg-4 text-truncate"><%-_.join(_.uniq(_.flatMap(row.bans, (ban) => { return _.map(ban.reasons, (reason) => { return banReason(ban.source, reason); }); })), ', ')%></small>
+								<%if (_.isNumber(row.since)) {%>
+									<div class="d-flex flex-wrap gap-5 mt-2">
+										<div>
+											<small class="d-block fg-4">Since</small>
+											<small><%=moment(row.since).format('MMM D, YYYY [at] HH:mm')%></small>
+										</div>
+										<%if (row.permanent || _.isNumber(row.until)) {%>
+											<div>
+												<small class="d-block fg-4">Until</small>
+												<small><%=(row.permanent ? 'Permanently' : moment(row.until).format('MMM D, YYYY [at] HH:mm'))%></small>
+											</div>
+										<%}%>
+									</div>
+								<%}%>
+							</div>
 						</div>
 					</div>
-				</div>
-			<%})%>
-		</div>
-	<%}%>
+				<%})%>
+			</div>
+		<%}%>
+	</div>
 </div>

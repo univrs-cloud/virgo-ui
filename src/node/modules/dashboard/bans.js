@@ -11,11 +11,12 @@ document.querySelector('body').insertAdjacentHTML('beforeend', bansModalPartial)
 const container = document.querySelector('#bans');
 const modal = document.querySelector('#bans-list');
 let latest = { bans: null, jobs: [] };
+let filter = '';
 
 const render = (state) => {
 	latest = state;
 	morphdom(container, bansTemplate({ bans: state.bans, sources: state.sources }));
-	morphdom(modal.querySelector('.dialog-body'), bansContentTemplate({ bans: state.bans, jobs: state.jobs, moment, banReason }));
+	morphdom(modal.querySelector('.dialog-content'), bansContentTemplate({ bans: state.bans, jobs: state.jobs, filter, moment, banReason }));
 };
 
 const open = (event) => {
@@ -26,6 +27,21 @@ const open = (event) => {
 	bootstrap.Dialog.getOrCreateInstance(modal).show();
 };
 
+const select = (event) => {
+	const button = event.target.closest('button[data-filter]');
+	if (!button) {
+		return;
+	}
+
+	filter = button.dataset.filter;
+	render(latest);
+};
+
+const restore = () => {
+	filter = '';
+	render(latest);
+};
+
 const unban = async (event) => {
 	const button = event.target.closest('.unban');
 	if (!button) {
@@ -33,10 +49,9 @@ const unban = async (event) => {
 	}
 
 	event.preventDefault();
-	const row = button.closest('.item');
-	const { source, jail, address } = row.dataset;
-	const ban = _.find(latest.bans, (ban) => { return ban.source === source && (ban.jail || '') === jail && ban.address === address; });
-	if (!ban) {
+	const { address } = button.closest('.item').dataset;
+	const bans = _.filter(latest.bans, { address });
+	if (_.isEmpty(bans)) {
 		return;
 	}
 
@@ -44,9 +59,11 @@ const unban = async (event) => {
 		return;
 	}
 
-	banService.unban(ban);
+	_.each(bans, banService.unban);
 };
 
 container.addEventListener('click', open);
+modal.addEventListener('click', select);
 modal.addEventListener('click', unban);
+modal.addEventListener('hidden.bs.dialog', restore);
 banService.subscribe([render]);
