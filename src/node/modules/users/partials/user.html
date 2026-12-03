@@ -65,7 +65,7 @@
 		<%if (!_.isEmpty(jobs)) {%>
 			<span class="btn-icon btn-text theme-secondary btn-sm pe-none"><i class="icon-settings icon-fw icon-spin"></i></span>
 		<%} else if (!isSameAsLoggedIn) {%>
-			<%=userActionsTemplate({ user, inline: false })%>
+			<%=userActionsTemplate({ user, isVirtualIpHolder, inline: false })%>
 		<%}%>
 	</td>
 	<td class="text-end pe-0">

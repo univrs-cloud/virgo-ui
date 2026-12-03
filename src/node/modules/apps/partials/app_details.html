@@ -155,19 +155,21 @@
 						<ul class="nav nav-underline d-flex gap-0 border-bottom">
 							<li class="nav-item"><button type="button" class="nav-link detail-default-tab px-4 <%=(_.includes(['protection', 'recovery', 'nextcloud-apps', 'nextcloud-accounts', 'mail-domains', 'mail-accounts', 'mail-blocked', 'traefik-blocked'], appTab) ? '' : 'active border-primary fw-normal')%>" data-app-tab="services"><i class="icon-box icon-fw"></i>Services <small class="opacity-75"><%=_.size(app.projectContainers)%></small></button></li>
 							<%if (!app.isUnmanaged) {%>
-								<li class="nav-item">
-									<button type="button" class="nav-link px-4 <%=(appTab === 'protection' ? 'active border-primary fw-normal' : '')%>" data-app-tab="protection">
-										<%if (app.snapshotPolicy) {%>
-											<span class="node-icon">
+								<%if (app.isOnThisNode) {%>
+									<li class="nav-item">
+										<button type="button" class="nav-link px-4 <%=(appTab === 'protection' ? 'active border-primary fw-normal' : '')%>" data-app-tab="protection">
+											<%if (app.snapshotPolicy) {%>
+												<span class="node-icon">
+													<i class="icon-shield icon-fw"></i>
+													<span class="rounded-circle <%=({ enabled: 'bg-success', paused: 'bg-warning', disabled: 'bg-gray-500' })[_.toLower(app.snapshotPolicy.mode)]%>" data-bs-toggle="tooltip" data-bs-original-title="<%-_.upperFirst(app.snapshotPolicy.mode)%>"></span>
+												</span>
+											<%} else {%>
 												<i class="icon-shield icon-fw"></i>
-												<span class="rounded-circle <%=({ enabled: 'bg-success', paused: 'bg-warning', disabled: 'bg-gray-500' })[_.toLower(app.snapshotPolicy.mode)]%>" data-bs-toggle="tooltip" data-bs-original-title="<%-_.upperFirst(app.snapshotPolicy.mode)%>"></span>
-											</span>
-										<%} else {%>
-											<i class="icon-shield icon-fw"></i>
-										<%}%>
-										Protection
-									</button>
-								</li>
+											<%}%>
+											Protection
+										</button>
+									</li>
+								<%}%>
 								<li class="nav-item">
 									<button type="button" class="nav-link px-4 <%=(appTab === 'recovery' ? 'active border-primary fw-normal' : '')%>" data-app-tab="recovery">
 										<i class="icon-history icon-fw"></i>
@@ -339,7 +341,7 @@
 															<div class="d-flex align-items-center gap-3">
 																<%if (!_.isEmpty(appJobs) || !_.isEmpty(containerJobs)) {%>
 																	<span class="btn-icon btn-text theme-secondary btn-sm pe-none"><i class="icon-settings icon-fw icon-spin"></i></span>
-																<%} else {%>
+																<%} else if (app.isOnThisNode) {%>
 																	<%const isStopped = _.includes(['created', 'exited'], container.state);%>
 																	<%const isRunning = _.includes(['running', 'paused'], container.state);%>
 																	<%const isActive = _.includes(['running', 'paused', 'restarting'], container.state);%>

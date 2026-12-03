@@ -12,7 +12,7 @@ const { subscribe } = createSubscription({
 		},
 		{
 			store: Host,
-			propertyNames: ['snapshotRules', 'snapshots']
+			propertyNames: ['system', 'snapshotRules', 'snapshots']
 		},
 		{
 			store: Docker,
@@ -30,7 +30,8 @@ const { subscribe } = createSubscription({
 	mapState: (properties) => {
 		return {
 			rules: composeRules(properties?.snapshotRules, properties?.configured, properties?.shares, properties?.snapshots),
-			jobs: properties?.jobs || []
+			jobs: properties?.jobs || [],
+			isVirtualIpHolder: Boolean(properties?.system?.virtualIp?.holding)
 		};
 	}
 });
@@ -74,6 +75,10 @@ const getJobs = () => {
 	return _.filter(Job.getJobs() || [], isSnapshotRulesJob);
 };
 
+const getSystem = () => {
+	return Host.getSystem();
+};
+
 const getRules = () => {
 	return composeRules(Host.getSnapshotRules(), Docker.getConfigured(), Share.getShares(), Host.getSnapshots());
 };
@@ -93,6 +98,7 @@ const deleteRule = (data) => {
 export {
 	subscribe,
 	getJobs,
+	getSystem,
 	getRules,
 	createRule,
 	updateRule,

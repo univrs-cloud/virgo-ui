@@ -1,36 +1,41 @@
-<%if (inline) {%>
-	<div class="d-inline-flex align-items-center bg-2 rounded-3">
-		<div class="d-inline-flex align-items-center px-1">
-			<u-button variant="secondary" size="sm" class="actions-button" text icon tip="Edit" data-bs-toggle="dialog" data-bs-target="#user-update"><i class="icon-pencil icon-fw fg-body"></i></u-button>
-		</div>
-<%}%>
-<div class="<%=(inline ? 'dropdown position-relative' : 'dropdown')%>">
+<%
+	const isReadOnly = (!isVirtualIpHolder && !user.isOwner && user.username !== account.user);
+%>
+<%if (!isReadOnly) {%>
 	<%if (inline) {%>
-		<span data-bs-toggle="menu" data-bs-placement="bottom-end" class="actions-toggle btn-icon btn-text theme-secondary btn-sm rounded-3 <%=(!user.isOwner && user.username !== account.user ? '' : 'disabled')%>"><i class="icon-ellipsis-vertical icon-fw fg-secondary"></i></span>
-	<%} else {%>
-		<span data-bs-toggle="menu" data-bs-placement="bottom-end" class="btn-icon btn-text theme-secondary btn-sm"><i class="icon-ellipsis-vertical icon-fw fg-secondary"></i></span>
+		<div class="d-inline-flex align-items-center bg-2 rounded-3">
+			<div class="d-inline-flex align-items-center px-1">
+				<u-button variant="secondary" size="sm" class="actions-button" text icon tip="Edit" data-bs-toggle="dialog" data-bs-target="#user-update"><i class="icon-pencil icon-fw fg-body"></i></u-button>
+			</div>
 	<%}%>
-	<div class="menu">
-		<%if (!inline) {%>
-			<a href="#user-update" class="menu-item" data-bs-toggle="dialog"><i class="icon-pencil icon-fw"></i>Edit</a>
+	<div class="<%=(inline ? 'dropdown position-relative' : 'dropdown')%>">
+		<%if (inline) {%>
+			<span data-bs-toggle="menu" data-bs-placement="bottom-end" class="actions-toggle btn-icon btn-text theme-secondary btn-sm rounded-3 <%=(!user.isOwner && user.username !== account.user ? '' : 'disabled')%>"><i class="icon-ellipsis-vertical icon-fw fg-secondary"></i></span>
+		<%} else {%>
+			<span data-bs-toggle="menu" data-bs-placement="bottom-end" class="btn-icon btn-text theme-secondary btn-sm"><i class="icon-ellipsis-vertical icon-fw fg-secondary"></i></span>
 		<%}%>
-		<%if (!user.isOwner && user.username !== account.user) {%>
-			<%if (!user.isDisabled) {%>
-				<a href="#user-password" class="menu-item" data-bs-toggle="dialog"><i class="icon-key-round icon-fw"></i>Change password</a>
+		<div class="menu">
+			<%if (!inline) {%>
+				<a href="#user-update" class="menu-item" data-bs-toggle="dialog"><i class="icon-pencil icon-fw"></i>Edit</a>
 			<%}%>
-			<%if (!inline || !user.isDisabled) {%>
+			<%if (!user.isOwner && user.username !== account.user) {%>
+				<%if (!user.isDisabled) {%>
+					<a href="#user-password" class="menu-item" data-bs-toggle="dialog"><i class="icon-key-round icon-fw"></i>Change password</a>
+				<%}%>
+				<%if (!inline || !user.isDisabled) {%>
+					<div class="menu-divider"></div>
+				<%}%>
+				<%if (user.isDisabled) {%>
+					<a href="#" class="menu-item" data-action="unlock"><i class="icon-lock-open icon-fw"></i>Unlock</a>
+				<%} else {%>
+					<a href="#" class="menu-item fg-danger confirm" data-action="lock"><i class="icon-lock icon-fw"></i>Lock</a>
+				<%}%>
 				<div class="menu-divider"></div>
+				<a href="#" class="menu-item fg-danger confirm" data-action="delete"><i class="icon-circle-x icon-fw"></i>Delete</a>
 			<%}%>
-			<%if (user.isDisabled) {%>
-				<a href="#" class="menu-item" data-action="unlock"><i class="icon-lock-open icon-fw"></i>Unlock</a>
-			<%} else {%>
-				<a href="#" class="menu-item fg-danger confirm" data-action="lock"><i class="icon-lock icon-fw"></i>Lock</a>
-			<%}%>
-			<div class="menu-divider"></div>
-			<a href="#" class="menu-item fg-danger confirm" data-action="delete"><i class="icon-circle-x icon-fw"></i>Delete</a>
-		<%}%>
+		</div>
 	</div>
-</div>
-<%if (inline) {%>
-	</div>
+	<%if (inline) {%>
+		</div>
+	<%}%>
 <%}%>

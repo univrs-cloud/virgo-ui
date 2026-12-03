@@ -35,7 +35,8 @@ const { subscribe } = createSubscription({
 		return {
 			backupDisks,
 			networkInterface,
-			jobs: properties?.jobs || []
+			jobs: properties?.jobs || [],
+			isVirtualIpHolder: Boolean(properties?.system?.virtualIp?.holding)
 		};
 	}
 });

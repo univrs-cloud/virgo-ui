@@ -20,7 +20,7 @@ const { subscribe } = createSubscription({
 		},
 		{
 			store: Host,
-			propertyNames: ['snapshots', 'snapshotRules']
+			propertyNames: ['system', 'snapshots', 'snapshotRules']
 		}
 	],
 	filters: {
@@ -29,12 +29,13 @@ const { subscribe } = createSubscription({
 	attachStore: storeAttach.beforeCallbacks,
 	mapState: (properties) => {
 		return {
-			apps: composeAllApps(properties?.configured, properties?.containers, properties?.appsResourceMetrics, properties?.imageUpdates, properties?.nextcloud?.appUpdates, properties?.snapshots, properties?.templates),
+			apps: composeAllApps(properties?.configured, properties?.containers, properties?.appsResourceMetrics, properties?.imageUpdates, properties?.nextcloud?.appUpdates, properties?.snapshots, properties?.templates, Boolean(properties?.system?.virtualIp?.holding)),
 			jobs: properties?.jobs || [],
 			nextcloudAppUpdates: properties?.nextcloud?.appUpdates,
 			mailserver: sortMailserver(properties?.mailserver),
 			traefik: sortTraefik(properties?.traefik),
-			nextcloudAccounts: sortNextcloudAccounts(properties?.nextcloud?.accounts)
+			nextcloudAccounts: sortNextcloudAccounts(properties?.nextcloud?.accounts),
+			isVirtualIpHolder: Boolean(properties?.system?.virtualIp?.holding)
 		};
 	}
 });
@@ -180,7 +181,7 @@ function composePrivateUrls(container) {
 	}));
 }
 
-function composeApps(configured, containers, appsResourceMetrics, imageUpdates, nextcloudAppUpdates, snapshots, templates) {
+function composeApps(configured, containers, appsResourceMetrics, imageUpdates, nextcloudAppUpdates, snapshots, templates, isVirtualIpHolder) {
 	if (_.isNull(configured) || _.isNull(containers)) {
 		return null;
 	}
@@ -208,6 +209,7 @@ function composeApps(configured, containers, appsResourceMetrics, imageUpdates, 
 			entity.isCustom = _.isObject(entity.custom);
 			const template = findTemplate(templates, entity.name);
 			entity.isEditable = isEditable(template, entity);
+			entity.isOnThisNode = (isVirtualIpHolder || _.toLower(template?.scope) === 'node');
 			const requiredPorts = (entity.isCustom
 				? _.flatMap(entity.custom.services, 'ports')
 				: template?.ports);
@@ -272,6 +274,7 @@ function composeUnmanaged(configured, containers, appsResourceMetrics, imageUpda
 			category: 'Unmanaged',
 			isUnmanaged: true,
 			isStack,
+			isOnThisNode: true,
 			composeFile: projectContainers[0].labels?.comDockerComposeProjectConfigFiles || null,
 			canBeRemoved: true,
 			projectContainers,
@@ -285,8 +288,8 @@ function composeUnmanaged(configured, containers, appsResourceMetrics, imageUpda
 	});
 }
 
-function composeAllApps(configured, containers, appsResourceMetrics, imageUpdates, nextcloudAppUpdates, snapshots, templates) {
-	const apps = composeApps(configured, containers, appsResourceMetrics, imageUpdates, nextcloudAppUpdates, snapshots, templates);
+function composeAllApps(configured, containers, appsResourceMetrics, imageUpdates, nextcloudAppUpdates, snapshots, templates, isVirtualIpHolder) {
+	const apps = composeApps(configured, containers, appsResourceMetrics, imageUpdates, nextcloudAppUpdates, snapshots, templates, isVirtualIpHolder);
 	if (_.isNull(apps)) {
 		return null;
 	}
@@ -303,7 +306,7 @@ const getJobs = () => {
 };
 
 const getApps = () => {
-	return composeAllApps(Docker.getConfigured(), Docker.getContainers(), Docker.getAppsResourceMetrics(), Docker.getImageUpdates(), Docker.getNextcloud()?.appUpdates, Host.getSnapshots());
+	return composeAllApps(Docker.getConfigured(), Docker.getContainers(), Docker.getAppsResourceMetrics(), Docker.getImageUpdates(), Docker.getNextcloud()?.appUpdates, Host.getSnapshots(), Docker.getTemplates(), Boolean(Host.getSystem()?.virtualIp?.holding));
 };
 
 const getNextcloudAppUpdates = () => {

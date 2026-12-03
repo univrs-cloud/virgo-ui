@@ -22,6 +22,7 @@ const folderSnapshotActionsTemplate = _.template(folderSnapshotActionsPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ foldersImage, noResultsImage }));
 const module = document.querySelector('#folders');
 const loading = module.querySelector('.loading');
+const createLink = module.querySelector('a[href="#folder-create"]');
 const emptyList = module.querySelector('.empty-list');
 const container = module.querySelector('.container-fluid');
 const searchInput = module.querySelector('.search');
@@ -183,9 +184,10 @@ const renderFolderDetails = (name) => {
 	const accessOn = getShareAddress(folderService.getSystem());
 	const networkMaxBytesPerSec = folderService.getDefaultNetworkInterfaceSpeed();
 	const snapshotRules = folderService.getSnapshotRules();
+	const isVirtualIpHolder = Boolean(folderService.getSystem()?.virtualIp?.holding);
 	morphdom(
 		details,
-		`<div>${folderDetailsTemplate({ folder, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, folderTab: folderTabs[name] || 'overview', folderActionsTemplate, snapshotsImage, folderSnapshotActionsTemplate, renderSnapshots, prettyBytes })}</div>`,
+		`<div>${folderDetailsTemplate({ folder, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, isVirtualIpHolder, folderTab: folderTabs[name] || 'overview', folderActionsTemplate, snapshotsImage, folderSnapshotActionsTemplate, renderSnapshots, prettyBytes })}</div>`,
 		{ childrenOnly: true, onBeforeElUpdated: holdPendingSwitch(jobs) }
 	);
 };
@@ -193,6 +195,10 @@ const renderFolderDetails = (name) => {
 const hideFolderDetails = () => {
 	details.classList.remove('d-block');
 	details.innerHTML = '';
+};
+
+const renderCreateLink = (state) => {
+	createLink.classList.toggle('d-none', !state.isVirtualIpHolder);
 };
 
 const render = (state) => {
@@ -214,9 +220,10 @@ const render = (state) => {
 		],
 		[tableOrder.direction]
 	);
+	const isVirtualIpHolder = Boolean(folderService.getSystem()?.virtualIp?.holding);
 	const rows = _.join(_.map(folders, (folder) => {
 		const jobs = filterJobsByFolder(state.jobs, folder);
-		return folderTemplate({ folder, jobs, folderActionsTemplate, prettyBytes });
+		return folderTemplate({ folder, jobs, isVirtualIpHolder, folderActionsTemplate, prettyBytes });
 	}), '');
 	
 	morphdom(
@@ -268,7 +275,7 @@ table.querySelector('thead').addEventListener('click', order);
 table.querySelector('tbody').addEventListener('click', expand);
 container.addEventListener('click', copyToClipboard);
 
-folderService.subscribe([render]);
+folderService.subscribe([render, renderCreateLink]);
 
 import('node/modules/folders/folder_create');
 import('node/modules/folders/folder_update');

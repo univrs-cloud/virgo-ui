@@ -1,4 +1,5 @@
 import Job from 'stores/job';
+import Host from 'stores/host';
 import Shortcut from 'stores/shortcut';
 import { createSubscription, storeAttach } from 'libs/services/module_store_subscription';
 
@@ -7,6 +8,10 @@ const { subscribe } = createSubscription({
 		{
 			store: Job,
 			propertyNames: ['jobs']
+		},
+		{
+			store: Host,
+			propertyNames: ['system']
 		},
 		{
 			store: Shortcut,
@@ -20,7 +25,8 @@ const { subscribe } = createSubscription({
 	mapState: (properties) => {
 		return {
 			shortcuts: composeShortcut(properties?.configured),
-			jobs: properties?.jobs || []
+			jobs: properties?.jobs || [],
+			isVirtualIpHolder: Boolean(properties?.system?.virtualIp?.holding)
 		};
 	}
 });
@@ -43,6 +49,10 @@ function composeShortcut(configured) {
 
 const getJobs = () => {
 	return _.filter(Job.getJobs() || [], isShortcutsJob);
+};
+
+const getSystem = () => {
+	return Host.getSystem();
 };
 
 const getShortcuts = () => {
@@ -68,6 +78,7 @@ const deleteShortcut = (data) => {
 export {
 	subscribe,
 	getJobs,
+	getSystem,
 	getShortcuts,
 	createShortcut,
 	updateShortcut,

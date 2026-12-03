@@ -26,9 +26,9 @@
 					</div>
 				</div>
 				<div class="card-image-row-menu ps-5">
-					<u-switch class="share-switch me-5" <%=(backupDisk.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) ? '' : 'disabled')%>></u-switch>
-					<div class="d-none md:d-block"><%=backupDiskActionsTemplate({ backupDisk, jobs, inline: true })%></div>
-					<div class="md:d-none"><%=backupDiskActionsTemplate({ backupDisk, jobs, inline: false })%></div>
+					<u-switch class="share-switch me-5" <%=(backupDisk.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) && isVirtualIpHolder ? '' : 'disabled')%>></u-switch>
+					<div class="d-none md:d-block"><%=backupDiskActionsTemplate({ backupDisk, jobs, isVirtualIpHolder, inline: true })%></div>
+					<div class="md:d-none"><%=backupDiskActionsTemplate({ backupDisk, jobs, isVirtualIpHolder, inline: false })%></div>
 				</div>
 			</div>
 

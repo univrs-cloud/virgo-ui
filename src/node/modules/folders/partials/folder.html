@@ -70,10 +70,10 @@
 		</div>
 	</td>
 	<td class="text-center">
-		<u-switch class="share-switch d-inline-block align-middle" <%=(folder.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) ? '' : 'disabled')%>></u-switch>
+		<u-switch class="share-switch d-inline-block align-middle" <%=(folder.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) && isVirtualIpHolder ? '' : 'disabled')%>></u-switch>
 	</td>
 	<td class="text-center px-0">
-		<%=folderActionsTemplate({ folder, jobs, inline: false })%>
+		<%=folderActionsTemplate({ folder, jobs, isVirtualIpHolder, inline: false })%>
 	</td>
 	<td class="text-end pe-0">
 		<i class="icon-chevron-right icon-fw fg-4"></i>

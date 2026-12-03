@@ -40,7 +40,8 @@ const { subscribe } = createSubscription({
 		return {
 			folders,
 			networkInterface,
-			jobs: properties?.jobs || []
+			jobs: properties?.jobs || [],
+			isVirtualIpHolder: Boolean(properties?.system?.virtualIp?.holding)
 		};
 	}
 });

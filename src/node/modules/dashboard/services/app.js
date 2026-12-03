@@ -1,4 +1,5 @@
 import Docker from 'stores/docker';
+import Host from 'stores/host';
 import { createSubscription, storeAttach } from 'libs/services/module_store_subscription';
 
 const CATEGORY_ORDER = ['Productivity', 'Media', 'Dev', 'Networking', 'System'];
@@ -8,18 +9,24 @@ const { subscribe } = createSubscription({
 		{
 			store: Docker,
 			propertyNames: ['configured', 'containers', 'imageUpdates', 'nextcloud']
+		},
+		{
+			store: Host,
+			propertyNames: ['system']
 		}
 	],
 	attachStore: storeAttach.beforeCallbacks,
 	mapState: (properties) => {
 		if (_.isNull(properties?.configured) || _.isNull(properties?.containers)) {
 			return {
-				apps: null
+				apps: null,
+				isVirtualIpHolder: Boolean(properties?.system?.virtualIp?.holding)
 			};
 		}
 		
 		return {
-			apps: composeDashboardApps(properties)
+			apps: composeDashboardApps(properties),
+			isVirtualIpHolder: Boolean(properties?.system?.virtualIp?.holding)
 		};
 	}
 });

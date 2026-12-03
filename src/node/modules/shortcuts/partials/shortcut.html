@@ -39,14 +39,14 @@
 	</td>
 	<td class="text-center">
 		<%if (shortcut.traefik) {%>
-			<u-switch class="proxy-switch d-inline-block align-middle" <%=(shortcut.traefik.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) ? '' : 'disabled')%>></u-switch>
+			<u-switch class="proxy-switch d-inline-block align-middle" <%=(shortcut.traefik.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) && isVirtualIpHolder ? '' : 'disabled')%>></u-switch>
 		<%}%>
 	</td>
 	<td class="text-center px-0">
 		<%if (!_.isEmpty(jobs)) {%>
 			<span class="btn-icon btn-text theme-secondary btn-sm pe-none"><i class="icon-settings icon-fw icon-spin"></i></span>
 		<%}%>
-		<%if (_.isEmpty(jobs)) {%>
+		<%if (_.isEmpty(jobs) && isVirtualIpHolder) {%>
 			<div class="dropdown">
 				<span data-bs-toggle="menu" data-bs-placement="bottom-end" class="btn-icon btn-text theme-secondary btn-sm"><i class="icon-ellipsis-vertical icon-fw fg-secondary"></i></span>
 				<div class="menu">

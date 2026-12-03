@@ -10,6 +10,7 @@ const shortcutTemplate = _.template(shortcutPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ shortcutsImage, noResultsImage }));
 const module = document.querySelector('#shortcuts');
 const loading = module.querySelector('.loading');
+const createLink = module.querySelector('a[href="#shortcut-create"]');
 const emptyList = module.querySelector('.empty-list');
 const container = module.querySelector('.container-fluid');
 const searchInput = module.querySelector('.search');
@@ -49,6 +50,10 @@ const order = (event) => {
 	render({ shortcuts, jobs });
 };
 
+const renderCreateLink = (state) => {
+	createLink.classList.toggle('d-none', !state.isVirtualIpHolder);
+};
+
 const render = (state) => {
 	if (_.isNull(state.shortcuts)) {
 		return;
@@ -68,9 +73,10 @@ const render = (state) => {
 		],
 		[tableOrder.direction]
 	);
+	const isVirtualIpHolder = Boolean(shortcutService.getSystem()?.virtualIp?.holding);
 	const rows = _.join(_.map(shortcuts, (shortcut) => {
 		const jobs = _.filter(state.jobs, (job) => { return job.data?.config?.title === shortcut.title; });
-		return shortcutTemplate({ shortcut, jobs, prettyBytes });
+		return shortcutTemplate({ shortcut, jobs, isVirtualIpHolder, prettyBytes });
 	}), '');
 	
 	morphdom(
@@ -115,7 +121,7 @@ const render = (state) => {
 searchInput.addEventListener('input', search);
 table.querySelector('thead').addEventListener('click', order);
 
-shortcutService.subscribe([render]);
+shortcutService.subscribe([render, renderCreateLink]);
 
 import('node/modules/shortcuts/shortcut_create');
 import('node/modules/shortcuts/shortcut_update');

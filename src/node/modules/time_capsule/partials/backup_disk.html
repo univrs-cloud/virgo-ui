@@ -62,10 +62,10 @@
 		<small class="fw-light fg-emphasis-secondary tooltip-hint" data-bs-toggle="tooltip" data-bs-original-title="<%=snapshotTooltip%>"><%=_.sumBy(backupDisk.backups, (m) => { return _.size(m.snapshots || []); })%></small>
 	</td>
 	<td class="text-center">
-		<u-switch class="share-switch d-inline-block align-middle" <%=(backupDisk.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) ? '' : 'disabled')%>></u-switch>
+		<u-switch class="share-switch d-inline-block align-middle" <%=(backupDisk.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) && isVirtualIpHolder ? '' : 'disabled')%>></u-switch>
 	</td>
 	<td class="text-center px-0">
-		<%=backupDiskActionsTemplate({ backupDisk, jobs, inline: false })%>
+		<%=backupDiskActionsTemplate({ backupDisk, jobs, isVirtualIpHolder, inline: false })%>
 	</td>
 	<td class="text-end pe-0">
 		<i class="icon-chevron-right icon-fw fg-4"></i>

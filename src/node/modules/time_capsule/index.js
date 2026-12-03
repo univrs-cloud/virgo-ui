@@ -18,6 +18,7 @@ const backupDiskDetailsTemplate = _.template(backupDiskDetailsPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ backupDisksImage, noResultsImage }));
 const module = document.querySelector('#time-capsule');
 const loading = module.querySelector('.loading');
+const createLink = module.querySelector('a[href="#backup-disk-create"]');
 const emptyList = module.querySelector('.empty-list');
 const container = module.querySelector('.container-fluid');
 const searchInput = module.querySelector('.search');
@@ -177,9 +178,10 @@ const renderBackupDiskDetails = (name) => {
 	const users = userService.getUsers();
 	const accessOn = getShareAddress(backupDiskService.getSystem());
 	const networkMaxBytesPerSec = backupDiskService.getDefaultNetworkInterfaceSpeed();
+	const isVirtualIpHolder = Boolean(backupDiskService.getSystem()?.virtualIp?.holding);
 	morphdom(
 		details,
-		`<div>${backupDiskDetailsTemplate({ backupDisk, users, jobs, accessOn, networkMaxBytesPerSec, backupDiskTab: backupDiskTabs[name] || 'overview', backupDiskActionsTemplate, prettyBytes, moment })}</div>`,
+		`<div>${backupDiskDetailsTemplate({ backupDisk, users, jobs, accessOn, networkMaxBytesPerSec, isVirtualIpHolder, backupDiskTab: backupDiskTabs[name] || 'overview', backupDiskActionsTemplate, prettyBytes, moment })}</div>`,
 		{ childrenOnly: true, onBeforeElUpdated: holdPendingSwitch(jobs) }
 	);
 };
@@ -187,6 +189,10 @@ const renderBackupDiskDetails = (name) => {
 const hideBackupDiskDetails = () => {
 	details.classList.remove('d-block');
 	details.innerHTML = '';
+};
+
+const renderCreateLink = (state) => {
+	createLink.classList.toggle('d-none', !state.isVirtualIpHolder);
 };
 
 const render = (state) => {
@@ -208,9 +214,10 @@ const render = (state) => {
 		],
 		[tableOrder.direction]
 	);
+	const isVirtualIpHolder = Boolean(backupDiskService.getSystem()?.virtualIp?.holding);
 	const rows = _.join(_.map(backupDisks, (backupDisk) => {
 		const jobs = filterJobsByBackupDisk(state.jobs, backupDisk);
-		return backupDiskTemplate({ backupDisk, jobs, backupDiskActionsTemplate, prettyBytes, moment });
+		return backupDiskTemplate({ backupDisk, jobs, isVirtualIpHolder, backupDiskActionsTemplate, prettyBytes, moment });
 	}), '');
 	
 	morphdom(
@@ -262,7 +269,7 @@ table.querySelector('thead').addEventListener('click', order);
 table.querySelector('tbody').addEventListener('click', expand);
 container.addEventListener('click', copyToClipboard);
 
-backupDiskService.subscribe([render]);
+backupDiskService.subscribe([render, renderCreateLink]);
 
 import('node/modules/time_capsule/backup_disk_create');
 import('node/modules/time_capsule/backup_disk_update');

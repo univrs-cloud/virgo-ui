@@ -16,6 +16,7 @@ const sessionsTemplate = _.template(sessionsPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ noResultsImage }));
 const module = document.querySelector('#users');
 const loading = module.querySelector('.loading');
+const createLink = module.querySelector('a[href="#user-create"]');
 const container = module.querySelector('.container-fluid');
 const searchInput = module.querySelector('.search');
 const listCount = module.querySelector('.list-count');
@@ -90,10 +91,11 @@ const renderUserDetails = (uid) => {
 	const jobs = _.filter(userService.getJobs(), (job) => { return job.data?.config?.username === user.username; });
 	const sessions = _.filter(userService.getSessions(), (session) => { return _.toLower(session.username) === _.toLower(user.username); });
 	const isSameAsLoggedIn = (user.username === account?.user);
+	const isVirtualIpHolder = Boolean(userService.getSystem()?.virtualIp?.holding);
 	const sessionsList = sessionsTemplate({ sessions, moment });
 	morphdom(
 		details,
-		`<div>${userDetailsTemplate({ user, jobs, sessions, isSameAsLoggedIn, sessionsList, userActionsTemplate, userTab: userTabs[uid] || 'overview' })}</div>`,
+		`<div>${userDetailsTemplate({ user, jobs, sessions, isSameAsLoggedIn, isVirtualIpHolder, sessionsList, userActionsTemplate, userTab: userTabs[uid] || 'overview' })}</div>`,
 		{ childrenOnly: true }
 	);
 };
@@ -148,6 +150,10 @@ const order = (event) => {
 	render({ users, sessions, jobs });
 };
 
+const renderCreateLink = (state) => {
+	createLink.classList.toggle('d-none', !state.isVirtualIpHolder);
+};
+
 const render = (state) => {
 	if (_.isNull(state.users)) {
 		return;
@@ -167,11 +173,12 @@ const render = (state) => {
 		],
 		[tableOrder.direction]
 	);
+	const isVirtualIpHolder = Boolean(userService.getSystem()?.virtualIp?.holding);
 	const rows = _.join(_.map(users, (user) => {
 		const jobs = _.filter(state.jobs, (job) => { return job.data?.config?.username === user.username; });
 		const sessions = _.filter(state.sessions, (session) => { return _.toLower(session.username) === _.toLower(user.username); });
 		const isSameAsLoggedIn = (user.username === account?.user);
-		return userTemplate({ user, sessions, jobs, isSameAsLoggedIn, userActionsTemplate });
+		return userTemplate({ user, sessions, jobs, isSameAsLoggedIn, isVirtualIpHolder, userActionsTemplate });
 	}), '');
 	
 	morphdom(
@@ -204,7 +211,7 @@ module.addEventListener('click', compress);
 module.addEventListener('click', selectTab);
 module.onRoute = handleRoute;
 
-userService.subscribe([render]);
+userService.subscribe([render, renderCreateLink]);
 
 import('node/modules/users/user_create');
 import('node/modules/users/user_update');

@@ -1,6 +1,6 @@
 <%if (!_.isEmpty(jobs)) {%>
 	<span class="btn-icon btn-text theme-secondary btn-sm pe-none"><i class="icon-settings icon-fw icon-spin"></i></span>
-<%} else {%>
+<%} else if (app.isOnThisNode) {%>
 	<%
 		const isActive = _.includes(['success', 'warning'], app.state);
 		const canStop = (app.canBeRemoved && isActive);

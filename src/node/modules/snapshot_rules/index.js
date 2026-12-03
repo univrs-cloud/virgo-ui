@@ -16,6 +16,7 @@ const ruleDetailsTemplate = _.template(ruleDetailsPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ snapshotsImage, noResultsImage }));
 const module = document.querySelector('#snapshot-rules');
 const loading = module.querySelector('.loading');
+const createLink = module.querySelector('a[href="#snapshot-rule-create"]');
 const oops = module.querySelector('.oops');
 const emptyList = module.querySelector('.empty-list');
 const container = module.querySelector('.container-fluid');
@@ -117,9 +118,10 @@ const renderRuleDetails = (name) => {
 	}
 
 	const jobs = filterJobsByRule(snapshotRuleService.getJobs(), rule);
+	const isVirtualIpHolder = Boolean(snapshotRuleService.getSystem()?.virtualIp?.holding);
 	morphdom(
 		details,
-		`<div>${ruleDetailsTemplate({ rule, jobs, ruleTab: ruleTabs[name] || 'members', ruleUnusedImage, ruleActionsTemplate, moment })}</div>`,
+		`<div>${ruleDetailsTemplate({ rule, jobs, isVirtualIpHolder, ruleTab: ruleTabs[name] || 'members', ruleUnusedImage, ruleActionsTemplate, moment })}</div>`,
 		{ childrenOnly: true }
 	);
 };
@@ -127,6 +129,10 @@ const renderRuleDetails = (name) => {
 const hideRuleDetails = () => {
 	details.classList.remove('d-block');
 	details.innerHTML = '';
+};
+
+const renderCreateLink = (state) => {
+	createLink.classList.toggle('d-none', !state.isVirtualIpHolder);
 };
 
 const render = (state) => {
@@ -149,9 +155,10 @@ const render = (state) => {
 	const noun = (total === 1 ? 'rule' : 'rules');
 	listCount.textContent = (_.trim(searchValue) ? `${_.size(visibleRules)} of ${total} ${noun}` : `${total} ${noun}`);
 	visibleRules = _.orderBy(visibleRules, [(rule) => { return _.toLower(_.get(rule, tableOrder.field)); }], [tableOrder.direction]);
+	const isVirtualIpHolder = Boolean(snapshotRuleService.getSystem()?.virtualIp?.holding);
 	const rows = _.join(_.map(visibleRules, (rule) => {
 		const jobs = filterJobsByRule(state.jobs, rule);
-		return ruleTemplate({ rule, jobs, ruleActionsTemplate, moment });
+		return ruleTemplate({ rule, jobs, isVirtualIpHolder, ruleActionsTemplate, moment });
 	}), '');
 
 	morphdom(
@@ -198,7 +205,7 @@ searchInput.addEventListener('input', search);
 table.querySelector('thead').addEventListener('click', order);
 table.querySelector('tbody').addEventListener('click', expand);
 
-snapshotRuleService.subscribe([render]);
+snapshotRuleService.subscribe([render, renderCreateLink]);
 
 import('node/modules/snapshot_rules/rule_create');
 import('node/modules/snapshot_rules/rule_update');

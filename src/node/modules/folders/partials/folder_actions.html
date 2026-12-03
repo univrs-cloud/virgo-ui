@@ -1,6 +1,6 @@
 <%if (!_.isEmpty(jobs)) {%>
 	<span class="btn-icon btn-text theme-secondary btn-sm pe-none"><i class="icon-settings icon-fw icon-spin"></i></span>
-<%} else {%>
+<%} else if (isVirtualIpHolder) {%>
 	<%if (inline) {%>
 		<div class="d-inline-flex align-items-center bg-2 rounded-3">
 			<div class="d-inline-flex align-items-center px-1">

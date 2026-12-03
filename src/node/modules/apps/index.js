@@ -37,6 +37,7 @@ const filtersTemplate = _.template(filtersPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ appsImage, noResultsImage }));
 const module = document.querySelector('#apps');
 const loading = module.querySelector('.loading');
+const customCreateLink = module.querySelector('a[href="#app-custom-create"]');
 const emptyList = module.querySelector('.empty-list');
 const container = module.querySelector('.container-fluid');
 const details = container.querySelector('.details');
@@ -478,9 +479,9 @@ const renderAppDetails = (name) => {
 	const networkMaxBytesPerSec = appService.getDefaultNetworkInterfaceSpeed();
 	const snapshotRules = appService.getSnapshotRules();
 	const integrationService = (_.toLower(app.name) === 'traefik' ? 'crowdsec' : _.toLower(app.name));
-	const isIntegrationRunning = _.some(app.projectContainers, (container) => { return _.toLower(container.labels?.comDockerComposeService) === integrationService && container.state === 'running'; });
+	const isIntegrationRunning = app.isOnThisNode && _.some(app.projectContainers, (container) => { return _.toLower(container.labels?.comDockerComposeService) === integrationService && container.state === 'running'; });
 	const requestedTab = (appTabs[name] || 'services');
-	const appTab = (!isIntegrationRunning && (_.startsWith(requestedTab, 'mail-') || _.startsWith(requestedTab, 'nextcloud-') || _.startsWith(requestedTab, 'traefik-')) ? 'services' : requestedTab);
+	const appTab = ((!isIntegrationRunning && (_.startsWith(requestedTab, 'mail-') || _.startsWith(requestedTab, 'nextcloud-') || _.startsWith(requestedTab, 'traefik-'))) || (!app.isOnThisNode && requestedTab === 'protection') ? 'services' : requestedTab);
 	morphdom(
 		details,
 		`<div>${appDetailsTemplate({ app, jobs, appJobs, serviceJobs, nextcloudJobs, nextcloudAppUpdates, nextcloudAccounts, mailserver, traefik, snapshotRules, appActionsTemplate, appProtectionTemplate, appRecoveryTemplate, appSnapshotActionsTemplate, appNextcloudAppsTemplate, appNextcloudAccountsTemplate, appMailserverTemplate, appTraefikTemplate, mailDnsRecordsTemplate, expandedChangelogs: [...expandedChangelogs], expandedDns: [...expandedDns], renderChangelog, renderSnapshots, networkMaxBytesPerSec, isIntegrationRunning, appTab, prettyBytes, prettyMilliseconds, moment, banReason })}</div>`,
@@ -514,6 +515,10 @@ const hideAppDetails = () => {
 	module.dispatchEvent(new CustomEvent('details:hide'));
 	details.classList.remove('d-block');
 	details.innerHTML = '';
+};
+
+const renderCustomCreateLink = (state) => {
+	customCreateLink.classList.toggle('d-none', !state.isVirtualIpHolder);
 };
 
 const render = (state) => {
@@ -640,7 +645,7 @@ filterMenu.addEventListener('click', filterApps);
 table.querySelector('thead').addEventListener('click', order);
 table.querySelector('tbody').addEventListener('click', expand);
 
-appService.subscribe([render]);
+appService.subscribe([render, renderCustomCreateLink]);
 new MutationObserver(syncResourceMetrics).observe(module, { attributes: true, attributeFilter: ['class'] });
 document.addEventListener('visibilitychange', syncResourceMetrics);
 syncResourceMetrics();

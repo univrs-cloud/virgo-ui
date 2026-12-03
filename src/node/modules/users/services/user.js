@@ -1,4 +1,5 @@
 import Job from 'stores/job';
+import Host from 'stores/host';
 import User from 'stores/user';
 import { createSubscription, storeAttach } from 'libs/services/module_store_subscription';
 
@@ -7,6 +8,10 @@ const { subscribe } = createSubscription({
 		{
 			store: Job,
 			propertyNames: ['jobs']
+		},
+		{
+			store: Host,
+			propertyNames: ['system']
 		},
 		{
 			store: User,
@@ -21,7 +26,8 @@ const { subscribe } = createSubscription({
 		return {
 			users: normalizeUsers(properties?.users),
 			sessions: properties?.sessions || [],
-			jobs: properties?.jobs || []
+			jobs: properties?.jobs || [],
+			isVirtualIpHolder: Boolean(properties?.system?.virtualIp?.holding)
 		};
 	}
 });
@@ -49,6 +55,10 @@ function normalizeUsers(users) {
 
 const getJobs = () => {
 	return _.filter(Job.getJobs() || [], isUsersJob);
+};
+
+const getSystem = () => {
+	return Host.getSystem();
 };
 
 const getUsers = () => {
@@ -98,6 +108,7 @@ const changePassword = (data) => {
 export {
 	subscribe,
 	getJobs,
+	getSystem,
 	getUsers,
 	getSessions,
 	listSessions,
