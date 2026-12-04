@@ -36,7 +36,7 @@
 	<div class="dialog-header">
 		<h1 class="dialog-title">Blocked IPs</h1>
 		<%if (_.size(tabs) > 1) {%>
-			<ul class="nav nav-pills d-flex mt--4 mb--4 ms-6">
+			<ul class="nav nav-pills d-none md:d-flex mt--4 mb--4 ms-6">
 				<li class="nav-item">
 					<button type="button" class="nav-link <%=(selected === '' ? 'active' : '')%> d-flex align-items-center lh-1 py-1 pe-1" data-filter="">All
 						<span class="badge rounded-pill bd-red-100"><%=_.size(bans)%></span>
