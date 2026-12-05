@@ -56,6 +56,15 @@
 	}
 }
 
+.icon-circle::before {
+	content: "";
+	width: calc(0.5rem / #{v.$glyph-scale});
+	height: calc(0.5rem / #{v.$glyph-scale});
+	border-radius: 50%;
+	background-color: currentColor;
+	vertical-align: calc(0.5em - 0.25rem / #{v.$glyph-scale});
+}
+
 .icon-spin,
 .icon-fade,
 .icon-beat-fade {
