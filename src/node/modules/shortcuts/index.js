@@ -10,7 +10,7 @@ const shortcutTemplate = _.template(shortcutPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ shortcutsImage, noResultsImage }));
 const module = document.querySelector('#shortcuts');
 const loading = module.querySelector('.loading');
-const createLink = module.querySelector('a[href="#shortcut-create"]');
+const createButton = module.querySelector('[data-bs-target="#shortcut-create"]');
 const emptyList = module.querySelector('.empty-list');
 const container = module.querySelector('.container-fluid');
 const searchInput = module.querySelector('.search');
@@ -50,8 +50,8 @@ const order = (event) => {
 	render({ shortcuts, jobs });
 };
 
-const renderCreateLink = (state) => {
-	createLink.classList.toggle('d-none', !state.isVirtualIpHolder);
+const renderCreateButton = (state) => {
+	createButton.classList.toggle('d-none', !state.isVirtualIpHolder);
 };
 
 const render = (state) => {
@@ -121,7 +121,7 @@ const render = (state) => {
 searchInput.addEventListener('input', search);
 table.querySelector('thead').addEventListener('click', order);
 
-shortcutService.subscribe([render, renderCreateLink]);
+shortcutService.subscribe([render, renderCreateButton]);
 
 import('node/modules/shortcuts/shortcut_create');
 import('node/modules/shortcuts/shortcut_update');

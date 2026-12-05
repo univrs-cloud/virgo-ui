@@ -16,7 +16,7 @@ const ruleDetailsTemplate = _.template(ruleDetailsPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ snapshotsImage, noResultsImage }));
 const module = document.querySelector('#snapshot-rules');
 const loading = module.querySelector('.loading');
-const createLink = module.querySelector('a[href="#snapshot-rule-create"]');
+const createButton = module.querySelector('[data-bs-target="#snapshot-rule-create"]');
 const oops = module.querySelector('.oops');
 const emptyList = module.querySelector('.empty-list');
 const container = module.querySelector('.container-fluid');
@@ -131,8 +131,8 @@ const hideRuleDetails = () => {
 	details.innerHTML = '';
 };
 
-const renderCreateLink = (state) => {
-	createLink.classList.toggle('d-none', !state.isVirtualIpHolder);
+const renderCreateButton = (state) => {
+	createButton.classList.toggle('d-none', !state.isVirtualIpHolder);
 };
 
 const render = (state) => {
@@ -205,7 +205,7 @@ searchInput.addEventListener('input', search);
 table.querySelector('thead').addEventListener('click', order);
 table.querySelector('tbody').addEventListener('click', expand);
 
-snapshotRuleService.subscribe([render, renderCreateLink]);
+snapshotRuleService.subscribe([render, renderCreateButton]);
 
 import('node/modules/snapshot_rules/rule_create');
 import('node/modules/snapshot_rules/rule_update');

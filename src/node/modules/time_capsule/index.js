@@ -22,7 +22,7 @@ const backupDiskSnapshotActionsTemplate = _.template(backupDiskSnapshotActionsPa
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ backupDisksImage, noResultsImage }));
 const module = document.querySelector('#time-capsule');
 const loading = module.querySelector('.loading');
-const createLink = module.querySelector('a[href="#backup-disk-create"]');
+const createButton = module.querySelector('[data-bs-target="#backup-disk-create"]');
 const emptyList = module.querySelector('.empty-list');
 const container = module.querySelector('.container-fluid');
 const searchInput = module.querySelector('.search');
@@ -199,8 +199,8 @@ const hideBackupDiskDetails = () => {
 	details.innerHTML = '';
 };
 
-const renderCreateLink = (state) => {
-	createLink.classList.toggle('d-none', !state.isVirtualIpHolder);
+const renderCreateButton = (state) => {
+	createButton.classList.toggle('d-none', !state.isVirtualIpHolder);
 };
 
 const render = (state) => {
@@ -277,7 +277,7 @@ table.querySelector('thead').addEventListener('click', order);
 table.querySelector('tbody').addEventListener('click', expand);
 container.addEventListener('click', copyToClipboard);
 
-backupDiskService.subscribe([render, renderCreateLink]);
+backupDiskService.subscribe([render, renderCreateButton]);
 
 import('node/modules/time_capsule/backup_disk_create');
 import('node/modules/time_capsule/backup_disk_update');

@@ -22,7 +22,7 @@ const folderSnapshotActionsTemplate = _.template(folderSnapshotActionsPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ foldersImage, noResultsImage }));
 const module = document.querySelector('#folders');
 const loading = module.querySelector('.loading');
-const createLink = module.querySelector('a[href="#folder-create"]');
+const createButton = module.querySelector('[data-bs-target="#folder-create"]');
 const emptyList = module.querySelector('.empty-list');
 const container = module.querySelector('.container-fluid');
 const searchInput = module.querySelector('.search');
@@ -199,8 +199,8 @@ const hideFolderDetails = () => {
 	details.innerHTML = '';
 };
 
-const renderCreateLink = (state) => {
-	createLink.classList.toggle('d-none', !state.isVirtualIpHolder);
+const renderCreateButton = (state) => {
+	createButton.classList.toggle('d-none', !state.isVirtualIpHolder);
 };
 
 const render = (state) => {
@@ -277,7 +277,7 @@ table.querySelector('thead').addEventListener('click', order);
 table.querySelector('tbody').addEventListener('click', expand);
 container.addEventListener('click', copyToClipboard);
 
-folderService.subscribe([render, renderCreateLink]);
+folderService.subscribe([render, renderCreateButton]);
 
 import('node/modules/folders/folder_create');
 import('node/modules/folders/folder_update');

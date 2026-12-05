@@ -37,7 +37,7 @@ const filtersTemplate = _.template(filtersPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ appsImage, noResultsImage }));
 const module = document.querySelector('#apps');
 const loading = module.querySelector('.loading');
-const customCreateLink = module.querySelector('a[href="#app-custom-create"]');
+const customCreateButton = module.querySelector('[data-bs-target="#app-custom-create"]');
 const emptyList = module.querySelector('.empty-list');
 const container = module.querySelector('.container-fluid');
 const details = container.querySelector('.details');
@@ -518,7 +518,7 @@ const hideAppDetails = () => {
 };
 
 const renderCustomCreateButton = (state) => {
-	customCreateLink.classList.toggle('d-none', !state.isVirtualIpHolder);
+	customCreateButton.classList.toggle('d-none', !state.isVirtualIpHolder);
 };
 
 const render = (state) => {

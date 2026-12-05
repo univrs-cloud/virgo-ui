@@ -16,7 +16,7 @@ const sessionsTemplate = _.template(sessionsPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ noResultsImage }));
 const module = document.querySelector('#users');
 const loading = module.querySelector('.loading');
-const createLink = module.querySelector('a[href="#user-create"]');
+const createButton = module.querySelector('[data-bs-target="#user-create"]');
 const container = module.querySelector('.container-fluid');
 const searchInput = module.querySelector('.search');
 const listCount = module.querySelector('.list-count');
@@ -150,8 +150,8 @@ const order = (event) => {
 	render({ users, sessions, jobs });
 };
 
-const renderCreateLink = (state) => {
-	createLink.classList.toggle('d-none', !state.isVirtualIpHolder);
+const renderCreateButton = (state) => {
+	createButton.classList.toggle('d-none', !state.isVirtualIpHolder);
 };
 
 const render = (state) => {
@@ -211,7 +211,7 @@ module.addEventListener('click', compress);
 module.addEventListener('click', selectTab);
 module.onRoute = handleRoute;
 
-userService.subscribe([render, renderCreateLink]);
+userService.subscribe([render, renderCreateButton]);
 
 import('node/modules/users/user_create');
 import('node/modules/users/user_update');
