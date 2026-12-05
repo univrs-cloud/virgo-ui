@@ -8,7 +8,10 @@
 					</button>
 				</div>
 				<div class="card-image-row-icon card-spacer px-3">
-					<span class="avatar avatar-sm avatar-subtle theme-primary"><%-_.join(_.map(_.take(_.words(user.fullname || user.username), 2), _.head), '')%></span>
+					<span class="node-icon">
+						<span class="avatar avatar-sm avatar-subtle theme-primary"><%-_.join(_.map(_.take(_.words(user.fullname || user.username), 2), _.head), '')%></span>
+						<span class="rounded-circle <%=(user.isDisabled ? 'bg-danger' : 'bg-success')%>" data-bs-toggle="tooltip" data-bs-original-title="<%=(user.isDisabled ? 'Locked' : 'Unlocked')%>"></span>
+					</span>
 				</div>
 				<div class="card-image-row-title d-flex align-items-center mb--2 ps-1 min-w-0">
 					<div class="text-truncate min-w-0"><%-user.username%></div>
