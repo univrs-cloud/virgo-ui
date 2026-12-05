@@ -518,7 +518,7 @@ const hideAppDetails = () => {
 };
 
 const renderCustomCreateButton = (state) => {
-	customCreateButton.classList.toggle('d-none', !state.isVirtualIpHolder);
+	customCreateButton.classList.toggle('md:d-inline-block', state.isVirtualIpHolder);
 };
 
 const render = (state) => {
