@@ -144,13 +144,21 @@ header {
 		}
 	}
 	.navbar-brand {
+		position: relative;
 		min-height: 40px;
 		padding: 0.31rem 0 0.31rem 2.75rem;
 		margin: 0 0 0 (map.get($spacers, 1) * -1);
-		background-image: url('../img/univrs.svg');
-		background-size: 40px;
-		background-position: 0 50%;
-		background-repeat: no-repeat;
+		&::before {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 0;
+			width: 40px;
+			height: 40px;
+			margin-top: -20px;
+			background: url('../img/univrs.svg') center / contain no-repeat;
+			transform: scale(1.06);
+		}
 	}
 	.navbar-toggler {
 		&:focus {
@@ -418,6 +426,9 @@ html:not(:has(head > base[href="/"])) {
 }
 .login-logo {
 	filter: drop-shadow(0 8px 6px rgba(56, 96, 224, 0.18));
+}
+.univrs-logo {
+	transform: scale(1.06);
 }
 
 .icon-fall {
