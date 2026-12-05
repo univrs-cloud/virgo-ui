@@ -165,10 +165,12 @@ const deleteFolder = (data) => {
 };
 
 const updateFolderSnapshots = (data) => {
+	data.type = 'folder';
 	Share.updateSnapshots(data);
 };
 
 const rollbackFolder = (data) => {
+	data.type = 'folder';
 	Share.rollback(data);
 };
 

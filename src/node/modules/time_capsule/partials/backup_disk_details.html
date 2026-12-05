@@ -1,6 +1,34 @@
 <%
 	const machines = _.sortBy(backupDisk.backups || [], (machine) => { return _.toLower(machine.name); });
-	const activeTab = (_.isEmpty(machines) ? 'overview' : backupDiskTab);
+	const snapshotMode = _.toLower(backupDisk.snapshotPolicy?.mode);
+	const tabs = _.compact(['overview', (_.isEmpty(machines) ? null : 'backups'), (isVirtualIpHolder ? 'protection' : null), 'recovery']);
+	const activeTab = (_.includes(tabs, backupDiskTab) ? backupDiskTab : 'overview');
+	const defaultTab = tabs[1];
+	const ruleSummary = (rule) => {
+		const kinds = ['frequently', 'hourly', 'daily', 'weekly', 'monthly', 'yearly'];
+		const dayNames = { monday: 'Mon', tuesday: 'Tue', wednesday: 'Wed', thursday: 'Thu', friday: 'Fri', saturday: 'Sat', sunday: 'Sun' };
+		const days = _.keys(dayNames);
+		const pad = (hour) => { return `${_.padStart(String(hour), 2, '0')}:00`; };
+		const runs = _.reduce(rule.schedule.days, (result, day) => {
+			const last = _.last(result);
+			if (last && _.indexOf(days, day) === _.indexOf(days, _.last(last)) + 1) {
+				last.push(day);
+			} else {
+				result.push([day]);
+			}
+			return result;
+		}, []);
+		const daysText = _.map(runs, (run) => { return (_.size(run) > 2 ? `${dayNames[_.first(run)]} to ${dayNames[_.last(run)]}` : _.map(run, (day) => { return dayNames[day]; }).join(', ')); }).join(', ');
+		const kindNames = { frequently: '15-minute', hourly: 'hourly', daily: 'daily', weekly: 'weekly', monthly: 'monthly', yearly: 'yearly' };
+		const detail = (label, value) => { return `<span class="d-flex flex-column text-nowrap"><small class="fg-4">${label}</small><small>${_.escape(value)}</small></span>`; };
+		const keepDetails = _.map(_.filter(kinds, (kind) => { return rule.retention[kind] > 0; }), (kind) => { return detail(_.upperFirst(kindNames[kind]), `${rule.keep[kind].amount} ${(rule.keep[kind].amount === 1 ? _.trimEnd(rule.keep[kind].unit, 's') : rule.keep[kind].unit)}`); });
+		const whenDetails = [
+			detail('Days', (_.size(rule.schedule.days) < 7 ? (daysText || 'none') : 'every day')),
+			detail('Hours', (rule.schedule.from > 0 || rule.schedule.to < 24 ? `${pad(rule.schedule.from)} to ${pad(rule.schedule.to)}` : 'all day'))
+		];
+		return `<span class="d-flex gap-4 pb-2">${keepDetails.join('')}<span class="d-flex gap-4 border-start ps-4">${whenDetails.join('')}</span></span>`;
+	};
+	const snapshotRetention = (backupDisk.snapshotPolicy ? _.map(_.filter(['frequently', 'hourly', 'daily', 'weekly', 'monthly', 'yearly'], (tier) => { return backupDisk.snapshotPolicy.retention[tier] > 0; }), (tier) => { return `${backupDisk.snapshotPolicy.retention[tier]} ${tier}`; }).join(', ') : '');
 %>
 <div class="item container-fluid font-tabular-nums" data-id="<%-backupDisk.name%>">
 	<div class="card">
@@ -162,8 +190,32 @@
 						<ul class="nav nav-underline d-flex gap-0 border-bottom">
 							<li class="nav-item"><button type="button" class="nav-link detail-facts-tab px-4 <%=(activeTab === 'overview' ? 'active border-primary fw-normal' : '')%>" data-backup-disk-tab="overview"><i class="icon-info icon-fw"></i>Overview</button></li>
 							<%if (!_.isEmpty(machines)) {%>
-								<li class="nav-item"><button type="button" class="nav-link detail-default-tab px-4 <%=(activeTab === 'backups' ? 'active border-primary fw-normal' : '')%>" data-backup-disk-tab="backups"><i class="icon-laptop icon-fw"></i>Backups <small class="opacity-75"><%=_.size(machines)%></small></button></li>
+								<li class="nav-item"><button type="button" class="nav-link <%=(defaultTab === 'backups' ? 'detail-default-tab' : '')%> px-4 <%=(activeTab === 'backups' ? 'active border-primary fw-normal' : '')%>" data-backup-disk-tab="backups"><i class="icon-laptop icon-fw"></i>Backups <small class="opacity-75"><%=_.size(machines)%></small></button></li>
 							<%}%>
+							<%if (isVirtualIpHolder) {%>
+								<li class="nav-item">
+									<button type="button" class="nav-link <%=(defaultTab === 'protection' ? 'detail-default-tab' : '')%> px-4 <%=(activeTab === 'protection' ? 'active border-primary fw-normal' : '')%>" data-backup-disk-tab="protection">
+										<%if (backupDisk.snapshotPolicy) {%>
+											<span class="node-icon">
+												<i class="icon-shield icon-fw"></i>
+												<span class="rounded-circle <%=({ enabled: 'bg-success', paused: 'bg-warning', disabled: 'bg-gray-500' })[snapshotMode]%>" data-bs-toggle="tooltip" data-bs-original-title="<%-_.upperFirst(snapshotMode)%>"></span>
+											</span>
+										<%} else {%>
+											<i class="icon-shield icon-fw"></i>
+										<%}%>
+										Protection
+									</button>
+								</li>
+							<%}%>
+							<li class="nav-item">
+								<button type="button" class="nav-link <%=(defaultTab === 'recovery' ? 'detail-default-tab' : '')%> px-4 <%=(activeTab === 'recovery' ? 'active border-primary fw-normal' : '')%>" data-backup-disk-tab="recovery">
+									<i class="icon-history icon-fw"></i>
+									Recovery
+									<%if (!_.isEmpty(backupDisk.snapshots)) {%>
+										<small class="opacity-75"><%=_.size(backupDisk.snapshots)%></small>
+									<%}%>
+								</button>
+							</li>
 						</ul>
 						<i class="icon-ellipsis" data-bs-overflow-icon></i>
 					</div>
@@ -219,6 +271,89 @@
 							</div>
 						</div>
 					<%}%>
+					<%if (isVirtualIpHolder) {%>
+						<div class="<%=(defaultTab === 'protection' ? '' : 'detail-secondary-pane')%> table-scroll overflow-y-scroll pe-5 mx-0 me--5 <%=(activeTab === 'protection' ? '' : 'detail-pane-off')%>">
+							<div class="list-group list-group-flush">
+								<div class="list-group-item pt-5 pb-7">
+									<%if (backupDisk.snapshotPolicy) {%>
+										<div class="d-flex flex-wrap align-items-start justify-content-between gap-5">
+											<div class="min-w-0">
+												<%if (snapshotMode !== 'disabled') {%>
+													<small class="d-block fg-4 text-uppercase">Rule</small>
+													<%if (_.isEmpty(jobs) && !_.isEmpty(snapshotRules)) {%>
+														<div class="dropdown d-inline-block">
+															<a href="#" class="d-inline-flex align-items-center gap-1 underline-0 hover:underline-80" data-bs-toggle="menu"><%-(backupDisk.snapshotPolicy.rule || '—')%><i class="icon-chevron-down icon-xs"></i></a>
+															<div class="menu">
+																<%_.each(snapshotRules, (rule) => {%>
+																	<button type="button" class="menu-item align-items-start" data-snapshot-rule="<%-rule.name%>"><i class="icon-check icon-fw mt-1 <%=(_.toLower(rule.name) === _.toLower(backupDisk.snapshotPolicy.rule) ? '' : 'invisible')%>"></i><span class="d-block"><%-rule.name%><%=ruleSummary(rule)%></span></button>
+																<%})%>
+																<div class="menu-divider"></div>
+																<a href="/snapshot-rules" class="menu-item"><i class="icon-calendar-check icon-fw"></i>Manage rules</a>
+															</div>
+														</div>
+													<%} else {%>
+														<span><%-(backupDisk.snapshotPolicy.rule || '—')%></span>
+													<%}%>
+												<%}%>
+												<small class="d-block fg-4 text-uppercase <%=(snapshotMode !== 'disabled' ? 'mt-5' : '')%>">Snapshotting</small>
+												<div class="d-flex flex-wrap align-items-center gap-3">
+													<u-badge color="<%=({ enabled: 'green', paused: 'orange', disabled: 'gray' })[snapshotMode]%>" tint="100" pill><%=_.upperFirst(snapshotMode)%></u-badge>
+													<span><%-({ enabled: `Snapshots are taken automatically${(snapshotRetention ? `, keeping ${snapshotRetention}` : '')}.`, paused: 'No new snapshots are taken. Existing ones are kept.', disabled: 'No snapshots are taken or kept.' })[snapshotMode]%></span>
+												</div>
+											</div>
+											<%if (!_.isEmpty(jobs)) {%>
+												<span class="btn-icon btn-text theme-secondary btn-sm pe-none"><i class="icon-settings icon-fw icon-spin"></i></span>
+											<%} else {%>
+												<div class="d-inline-flex align-items-center bg-2 rounded-3 px-1">
+													<%_.each([
+														{ mode: 'enabled', label: (snapshotMode === 'paused' ? 'Resume' : 'Enable'), icon: 'icon-play', color: 'fg-green-400', isAllowed: (snapshotMode !== 'enabled') },
+														{ mode: 'paused', label: 'Pause', icon: 'icon-pause', color: 'fg-orange-400', isAllowed: (snapshotMode === 'enabled') },
+														{ mode: 'disabled', label: 'Disable', icon: 'icon-circle-slash', color: 'fg-red-400', isAllowed: (snapshotMode !== 'disabled') }
+													], ({ mode, label, icon, color, isAllowed }) => {%>
+														<%if (isAllowed && mode === 'enabled' && snapshotMode === 'disabled' && _.size(snapshotRules) > 1) {%>
+															<div class="dropdown">
+																<u-button variant="secondary" size="sm" class="actions-button" text icon tip="<%-label%>" data-bs-toggle="menu" data-bs-placement="bottom-end"><i class="<%=icon%> icon-fw <%=color%>"></i></u-button>
+																<div class="menu">
+																	<h6 class="menu-header text-uppercase">Enable with rule</h6>
+																	<%_.each(snapshotRules, (rule) => {%>
+																		<a href="#" class="menu-item" data-action="snapshots" data-mode="enabled" data-enable-rule="<%-rule.name%>"><span class="d-block"><%-rule.name%><%=ruleSummary(rule)%></span></a>
+																	<%})%>
+																	<div class="menu-divider"></div>
+																	<a href="/snapshot-rules" class="menu-item"><i class="icon-calendar-check icon-fw"></i>Manage rules</a>
+																</div>
+															</div>
+														<%} else {%>
+															<u-button variant="secondary" size="sm" class="actions-button" text icon tip="<%-label%>" data-action="snapshots" data-mode="<%-mode%>" <%=(isAllowed ? '' : 'disabled')%>><i class="<%=icon%> icon-fw <%=(isAllowed ? color : 'fg-gray-500')%>"></i></u-button>
+														<%}%>
+													<%})%>
+												</div>
+											<%}%>
+										</div>
+									<%} else {%>
+										<small class="d-block fg-4 text-uppercase">Snapshotting</small>
+										<div class="d-flex flex-wrap align-items-center gap-3">
+											<u-badge color="gray" tint="100" pill>Never</u-badge>
+											<span>Snapshots are never taken of this backup disk.</span>
+										</div>
+									<%}%>
+								</div>
+							</div>
+						</div>
+					<%}%>
+					<div class="<%=(defaultTab === 'recovery' ? '' : 'detail-secondary-pane')%> table-scroll overflow-y-scroll pe-5 mx-0 me--5 <%=(activeTab === 'recovery' ? '' : 'detail-pane-off')%>">
+						<%if (backupDisk.snapshotPolicy) {%>
+							<div>
+								<div class="snapshots card border-0 pt-5">
+									<%=renderSnapshots(`backupDisk:${backupDisk.name}`, { snapshots: backupDisk.snapshots, actions: (point) => { return (isVirtualIpHolder ? backupDiskSnapshotActionsTemplate({ jobs, point }) : ''); } })%>
+								</div>
+							</div>
+						<%} else {%>
+							<div class="no-content d-flex flex-column justify-content-center align-items-center h-100 py-7">
+								<div class="no-content-image"><%=snapshotsImage%></div>
+								<h5 class="fg-4 mt-7 mb-0">This backup disk has no restore points</h5>
+							</div>
+						<%}%>
+					</div>
 				</div>
 			</div>
 		</div>

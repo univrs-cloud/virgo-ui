@@ -4,10 +4,13 @@ import modulePartial from 'node/modules/time_capsule/partials/index.html';
 import backupDiskPartial from 'node/modules/time_capsule/partials/backup_disk.html';
 import backupDiskActionsPartial from 'node/modules/time_capsule/partials/backup_disk_actions.html';
 import backupDiskDetailsPartial from 'node/modules/time_capsule/partials/backup_disk_details.html';
+import backupDiskSnapshotActionsPartial from 'node/modules/time_capsule/partials/backup_disk_snapshot_actions.html';
 import backupDisksImage from 'assets/img/illustrations/backup-disks.svg';
 import noResultsImage from 'assets/img/illustrations/no-results.svg';
+import snapshotsImage from 'assets/img/illustrations/snapshots.svg';
 import * as backupDiskService from 'node/modules/time_capsule/services/backup_disk';
 import * as userService from 'node/modules/time_capsule/services/user';
+import { renderSnapshots, clearSnapshots } from 'node/snapshots';
 import { filterListByQuery } from 'utils/list_search';
 import { getShareAddress } from 'utils/share_address';
 
@@ -15,6 +18,7 @@ const moduleTemplate = _.template(modulePartial);
 const backupDiskTemplate = _.template(backupDiskPartial);
 const backupDiskActionsTemplate = _.template(backupDiskActionsPartial);
 const backupDiskDetailsTemplate = _.template(backupDiskDetailsPartial);
+const backupDiskSnapshotActionsTemplate = _.template(backupDiskSnapshotActionsPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ backupDisksImage, noResultsImage }));
 const module = document.querySelector('#time-capsule');
 const loading = module.querySelector('.loading');
@@ -105,6 +109,7 @@ const clearBackupDiskTabs = (name) => {
 			delete backupDiskTabs[key];
 		}
 	});
+	clearSnapshots((key) => { return (_.isUndefined(name) ? _.startsWith(key, 'backupDisk:') : _.toLower(key) === _.toLower(`backupDisk:${name}`)); });
 };
 
 const compress = (event) => {
@@ -136,7 +141,7 @@ const copyToClipboard = async (event) => {
 };
 
 const filterJobsByBackupDisk = (jobs, backupDisk) => {
-	return _.filter(jobs, (job) => { return job.data?.config?.comment === backupDisk.comment; });
+	return _.filter(jobs, (job) => { return job.data?.config?.comment === backupDisk.comment || job.data?.config?.name === backupDisk.name; });
 };
 
 const holdPendingSwitch = (jobs) => {
@@ -178,10 +183,11 @@ const renderBackupDiskDetails = (name) => {
 	const users = userService.getUsers();
 	const accessOn = getShareAddress(backupDiskService.getSystem());
 	const networkMaxBytesPerSec = backupDiskService.getDefaultNetworkInterfaceSpeed();
+	const snapshotRules = backupDiskService.getSnapshotRules();
 	const isVirtualIpHolder = Boolean(backupDiskService.getSystem()?.virtualIp?.holding);
 	morphdom(
 		details,
-		`<div>${backupDiskDetailsTemplate({ backupDisk, users, jobs, accessOn, networkMaxBytesPerSec, isVirtualIpHolder, backupDiskTab: backupDiskTabs[name] || 'overview', backupDiskActionsTemplate, prettyBytes, moment })}</div>`,
+		`<div>${backupDiskDetailsTemplate({ backupDisk, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, isVirtualIpHolder, backupDiskTab: backupDiskTabs[name] || 'overview', backupDiskActionsTemplate, snapshotsImage, backupDiskSnapshotActionsTemplate, renderSnapshots, prettyBytes, moment })}</div>`,
 		{ childrenOnly: true, onBeforeElUpdated: holdPendingSwitch(jobs) }
 	);
 };
@@ -275,3 +281,4 @@ import('node/modules/time_capsule/backup_disk_create');
 import('node/modules/time_capsule/backup_disk_update');
 import('node/modules/time_capsule/backup_disk_toggle');
 import('node/modules/time_capsule/backup_disk_delete');
+import('node/modules/time_capsule/backup_disk_snapshots');

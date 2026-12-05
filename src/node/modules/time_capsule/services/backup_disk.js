@@ -14,7 +14,7 @@ const { subscribe } = createSubscription({
 		},
 		{
 			store: Host,
-			propertyNames: ['system']
+			propertyNames: ['system', 'snapshots', 'snapshotRules']
 		},
 		{
 			store: Share,
@@ -30,7 +30,7 @@ const { subscribe } = createSubscription({
 	},
 	attachStore: storeAttach.beforeCallbacks,
 	mapState: (properties) => {
-		const backupDisks = composeBackupDisks(properties?.shares, properties?.clients);
+		const backupDisks = composeBackupDisks(properties?.shares, properties?.clients, properties?.snapshots);
 		const networkInterface = _.find(properties?.system?.networkInterfaces, { default: true });
 		return {
 			backupDisks,
@@ -45,7 +45,7 @@ function isBackupDisksJob(job) {
 	return _.startsWith(job?.name, 'share');
 }
 
-function composeBackupDisks(shares, clients) {
+function composeBackupDisks(shares, clients, snapshots) {
 	const backupDisks = filterBackupDisks(shares);
 	if (_.isNull(backupDisks)) {
 		return null;
@@ -56,6 +56,7 @@ function composeBackupDisks(shares, clients) {
 		return {
 			...backupDisk,
 			clients: backupDiskClients,
+			snapshots: _.filter(_.values(snapshots), (snapshot) => { return Boolean(backupDisk.snapshotPolicy) && _.toLower(snapshot.dataset) === _.toLower(backupDisk.dataset); }),
 			network: { rx: _.sumBy(backupDiskClients, 'rx'), tx: _.sumBy(backupDiskClients, 'tx') }
 		};
 	});
@@ -97,7 +98,11 @@ const getSystem = () => {
 };
 
 const getBackupDisks = () => {
-	return composeBackupDisks(Share.getShares(), Share.getClients());
+	return composeBackupDisks(Share.getShares(), Share.getClients(), Host.getSnapshots());
+};
+
+const getSnapshotRules = () => {
+	return Host.getSnapshotRules();
 };
 
 const getDefaultNetworkInterface = () => {
@@ -128,15 +133,28 @@ const deleteBackupDisk = (data) => {
 	Share.deleteShare(data);
 };
 
+const updateBackupDiskSnapshots = (data) => {
+	data.type = 'backupDisk';
+	Share.updateSnapshots(data);
+};
+
+const rollbackBackupDisk = (data) => {
+	data.type = 'backupDisk';
+	Share.rollback(data);
+};
+
 export {
 	subscribe,
 	getJobs,
 	getSystem,
 	getBackupDisks,
+	getSnapshotRules,
 	getDefaultNetworkInterface,
 	getDefaultNetworkInterfaceSpeed,
 	createBackupDisk,
 	updateBackupDisk,
 	toggleBackupDisk,
-	deleteBackupDisk
+	deleteBackupDisk,
+	updateBackupDiskSnapshots,
+	rollbackBackupDisk
 };
