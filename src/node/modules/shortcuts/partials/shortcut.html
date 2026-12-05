@@ -1,3 +1,7 @@
+<%
+	const canChange = (shortcut.owner ? shortcut.owner === nodeName : isVirtualIpHolder);
+	const canDelete = (canChange || !shortcut.isReceived);
+%>
 <tr class="item" data-name="<%-shortcut.name%>">
 	<td class="d-none md:d-table-cell" style="width: 1px;">
 		<div class="row-image">
@@ -39,19 +43,21 @@
 	</td>
 	<td class="text-center">
 		<%if (shortcut.traefik) {%>
-			<u-switch class="proxy-switch d-inline-block align-middle" <%=(shortcut.traefik.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) && isVirtualIpHolder ? '' : 'disabled')%>></u-switch>
+			<u-switch class="proxy-switch d-inline-block align-middle" <%=(shortcut.traefik.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) && canChange ? '' : 'disabled')%>></u-switch>
 		<%}%>
 	</td>
 	<td class="text-center px-0">
 		<%if (!_.isEmpty(jobs)) {%>
 			<span class="btn-icon btn-text theme-secondary btn-sm pe-none"><i class="icon-settings icon-fw icon-spin"></i></span>
 		<%}%>
-		<%if (_.isEmpty(jobs) && isVirtualIpHolder) {%>
+		<%if (_.isEmpty(jobs) && canDelete) {%>
 			<div class="dropdown">
 				<span data-bs-toggle="menu" data-bs-placement="bottom-end" class="btn-icon btn-text theme-secondary btn-sm"><i class="icon-ellipsis-vertical icon-fw fg-secondary"></i></span>
 				<div class="menu">
-					<a href="#shortcut-update" class="menu-item" data-bs-toggle="dialog"><i class="icon-pencil icon-fw"></i>Edit</a>
-					<div class="menu-divider"></div>
+					<%if (canChange) {%>
+						<a href="#shortcut-update" class="menu-item" data-bs-toggle="dialog"><i class="icon-pencil icon-fw"></i>Edit</a>
+						<div class="menu-divider"></div>
+					<%}%>
 					<a href="#" class="menu-item fg-danger confirm" data-action="delete"><i class="icon-circle-x icon-fw"></i>Delete</a>
 				</div>
 			</div>

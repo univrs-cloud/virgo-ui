@@ -10,7 +10,6 @@ const shortcutTemplate = _.template(shortcutPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ shortcutsImage, noResultsImage }));
 const module = document.querySelector('#shortcuts');
 const loading = module.querySelector('.loading');
-const createButton = module.querySelector('[data-bs-target="#shortcut-create"]');
 const emptyList = module.querySelector('.empty-list');
 const container = module.querySelector('.container-fluid');
 const searchInput = module.querySelector('.search');
@@ -50,10 +49,6 @@ const order = (event) => {
 	render({ shortcuts, jobs });
 };
 
-const renderCreateButton = (state) => {
-	createButton.classList.toggle('d-none', !state.isVirtualIpHolder);
-};
-
 const render = (state) => {
 	if (_.isNull(state.shortcuts)) {
 		return;
@@ -74,9 +69,10 @@ const render = (state) => {
 		[tableOrder.direction]
 	);
 	const isVirtualIpHolder = Boolean(shortcutService.getSystem()?.virtualIp?.holding);
+	const nodeName = _.toLower(shortcutService.getSystem()?.osInfo?.hostname);
 	const rows = _.join(_.map(shortcuts, (shortcut) => {
 		const jobs = _.filter(state.jobs, (job) => { return job.data?.config?.title === shortcut.title; });
-		return shortcutTemplate({ shortcut, jobs, isVirtualIpHolder, prettyBytes });
+		return shortcutTemplate({ shortcut, jobs, isVirtualIpHolder, nodeName, prettyBytes });
 	}), '');
 	
 	morphdom(
@@ -121,7 +117,7 @@ const render = (state) => {
 searchInput.addEventListener('input', search);
 table.querySelector('thead').addEventListener('click', order);
 
-shortcutService.subscribe([render, renderCreateButton]);
+shortcutService.subscribe([render]);
 
 import('node/modules/shortcuts/shortcut_create');
 import('node/modules/shortcuts/shortcut_update');

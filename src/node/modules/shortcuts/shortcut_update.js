@@ -37,6 +37,31 @@ const getDomainName = () => {
 	return systemService.getDomainName();
 };
 
+const validateOwner = (hostname) => {
+	const domainName = _.toLower(getDomainName());
+	const nodeName = _.toLower(systemService.getSystem()?.osInfo?.hostname);
+	const host = _.toLower(hostname);
+	const label = (_.endsWith(host, `.${domainName}`) ? _.last(_.split(host.slice(0, -(domainName.length + 1)), '.')) : null);
+	const owner = (_.includes(systemService.getNodeNames(), label) ? label : null);
+	if (owner && owner !== nodeName) {
+		return `This address belongs to ${owner}, create the shortcut there`;
+	}
+
+	if (!owner && !systemService.getSystem()?.virtualIp?.holding) {
+		return `On this node the address must end in .${nodeName}.${domainName}`;
+	}
+
+	return true;
+};
+
+const validateUrlOwner = (value) => {
+	try {
+		return validateOwner(new URL(value).hostname);
+	} catch (error) {
+		return validateOwner('');
+	}
+};
+
 const initDomainSuffix = () => {
 	domainSuffix.textContent = `.${getDomainName()}`;
 };
@@ -80,6 +105,11 @@ const updateValidation = (useProxy) => {
 								return `That's a node's name, choose another subdomain`;
 							}
 
+							const ownerError = validateOwner(`${value}.${getDomainName()}`);
+							if (ownerError !== true) {
+								return ownerError;
+							}
+
 							return isSubdomainUnique(value);
 						},
 						message: `This subdomain is already in use`
@@ -104,7 +134,8 @@ const updateValidation = (useProxy) => {
 			{
 				selector: '.url',
 				rules: {
-					isEmpty: `Can't be empty`
+					isEmpty: `Can't be empty`,
+					custom: validateUrlOwner
 				}
 			}
 		];
