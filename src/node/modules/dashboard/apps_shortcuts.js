@@ -126,7 +126,7 @@ const render = (state) => {
 				}
 				return '';
 			}), '');
-			return categorySomething({ name: categoryName, isOrderable: (state.isVirtualIpHolder && !_.some(categoryApps, 'isUnmanaged')) }).replace(rowSlot, `<div class="row">${cardsHtml}</div>`);
+			return categorySomething({ name: categoryName, isOrderable: !_.some(categoryApps, 'isUnmanaged') }).replace(rowSlot, `<div class="row">${cardsHtml}</div>`);
 		}), '');
 	}
 	
