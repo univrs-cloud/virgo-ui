@@ -264,7 +264,7 @@ div:not(.navbar) .nav-pills {
 	line-height: 1.15;
 }
 .terminal-drawer {
-	--drawer-zindex: calc(var(--z-toast) - 1);
+	--drawer-zindex: 1041;
 	--drawer-inset: var(--panel-inset);
 	--drawer-height: calc((100dvh - var(--panel-inset) * 2) / 3);
 	--drawer-border-radius: var(--radius-7);
@@ -583,7 +583,7 @@ html:not(:has(head > base[href="/"])) {
 	}
 	header {
 		nav {
-			z-index: 1041;
+			z-index: 1042;
 			position: fixed;
 			top: 0;
 			width: var(--menu-width);
@@ -735,7 +735,7 @@ html:not(:has(head > base[href="/"])) {
 	}
 	.menu-collapsed header:has(nav) {
 		.navbar.navbar-position {
-			z-index: 1042;
+			z-index: 1043;
 			.navbar-brand span {
 				display: none;
 			}

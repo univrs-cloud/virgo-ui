@@ -28,7 +28,7 @@ u-toast {
 	padding-inline: 0;
 }
 .menu {
-	--menu-zindex: 1029;
+	--menu-zindex: 1042;
 	--menu-bg: var(--surface-modal);
 	--menu-padding-x: #{map.get($spacers, 3)};
 	--menu-header-padding-x: #{map.get($spacers, 3)};
