@@ -517,7 +517,7 @@ const hideAppDetails = () => {
 	details.innerHTML = '';
 };
 
-const renderCustomCreateLink = (state) => {
+const renderCustomCreateButton = (state) => {
 	customCreateLink.classList.toggle('d-none', !state.isVirtualIpHolder);
 };
 
@@ -645,7 +645,7 @@ filterMenu.addEventListener('click', filterApps);
 table.querySelector('thead').addEventListener('click', order);
 table.querySelector('tbody').addEventListener('click', expand);
 
-appService.subscribe([render, renderCustomCreateLink]);
+appService.subscribe([render, renderCustomCreateButton]);
 new MutationObserver(syncResourceMetrics).observe(module, { attributes: true, attributeFilter: ['class'] });
 document.addEventListener('visibilitychange', syncResourceMetrics);
 syncResourceMetrics();
