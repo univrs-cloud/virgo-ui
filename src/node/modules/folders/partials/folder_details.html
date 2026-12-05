@@ -193,12 +193,14 @@
 							<%if (isVirtualIpHolder) {%>
 								<li class="nav-item">
 									<button type="button" class="nav-link detail-default-tab px-4 <%=(activeTab === 'protection' ? 'active border-primary fw-normal' : '')%>" data-folder-tab="protection">
-										<span class="position-relative d-inline-flex">
+										<%if (folder.snapshotPolicy) {%>
+											<span class="node-icon">
+												<i class="icon-shield icon-fw"></i>
+												<span class="rounded-circle <%=({ enabled: 'bg-success', paused: 'bg-warning', disabled: 'bg-gray-500' })[_.toLower(folder.snapshotPolicy.mode)]%>" data-bs-toggle="tooltip" data-bs-original-title="<%-_.upperFirst(folder.snapshotPolicy.mode)%>"></span>
+											</span>
+										<%} else {%>
 											<i class="icon-shield icon-fw"></i>
-											<%if (folder.snapshotPolicy) {%>
-												<i class="icon-circle icon-2xs icon-width-auto lh-1 position-absolute top-100 start-100 translate-middle <%=({ enabled: 'fg-green-300', paused: 'fg-orange-300', disabled: 'fg-gray-500' })[snapshotMode]%>" style="margin: -0.1875rem 0 0 -0.125rem;" data-bs-toggle="tooltip" data-bs-original-title="<%-_.upperFirst(snapshotMode)%>"></i>
-											<%}%>
-										</span>
+										<%}%>
 										Protection
 									</button>
 								</li>
