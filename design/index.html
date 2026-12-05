@@ -41,9 +41,11 @@
 	--brand-600: color-mix(in oklch, var(--black) 16%, var(--brand));
 	--brand-900: color-mix(in oklch, var(--black) 64%, var(--brand));
 	--blue-100: color-mix(in oklch, var(--white) 80%, var(--blue));
+	--blue-300: color-mix(in oklch, var(--white) 40%, var(--blue));
 	--blue-500: var(--blue);
 	--purple-100: color-mix(in oklch, var(--white) 80%, var(--purple));
 	--purple-500: var(--purple);
+	--indigo-100: color-mix(in oklch, var(--white) 80%, var(--indigo));
 	--indigo-400: color-mix(in oklch, var(--white) 20%, var(--indigo));
 	--red-100: color-mix(in oklch, var(--white) 80%, var(--red));
 	--red-300: color-mix(in oklch, var(--white) 40%, var(--red));
@@ -82,7 +84,8 @@
 	--danger-fg: light-dark(var(--red-600), var(--red-400));
 	--success-fg: light-dark(var(--green-600), var(--green-400));
 	--link: light-dark(var(--brand), var(--brand-400));
-	--tooltip-fg: light-dark(var(--white), var(--fg-body));
+	--tooltip-bg: var(--fg-body);
+	--tooltip-fg: var(--surface-container);
 	--do: light-dark(oklch(55% 0.16 160), oklch(72% 0.15 160));
 	--dont: light-dark(oklch(55% 0.2 20), oklch(70% 0.17 20));
 
@@ -100,8 +103,8 @@
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
-.force-light { color-scheme: light; }
-.force-dark { color-scheme: dark; }
+.force-light { color-scheme: light; color: var(--fg-body); }
+.force-dark { color-scheme: dark; color: var(--fg-body); }
 
 * { box-sizing: border-box; }
 html { scroll-padding-top: 5rem; }
@@ -121,7 +124,7 @@ table { border-collapse: collapse; }
 .page-select { display: none; flex: 1; min-width: 0; font: inherit; font-size: .9rem; padding: .35rem .5rem; border-radius: var(--r5); border: 1px solid var(--border-strong); background: var(--surface-container); color: var(--fg-body); }
 .theme-switch { display: flex; background: var(--component); border-radius: 99px; padding: 2px; }
 .theme-switch button { border: 0; background: none; color: var(--fg-3); padding: .2rem .55rem; border-radius: 99px; cursor: pointer; font: inherit; font-size: .8rem; display: flex; align-items: center; gap: .3rem; }
-.theme-switch button[aria-pressed="true"] { background: var(--surface-container); color: var(--fg-body); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+.theme-switch button[aria-pressed="true"] { background: var(--surface-modal); color: var(--fg-body); box-shadow: 0 1px 2px light-dark(rgb(0 0 0 / .12), rgb(255 255 255 / .2)); }
 
 .layout { display: grid; grid-template-columns: var(--side-width) minmax(0, 1fr); }
 .side { position: sticky; top: 3.5rem; height: calc(100dvh - 3.5rem); overflow-y: auto; padding: 1.25rem .75rem 2rem 1rem; border-right: 1px solid var(--border-default); }
@@ -165,6 +168,7 @@ table { border-collapse: collapse; }
 
 .dd { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.5rem; margin: 0 0 1.75rem; }
 .dd.single { grid-template-columns: 1fr; }
+.dd > figure { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 figure { margin: 0; }
 .stage { background: var(--surface-container); border: 1px solid var(--border-default); border-radius: var(--r7) var(--r7) 0 0; padding: 1.5rem; min-height: 8rem; display: flex; flex-direction: column; justify-content: center; gap: .75rem; }
 .stage.plain { border-radius: var(--r7); }
@@ -172,7 +176,9 @@ figure { margin: 0; }
 .do .stage { border-bottom: 3px solid var(--do); }
 .dont .stage { border-bottom: 3px solid var(--dont); }
 figcaption { padding: .6rem 0 0; font-size: .9rem; color: var(--fg-3); }
-figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; font-weight: 600; margin-right: .35rem; }
+.do figcaption, .dont figcaption { display: flex; align-items: flex-start; gap: .35rem; }
+figcaption .verdict { display: flex; flex-shrink: 0; align-items: center; gap: .3rem; font-weight: 600; }
+figcaption .verdict i { line-height: 1; }
 .do .verdict { color: var(--do); }
 .dont .verdict { color: var(--dont); }
 .example { margin: 0 0 1.75rem; }
@@ -291,33 +297,35 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 .v-chip { display: inline-flex; align-items: center; padding: .2rem .65rem; border-radius: 99px; font-size: .85rem; border: 1px solid var(--border-strong); color: var(--fg-2); }
 .v-chip.active { background: var(--primary-subtle); border-color: transparent; color: var(--primary-fg); }
 
-.v-field { position: relative; border: 1px solid var(--border-strong); border-radius: var(--r5); padding: .45rem .875rem; min-height: 3.6rem; display: flex; flex-direction: column; justify-content: center; background: light-dark(var(--white), color-mix(in oklch, var(--white) 3.4%, transparent)); }
+.v-field { position: relative; border: 1px solid var(--border-default); border-radius: var(--r5); padding: .45rem .875rem; min-height: calc(3.75rem + 2px); display: flex; flex-direction: column; justify-content: center; background: light-dark(var(--white), color-mix(in oklch, var(--black) 40%, transparent)); box-shadow: inset 0 1px 2px light-dark(rgb(0 0 0 / .08), rgb(0 0 0 / .26)); }
 .v-field .fl { font-size: .75rem; color: var(--fg-4); line-height: 1.3; }
 .v-field .val { font-size: 1rem; line-height: 1.35; }
 .v-field .v-ph { font-size: 1rem; color: var(--fg-4); }
 .v-field.single { min-height: 2.6rem; padding-block: .4rem; }
-.v-field.focus { border-color: var(--brand-400); box-shadow: 0 0 0 3px color-mix(in oklch, var(--brand) 30%, transparent); }
-.v-field.invalid { border-color: var(--red-500); }
+.v-field.focus { outline: 3px solid light-dark(color-mix(in oklch, var(--brand) 50%, var(--surface-container)), color-mix(in oklch, var(--brand) 75%, var(--surface-container))); outline-offset: -1px; }
+.v-field.invalid { border-color: light-dark(var(--red-300), var(--red-600)); }
+.v-field.invalid.focus { outline-color: light-dark(color-mix(in oklch, var(--red-500) 50%, var(--surface-container)), color-mix(in oklch, var(--red-500) 75%, var(--surface-container))); }
 .v-field.readonly { background: var(--surface-sunken); }
 .v-field.disabled { opacity: .5; }
 .v-field .end { position: absolute; right: .875rem; top: 50%; transform: translateY(-50%); color: var(--fg-3); }
 .v-feedback { color: var(--danger-fg); font-size: .85rem; padding: .25rem .875rem 0; line-height: 1.2; }
 .v-help { color: var(--fg-3); font-size: .85rem; padding: .25rem .875rem 0; }
 .v-field-wrap { display: flex; flex-direction: column; }
-.v-form { display: flex; flex-direction: column; gap: .9rem; }
+.v-form { display: flex; flex-direction: column; gap: 1.5rem; }
 .v-check { display: flex; align-items: center; gap: .6rem; font-size: .95rem; }
-.v-check .box { width: 1.1rem; height: 1.1rem; border-radius: .3rem; border: 1px solid var(--border-strong); display: grid; place-items: center; font-size: .75rem; flex-shrink: 0; background: light-dark(var(--white), transparent); }
+.v-check .box { width: 1.1rem; height: 1.1rem; border-radius: .3rem; border: 1px solid var(--border-default); display: grid; place-items: center; font-size: .75rem; flex-shrink: 0; background: light-dark(var(--white), color-mix(in oklch, var(--black) 40%, transparent)); box-shadow: inset 0 1px 2px light-dark(rgb(0 0 0 / .08), rgb(0 0 0 / .26)); }
 .v-check .box.on { background: var(--brand); border-color: var(--brand); color: var(--white); }
 .v-switch { width: 2.2rem; height: 1.25rem; border-radius: 99px; background: var(--brand); position: relative; flex-shrink: 0; }
 .v-switch::after { content: ""; position: absolute; top: .15rem; right: .15rem; width: .95rem; height: .95rem; border-radius: 50%; background: var(--white); }
-.v-otp { display: flex; gap: .4rem; }
-.v-otp span { width: 2.3rem; height: 2.8rem; border: 1px solid var(--border-strong); border-radius: var(--r5); display: grid; place-items: center; font-size: 1.2rem; }
+.v-otp { display: flex; gap: .5rem; }
+.v-otp span { width: 2.75rem; height: 2.75rem; border: 1px solid var(--border-default); border-radius: var(--r5); display: grid; place-items: center; font-size: 1rem; background: light-dark(var(--white), color-mix(in oklch, var(--black) 40%, transparent)); box-shadow: inset 0 1px 2px light-dark(rgb(0 0 0 / .08), rgb(0 0 0 / .26)); }
 
 .v-dialog { background: var(--surface-modal); color: var(--fg-body); border-radius: var(--r7); box-shadow: var(--shadow-dialog); padding: 1rem; width: 100%; max-width: 500px; margin-inline: auto; display: flex; flex-direction: column; gap: 1rem; }
 .v-dialog.sm { max-width: 300px; }
-.v-dialog-title { font-size: 1rem; font-weight: 500; display: flex; align-items: center; margin: 0; }
+.v-dialog > .v-dialog-title { font-size: 1rem; font-weight: 500; line-height: 1.25; display: flex; align-items: center; margin: 0 0 .875rem; }
 .v-dialog-foot { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .v-dialog-foot .v-btn:first-child.push { margin-left: auto; }
+.v-form + .v-dialog-foot { margin-top: 1.5rem; }
 
 .v-menu { background: var(--surface-modal); color: var(--fg-body); border-radius: var(--r5); box-shadow: var(--shadow-menu); padding: .5rem; min-width: 12rem; font-size: .95rem; display: flex; flex-direction: column; gap: 2px; }
 .v-menu .it { display: flex; align-items: center; gap: .55rem; padding: .35rem .5rem; border-radius: var(--r3); }
@@ -329,16 +337,16 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 .v-menu hr { margin: .3rem 0; }
 .v-menu .chips { display: flex; flex-wrap: wrap; gap: .4rem; padding: .2rem .5rem .5rem; }
 
-.v-tip { display: inline-block; background: var(--surface-standout); color: var(--tooltip-fg); font-size: .875rem; padding: .3rem .55rem; border-radius: var(--r3); max-width: 18rem; box-shadow: var(--shadow-tooltip); position: relative; line-height: 1.35; }
-.v-tip.up::after { content: ""; position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%); border: 5px solid transparent; border-bottom: 0; border-top-color: var(--surface-standout); }
-.v-tip.left::after { content: ""; position: absolute; top: 50%; left: -5px; transform: translateY(-50%); border: 5px solid transparent; border-left: 0; border-right-color: var(--surface-standout); }
+.v-tip { display: inline-block; background: var(--tooltip-bg); color: var(--tooltip-fg); opacity: .95; font-size: .875rem; padding: .375rem .5rem; border-radius: var(--r5); max-width: 18rem; box-shadow: var(--shadow-tooltip); position: relative; line-height: 1.35; }
+.v-tip.up::after { content: ""; position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%); border: 5px solid transparent; border-bottom: 0; border-top-color: var(--tooltip-bg); }
+.v-tip.left::after { content: ""; position: absolute; top: 50%; left: -5px; transform: translateY(-50%); border: 5px solid transparent; border-left: 0; border-right-color: var(--tooltip-bg); }
 .v-tip-on { position: relative; display: inline-flex; align-items: center; }
 .v-tip-on > .v-tip { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); white-space: nowrap; }
 .v-tip-on > .v-tip.wide { white-space: normal; width: 16rem; max-width: none; text-align: center; }
 .v-tip-room { padding-top: 2.5rem; }
 .v-tip-room.tall { padding-top: 5.5rem; }
 .v-center-row { justify-content: center; }
-.v-tip.right::after { content: ""; position: absolute; top: 50%; right: -5px; transform: translateY(-50%); border: 5px solid transparent; border-right: 0; border-left-color: var(--surface-standout); }
+.v-tip.right::after { content: ""; position: absolute; top: 50%; right: -5px; transform: translateY(-50%); border: 5px solid transparent; border-right: 0; border-left-color: var(--tooltip-bg); }
 .v-tip-menu { display: flex; align-items: flex-end; justify-content: flex-end; gap: .5rem; }
 .v-tip-menu > .v-tip { flex: 0 1 auto; margin-bottom: .6rem; }
 .v-tip-menu > .v-menu { flex-shrink: 0; }
@@ -451,12 +459,42 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 .v-drawer .foot { display: flex; align-items: center; justify-content: flex-end; height: 64px; padding: 0 18px; box-shadow: 0 -8px 8px -8px rgb(0 0 0 / .2); }
 .v-drawer .foot i { font-size: 22px; }
 .v-login-bg { background: radial-gradient(circle at 20% 20%, light-dark(#dfe6ff, #1d2340), transparent 60%), radial-gradient(circle at 80% 80%, light-dark(#f6dcef, #2c1830), transparent 55%), light-dark(#eef1f8, #0f1117); border-radius: var(--r7); padding: 2rem 1rem; display: grid; place-items: center; }
-.v-login { width: 100%; max-width: 20rem; background: var(--surface-container); border-radius: var(--r7); box-shadow: 0 10px 30px rgb(0 0 0 / .15); padding: 1.5rem; display: flex; flex-direction: column; gap: .9rem; }
-.v-login img { width: 3rem; margin: 0 auto .25rem; }
+.v-login { width: 100%; max-width: 24rem; background: linear-gradient(var(--surface-card), var(--surface-card)), var(--surface-container); border: 1px solid var(--border-default); border-radius: var(--r7); box-shadow: 0 10px 30px rgb(0 0 0 / .15); padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+.v-login img { width: 3.75rem; margin: 0 auto; filter: drop-shadow(0 8px 6px rgb(56 96 224 / .18)); }
+.v-login .title { justify-content: center; margin-bottom: -.5rem; }
+.v-login .signout { align-self: center; margin-top: -.5rem; }
+.v-login .signout, .v-login .or span { color: light-dark(var(--gray-800), var(--gray-200)); }
+.v-login .passkey { align-self: center; }
+.v-login .or { gap: .5rem; margin-block: -.5rem; }
+.v-otp-field { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
 .v-tabs { display: flex; gap: 1.25rem; border-bottom: 1px solid var(--border-default); font-size: .95rem; }
-.v-tabs span { padding: .4rem .1rem; display: inline-flex; align-items: center; gap: .4rem; color: var(--fg-3); }
-.v-tabs span.on { color: var(--fg-body); border-bottom: 2px solid var(--brand); }
-.v-tabs span b { font-weight: 400; color: var(--fg-4); }
+.v-tabs > span { padding: .4rem .1rem; display: inline-flex; align-items: center; gap: .4rem; color: var(--fg-3); }
+.v-tabs > span.on { color: var(--fg-body); border-bottom: 2px solid var(--brand); }
+.v-tabs > span b { font-weight: 400; color: var(--fg-4); }
+.v-meter { display: flex; height: 6px; margin-top: .2rem; border-radius: 99px; background: light-dark(var(--gray-050), var(--gray-800)); overflow: hidden; }
+.v-meter > span { height: 100%; background: var(--blue-300); }
+.v-meter > span.snap { background: var(--indigo-100); }
+.v-meter .w1 { width: 1%; } .v-meter .w2 { width: 2%; } .v-meter .w4 { width: 4%; } .v-meter .w65 { width: 65%; } .v-meter .w35 { width: 35%; }
+.v-net { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.v-net i { font-size: .65rem; }
+.v-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1rem; font-size: .875rem; }
+.v-metrics .v-row { justify-content: space-between; gap: .5rem; }
+.v-icon-btn.solid { background: var(--component); }
+.v-search { flex: 0 1 18rem; }
+.v-with-dot { position: relative; display: inline-flex; }
+.v-with-dot .v-dot { position: absolute; top: -.15rem; right: -.2rem; width: .45rem; height: .45rem; }
+.v-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1.25rem; }
+.v-detail > .facts { display: flex; flex-direction: column; gap: 1rem; padding-right: 1.25rem; border-right: 1px solid var(--border-default); }
+.v-detail > .main { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.v-service { display: flex; flex-direction: column; gap: .6rem; }
+.v-service .v-metrics { max-width: 22rem; }
+.v-indent { padding-left: 4rem; }
+.v-chip.filled { background: var(--component); border-color: transparent; color: var(--fg-body); gap: .4rem; }
+.v-table .center { text-align: center; }
+.v-c-blue3 { color: var(--blue-300); }
+.v-c-indigo1 { color: var(--indigo-100); }
+.v-c-green2 { color: var(--green-200); }
+.v-w300 { font-weight: 300; }
 
 .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .75rem; margin: 0 0 1.5rem; }
 .sw { border-radius: var(--r7); border: 1px solid var(--border-default); overflow: hidden; background: var(--surface-container); }
@@ -511,6 +549,9 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	.type-row { grid-template-columns: 1fr; gap: .25rem; }
 	.v-shell { grid-template-columns: minmax(0, 1fr); }
 	.v-settings { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+	.v-detail { grid-template-columns: minmax(0, 1fr); }
+	.v-detail > .facts { padding-right: 0; border-right: 0; }
+	.v-indent { padding-left: 0; }
 	.v-shell .v-rail { display: none; }
 	.scale-row { grid-template-columns: 3rem 5rem 1fr; }
 }
@@ -722,19 +763,19 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage"><p class="v-fg2">Snapshots are taken every 15 minutes and kept for a year. <span class="v-link">Edit schedule</span></p></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>keep running text neutral; blue marks what can be clicked.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>keep running text neutral; blue marks what can be clicked.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><p class="v-c-magenta">Snapshots are taken every <b class="v-c-green">15 minutes</b> and kept for a <span class="v-c-orange">year</span>.</p></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>color text for decoration; it reads as a warning or a link.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>color text for decoration; it reads as a warning or a link.</span></figcaption>
 		</figure>
 		<figure class="do">
 			<div class="stage"><div class="v-row wrap v-tabular"><span class="v-row v-gap-sm"><i class="icon-arrow-down v-c-blue"></i>139.0 Mbps</span><span class="v-row v-gap-sm"><i class="icon-arrow-up v-c-purple"></i>81.0 Mbps</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>use the same color for the same meaning everywhere.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>use the same color for the same meaning everywhere.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-row wrap v-tabular"><span class="v-row v-gap-sm"><i class="icon-arrow-down v-c-green"></i>139.0 Mbps</span><span class="v-row v-gap-sm"><i class="icon-arrow-up v-c-orange"></i>81.0 Mbps</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>invent new colors for known meanings; orange already means a warning.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>invent new colors for known meanings; orange already means a warning.</span></figcaption>
 		</figure>
 	</div>
 </section>
@@ -773,11 +814,11 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage force-dark bg-page"><div class="v-card"><span class="v-label">Data</span><span class="v-value">649 GiB / 1.86 TiB</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>use surface and text levels (<code>bg-1</code>, <code>bg-2</code>, <code>fg-4</code>); they adapt.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>use surface and text levels (<code>bg-1</code>, <code>bg-2</code>, <code>fg-4</code>); they adapt.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage force-dark bg-page"><div class="v-card bg-fixed-light"><span class="v-label">Data</span><span class="v-value">649 GiB / 1.86 TiB</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>use a fixed scale color like <code>bg-gray-050</code> as a surface; in dark mode the text turns light on light.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>use a fixed scale color like <code>bg-gray-050</code> as a surface; in dark mode the text turns light on light.</span></figcaption>
 		</figure>
 	</div>
 	<ul class="rules">
@@ -805,6 +846,44 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="type-row"><small>small, lighter · label</small><span class="v-label">Default gateway</span></div>
 	<div class="type-row"><small>xs · .75rem</small><span class="v-xs">Log lines, tick labels</span></div>
 
+	<h2>Weights</h2>
+	<div class="doc-table-wrap">
+		<table class="doc-table">
+			<thead><tr><th>Weight</th><th>Example</th><th>Use for</th></tr></thead>
+			<tbody>
+				<tr><td>Lighter (<code>fw-lighter</code>)</td><td class="v-light">Hostname</td><td>Small labels above values, labels inside badges</td></tr>
+				<tr><td>Normal (400)</td><td>192.168.1.20</td><td>Body text and values</td></tr>
+				<tr><td>Medium (500)</td><td><b>Trusted proxies</b></td><td>Headings and titles</td></tr>
+				<tr><td>Semibold (600)</td><td class="v-semibold">Expand pool</td><td>Emphasis inside a tooltip or message; sparingly</td></tr>
+			</tbody>
+		</table>
+	</div>
+
+	<h2>Guidelines</h2>
+	<ul class="rules">
+		<li>Numbers that line up in columns or update live use tabular figures (<code>numeric-tabular</code>).</li>
+		<li>A unit next to a big number is smaller and secondary: "24 %", not "24%" at the same size.</li>
+		<li>A term that has an explanation gets a dotted underline (<code>tooltip-hint</code>) and a tooltip: <span class="v-hint">99% cache hit</span>.</li>
+		<li>No all-caps headings. Uppercase is kept for a few small labels: menu section headers and dashboard tile status badges.</li>
+	</ul>
+	<div class="dd">
+		<figure class="do">
+			<div class="stage"><div><span class="v-h4"><i class="icon-user-round"></i>Users</span></div></div>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>let size and weight make the title.</span></figcaption>
+		</figure>
+		<figure class="dont">
+			<div class="stage"><div><span class="v-h4 v-upper v-c-primary">👥 USER MANAGEMENT</span></div></div>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>shout with capitals, color or emoji.</span></figcaption>
+		</figure>
+	</div>
+</section>
+
+<!-- ================= ICONS ================= -->
+<section class="page" id="icons" data-group="Foundations" hidden>
+	<p class="eyebrow">Foundations</p>
+	<h1>Icons</h1>
+	<p class="lead">All icons come from Lucide, in its one outline style. An icon needs only its name class.</p>
+
 	<h2>Size and color</h2>
 	<ul class="rules">
 		<li>Icons size with the text around them; use the size classes (<code>icon-2xs</code> to <code>icon-2xl</code>) only for a deliberate step.</li>
@@ -817,11 +896,11 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage"><div class="v-menu"><div class="it"><i class="icon-square-terminal"></i>Terminal</div><div class="it"><i class="icon-file-text"></i>Logs</div><div class="it"><i class="icon-arrow-down"></i>Update</div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>fixed width so labels line up.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>fixed width so labels line up.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-menu"><div class="it"><i class="icon-square-terminal"></i>Terminal</div><div class="it">📜 Logs</div><div class="it"><i class="icon-arrow-big-down v-xl"></i>Update</div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>use emoji, or let an icon push its label out of line.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>use emoji, or let an icon push its label out of line.</span></figcaption>
 		</figure>
 	</div>
 </section>
@@ -841,7 +920,12 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 		<figure><img src="../src/assets/img/illustrations/backup-disks.svg" alt=""><figcaption><b>backup-disks.svg</b>No backup disks</figcaption></figure>
 		<figure><img src="../src/assets/img/illustrations/storage.svg" alt=""><figcaption><b>storage.svg</b>No pool</figcaption></figure>
 		<figure><img src="../src/assets/img/illustrations/snapshots.svg" alt=""><figcaption><b>snapshots.svg</b>No snapshots</figcaption></figure>
+		<figure><img src="../src/assets/img/illustrations/rule-unused.svg" alt=""><figcaption><b>rule-unused.svg</b>Snapshot rule not used yet</figcaption></figure>
 		<figure><img src="../src/assets/img/illustrations/sites.svg" alt=""><figcaption><b>sites.svg</b>Fleet: no sites</figcaption></figure>
+		<figure><img src="../src/assets/img/illustrations/node-offline.svg" alt=""><figcaption><b>node-offline.svg</b>Fleet: node offline</figcaption></figure>
+		<figure><img src="../src/assets/img/illustrations/node-timeout.svg" alt=""><figcaption><b>node-timeout.svg</b>Fleet: node did not respond</figcaption></figure>
+		<figure><img src="../src/assets/img/illustrations/node-denied.svg" alt=""><figcaption><b>node-denied.svg</b>Fleet: no access to the node</figcaption></figure>
+		<figure><img src="../src/assets/img/illustrations/node-unverified.svg" alt=""><figcaption><b>node-unverified.svg</b>Fleet: node could not be verified</figcaption></figure>
 		<figure><img src="../src/assets/img/illustrations/no-results.svg" alt=""><figcaption><b>no-results.svg</b>Search or filters found nothing</figcaption></figure>
 		<figure><img src="../src/assets/img/illustrations/up-to-date.svg" alt=""><figcaption><b>up-to-date.svg</b>No updates</figcaption></figure>
 		<figure><img src="../src/assets/img/illustrations/maintenance.svg" alt=""><figcaption><b>maintenance.svg</b>Maintenance</figcaption></figure>
@@ -901,12 +985,12 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 					<div class="v-field"><span class="fl">Username</span><span class="val">emma</span></div>
 				</div>
 			</div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>separate groups of fields with space, not with lines or headings.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>separate groups of fields with space, not with lines or headings.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><pre class="v-sunken v-sm"><code>&lt;div style="display:flex; gap:12px"&gt;
 .my-btn { padding: 3px 9px; }</code></pre></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>write inline styles or custom padding for things a utility does.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>write inline styles or custom padding for things a utility does.</span></figcaption>
 		</figure>
 	</div>
 </section>
@@ -919,50 +1003,151 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 
 	<h2>Page types</h2>
 	<h3>List</h3>
-	<p>Apps, Users, Folders, Storage, Services. Search and filter on the left, the count on the right, a full width sortable table. The whole row opens the item; it ends with the ⋮ menu and a light chevron.</p>
+	<p>Apps, Users, Folders, Storage, Services. Search and filter on the left, the count on the right, a full width sortable table. Numeric columns are narrow, with an icon header and the value above a thin bar. The whole row opens the item; it ends with the ⋮ menu and a faint chevron.</p>
 	<figure class="example">
 		<div class="stage plain">
-			<div class="v-row"><span class="v-h4 v-grow"><i class="icon-grip"></i>Apps</span><span class="v-btn sm outline">App center</span></div>
-			<div class="v-row"><div class="v-field single v-grow"><span class="v-ph">Search</span></div><span class="v-icon-btn bordered"><i class="icon-funnel"></i></span><span class="v-sm v-end">3 apps</span></div>
-			<table class="v-table v-tabular">
-				<thead><tr><th>App <i class="icon-chevron-up v-caret on"></i></th><th class="num">CPU</th><th>State</th><th class="narrow"></th><th class="narrow"></th></tr></thead>
-				<tbody>
-					<tr><td><div class="v-row"><span class="v-app blue"><i class="icon-cloud"></i></span><div class="v-grow"><div>Nextcloud</div><span class="v-link plain v-sm">nextcloud.virgo.univrs.cloud <i class="icon-external-link"></i></span></div></div></td><td class="num">2.52%</td><td><span class="v-badge pill green">3 / 3</span></td><td><i class="icon-ellipsis-vertical v-fg3"></i></td><td><i class="icon-chevron-right v-fg4"></i></td></tr>
-					<tr><td><div class="v-row"><span class="v-app teal"><i class="icon-layers"></i></span><div class="v-grow"><div>Traefik</div><span class="v-link plain v-sm">traefik.virgo.univrs.cloud <i class="icon-external-link"></i></span></div></div></td><td class="num">0.42%</td><td><span class="v-badge pill green">1 / 1</span></td><td><i class="icon-ellipsis-vertical v-fg3"></i></td><td><i class="icon-chevron-right v-fg4"></i></td></tr>
-				</tbody>
-			</table>
+			<div class="v-row wrap"><span class="v-h4 v-grow"><i class="icon-grip"></i>Apps</span><span class="v-btn sm outline"><i class="icon-app-window-mac-plus"></i>New custom app</span><span class="v-btn sm outline"><i class="icon-store"></i>App center</span></div>
+			<div class="v-row"><div class="v-field single v-search"><span class="v-ph">Search</span></div><span class="v-icon-btn bordered"><i class="icon-funnel"></i></span><span class="v-sm v-fg3 v-end">3 apps</span></div>
+			<div class="doc-table-wrap">
+				<table class="v-table v-tabular">
+					<thead><tr><th colspan="2">App <i class="icon-chevrons-up-down v-caret on"></i></th><th class="num"><i class="icon-cpu"></i> <i class="icon-chevrons-up-down v-caret"></i></th><th class="num"><i class="icon-memory-stick"></i> <i class="icon-chevrons-up-down v-caret"></i></th><th class="num"><i class="icon-network"></i> <i class="icon-chevrons-up-down v-caret"></i></th><th class="num"><i class="icon-database"></i> <i class="icon-chevrons-up-down v-caret"></i></th><th class="num"><i class="icon-history"></i> <i class="icon-chevrons-up-down v-caret"></i></th><th class="center">State</th><th class="narrow"></th><th class="narrow"></th></tr></thead>
+					<tbody>
+						<tr>
+							<td class="narrow"><span class="v-app blue"><i class="icon-cloud"></i></span></td>
+							<td><div>Nextcloud</div><span class="v-link plain v-sm">nextcloud.virgo.univrs.cloud <i class="icon-external-link"></i></span></td>
+							<td class="num v-sm v-w300 v-fg2">0.22%<span class="v-meter"><span class="w1"></span></span></td>
+							<td class="num v-sm v-w300 v-fg2"><span class="v-hint">3.45%</span><span class="v-meter"><span class="w4"></span></span></td>
+							<td class="v-sm v-w300 v-fg2"><div class="v-net"><i class="icon-arrow-down v-c-blue"></i>607.2 bps</div><div class="v-net"><i class="icon-arrow-up v-c-purple"></i>589.6 bps</div></td>
+							<td class="num v-sm v-w300 v-fg2">161 GiB</td>
+							<td class="v-sm v-w300 v-fg2"><div class="v-row v-gap-sm"><i class="icon-circle-play v-c-green2"></i><span class="v-end">88.7 GiB</span></div></td>
+							<td class="center"><span class="v-badge pill green">3 / 3</span></td>
+							<td class="narrow"><i class="icon-ellipsis-vertical v-fg3"></i></td>
+							<td class="narrow"><i class="icon-chevron-right v-fg4"></i></td>
+						</tr>
+						<tr>
+							<td class="narrow"><span class="v-app teal"><i class="icon-layers"></i></span></td>
+							<td><div>Traefik</div><span class="v-link plain v-sm"><i class="icon-key-round"></i>traefik.spica.virgo.univrs.cloud <i class="icon-external-link"></i></span></td>
+							<td class="num v-sm v-w300 v-fg2">0.13%<span class="v-meter"><span class="w1"></span></span></td>
+							<td class="num v-sm v-w300 v-fg2"><span class="v-hint">1.86%</span><span class="v-meter"><span class="w2"></span></span></td>
+							<td class="v-sm v-w300 v-fg2"><div class="v-net"><i class="icon-arrow-down v-c-blue"></i>44.3 Kbps</div><div class="v-net"><i class="icon-arrow-up v-c-purple"></i>49.3 Kbps</div></td>
+							<td class="num v-sm v-w300 v-fg2">11.4 MiB</td>
+							<td class="v-sm v-w300 v-fg2"><div class="v-row v-gap-sm"><i class="icon-circle-play v-c-green2"></i><span class="v-end">68.7 MiB</span></div></td>
+							<td class="center"><span class="v-badge pill green">2 / 2</span></td>
+							<td class="narrow"><i class="icon-ellipsis-vertical v-fg3"></i></td>
+							<td class="narrow"><i class="icon-chevron-right v-fg4"></i></td>
+						</tr>
+						<tr>
+							<td class="narrow"><span class="v-app dark v-gray"><i class="icon-container"></i></span></td>
+							<td><div>Dockhand</div><span class="v-link plain v-sm"><i class="icon-key-round"></i>dockhand.spica.virgo.univrs.cloud <i class="icon-external-link"></i></span></td>
+							<td class="num v-sm v-w300 v-fg4">&mdash;</td>
+							<td class="num v-sm v-w300 v-fg4">&mdash;</td>
+							<td class="num v-sm v-w300 v-fg4">&mdash;</td>
+							<td class="num v-sm v-w300 v-fg2">1.11 MiB</td>
+							<td class="v-sm"><i class="icon-circle-slash v-fg3"></i></td>
+							<td class="center"><span class="v-badge pill red">0 / 1</span></td>
+							<td class="narrow"><i class="icon-ellipsis-vertical v-fg3"></i></td>
+							<td class="narrow"><i class="icon-chevron-right v-fg4"></i></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
 		</div>
-		<figcaption>A list page. The row opens the item's detail page at its own address.</figcaption>
+		<figcaption>A list page. The row opens the item's detail page at its own address. A stopped item shows its image in gray and dashes for live values.</figcaption>
 	</figure>
 
 	<h3>Detail</h3>
-	<p>One item, at its own address. Back button, image, name with badges and its link, the action tray top right. Facts on the left with labels above values, underline tabs with counts on the right.</p>
+	<p>One item, at its own address. Back button, image, name and its link, the action tray top right. Facts on the left with labels above values, then resource usage. Underline tabs with counts on the right; each service is a row with its own actions, badges and usage.</p>
 	<figure class="example">
 		<div class="stage plain">
-			<div class="v-row top">
-				<span class="v-icon-btn bordered"><i class="icon-arrow-left"></i></span>
+			<div class="v-row">
+				<span class="v-icon-btn solid"><i class="icon-arrow-left"></i></span>
 				<span class="v-app blue"><i class="icon-cloud"></i></span>
-				<div class="v-grow"><div class="v-row v-gap-sm"><span class="v-lg">Nextcloud</span><span class="v-badge pill green"><i class="icon-arrow-down"></i></span></div><span class="v-link plain v-sm">nextcloud.virgo.univrs.cloud <i class="icon-external-link"></i></span></div>
+				<div class="v-grow v-truncate"><div>Nextcloud</div><span class="v-link plain v-sm">nextcloud.virgo.univrs.cloud <i class="icon-external-link"></i></span></div>
 				<span class="v-tray"><span class="v-icon-btn"><i class="icon-play v-c-gray"></i></span><span class="v-icon-btn"><i class="icon-rotate-ccw"></i></span><span class="v-icon-btn"><i class="icon-square v-c-red4"></i></span><span class="v-icon-btn toggle"><i class="icon-ellipsis-vertical"></i></span></span>
 			</div>
-			<div class="v-grid2">
-				<div class="v-grid2"><div><span class="v-label">State</span><span class="v-value"><span class="v-badge pill green">3 / 3</span> running</span></div><div><span class="v-label">Updates</span><span class="v-value v-c-green"><i class="icon-arrow-down"></i> Available</span></div></div>
-				<div class="v-tabs"><span class="on"><i class="icon-box"></i>Services <b>3</b></span><span><i class="icon-history"></i>Snapshots <b>78</b></span></div>
+			<div class="v-detail v-tabular">
+				<div class="facts">
+					<div class="v-grid2"><div><span class="v-sm v-fg4">State</span><span class="v-value"><span class="v-badge pill green">3 / 3</span> running</span></div><div><span class="v-sm v-fg4">Updates</span><span class="v-value">Up to date</span></div></div>
+					<hr>
+					<div class="v-row v-gap-sm"><i class="icon-gauge v-fg4"></i>Resource usage</div>
+					<div class="v-metrics">
+						<div><div class="v-row"><span class="v-fg4"><i class="icon-cpu"></i> CPU</span>0.21%</div><span class="v-meter"><span class="w1"></span></span></div>
+						<div><div class="v-row"><span class="v-fg4"><i class="icon-memory-stick"></i> RAM</span><span class="v-hint">3.45%</span></div><span class="v-meter"><span class="w4"></span></span></div>
+						<div><div class="v-row"><span class="v-fg4"><i class="icon-arrow-down v-c-blue"></i> RX</span>607.2 bps</div><span class="v-meter"><span class="w1"></span></span></div>
+						<div><div class="v-row"><span class="v-fg4"><i class="icon-arrow-up v-c-purple"></i> TX</span>589.6 bps</div><span class="v-meter"><span class="w1"></span></span></div>
+					</div>
+					<div>
+						<span class="v-meter"><span class="w65"></span><span class="snap w35"></span></span>
+						<div class="v-grid2"><div><span class="v-sm v-fg4"><i class="icon-database v-c-blue3"></i> Data</span><span class="v-value v-w300">161 GiB</span></div><div><span class="v-sm v-fg4"><i class="icon-history v-c-indigo1"></i> Snapshots</span><span class="v-value v-w300">88.7 GiB</span></div></div>
+					</div>
+				</div>
+				<div class="main">
+					<div class="v-tabs v-overflow"><span class="on"><i class="icon-box"></i>Services <b>3</b></span><span><span class="v-with-dot"><i class="icon-shield"></i><span class="v-dot green"></span></span>Protection</span><span><i class="icon-history"></i>Recovery <b>83</b></span><span><i class="icon-users"></i>Accounts <b>4</b></span></div>
+					<div class="v-service">
+						<div class="v-row">
+							<span class="v-with-dot"><i class="icon-box v-fg4"></i><span class="v-dot green"></span></span>
+							<span class="v-grow v-truncate">nextcloud <span class="v-sm v-fg4">(up 4h 15m)</span></span>
+							<span class="v-btn xs secondary"><i class="icon-file-text"></i>Logs</span><span class="v-btn xs secondary"><i class="icon-square-terminal"></i>Terminal</span>
+						</div>
+						<div class="v-row wrap v-gap-sm"><span class="v-badge pill blue"><i class="icon-layers"></i>lscr.io/linuxserver/nextcloud:latest</span><span class="v-badge pill orange"><i class="icon-hard-drive"></i>2</span><span class="v-badge pill gray"><i class="icon-network"></i>172.19.0.3</span><span class="v-badge pill purple"><i class="icon-network"></i>172.30.10.12</span></div>
+						<div class="v-metrics">
+							<div><div class="v-row"><span class="v-fg4"><i class="icon-cpu"></i> CPU</span>0.02%</div><span class="v-meter"><span class="w1"></span></span></div>
+							<div><div class="v-row"><span class="v-fg4"><i class="icon-memory-stick"></i> RAM</span><span class="v-hint">1.90%</span></div><span class="v-meter"><span class="w2"></span></span></div>
+							<div><div class="v-row"><span class="v-fg4"><i class="icon-arrow-down v-c-blue"></i> RX</span>607.2 bps</div><span class="v-meter"><span class="w1"></span></span></div>
+							<div><div class="v-row"><span class="v-fg4"><i class="icon-arrow-up v-c-purple"></i> TX</span>589.6 bps</div><span class="v-meter"><span class="w1"></span></span></div>
+						</div>
+					</div>
+				</div>
 			</div>
 		</div>
 		<figcaption>A detail page. Below 1400px the facts become a tab of their own.</figcaption>
 	</figure>
 
 	<h3>Settings style</h3>
-	<p>Network, Settings, About, Profile. Section name and one sentence on the left, one card on the right that starts with an icon tile. Routine actions are links with an icon.</p>
+	<p>Network, Settings, About, Profile. Section name and one sentence on the left, one card per section on the right. A card starts with an icon tile and its main value in large text, a small label above it when the value needs one. Further facts sit in a grid below a divider. Routine actions are links with an icon; dangerous ones are a row with a short consequence and a small red button.</p>
 	<figure class="example">
 		<div class="stage plain">
+			<span class="v-h4"><i class="icon-network"></i>Network</span>
 			<div class="v-settings">
 				<div><div class="v-h5">Host</div><div class="v-sm v-fg3">The name the node answers to.</div></div>
 				<div class="v-card"><div class="v-hostcard"><span class="v-tile"><i class="icon-server-nas"></i></span><div class="v-grow"><div class="v-lg v-break">spica.virgo.univrs.cloud</div><div class="facts"><span class="v-badge pill fact gray"><span class="lbl">Hostname</span>spica</span><span class="v-badge pill fact gray"><span class="lbl">Cluster</span>virgo</span><span class="v-badge pill fact gray"><span class="lbl">Domain name</span>univrs.cloud</span></div></div><span class="v-link card-action"><i class="icon-pencil"></i>Edit</span></div></div>
 			</div>
+			<div class="v-settings">
+				<div><div class="v-h5">Interface</div><div class="v-sm v-fg3">How the node is connected to your network.</div></div>
+				<div class="v-card">
+					<div class="v-hostcard"><span class="v-tile"><i class="icon-ethernet-port"></i></span><div class="v-grow"><span class="v-label">Address</span><div class="v-row v-gap-sm"><span class="v-lg">192.168.1.20/24</span><span class="v-badge pill gray">Manual</span></div></div><span class="v-link card-action"><i class="icon-pencil"></i>Edit</span></div>
+					<div class="v-indent">
+						<div class="v-divider"></div>
+						<div class="v-grid3 v-tabular">
+							<div><span class="v-label">Name</span><span class="v-value">bond0</span></div>
+							<div><span class="v-label">Virtual IP</span><div class="v-row v-gap-sm">192.168.1.2<span class="v-badge pill green">Holding</span></div></div>
+							<div><span class="v-label">Default gateway</span><span class="v-value">192.168.1.1</span></div>
+							<div><span class="v-label">DNS</span><span class="v-value">1.1.1.1</span></div>
+							<div><span class="v-label">MTU</span><span class="v-value">1500</span></div>
+							<div><span class="v-label">MAC</span><span class="v-value v-break">2c:cf:67:ef:6b:31 <i class="icon-copy v-fg3"></i></span></div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="v-settings">
+				<div><div class="v-h5">Trusted proxies</div><div class="v-sm v-fg3">Addresses used when reading reverse proxy headers.</div></div>
+				<div class="v-card"><div class="v-hostcard"><span class="v-tile"><i class="icon-waypoints"></i></span><div class="v-grow"><span class="v-label">IP addresses</span><div class="v-row wrap v-gap-sm"><span class="v-chip filled">10.8.0.2<i class="icon-ellipsis-vertical"></i></span><span class="v-chip filled">192.168.1.100<i class="icon-ellipsis-vertical"></i></span></div></div><span class="v-link card-action"><i class="icon-plus"></i>Add</span></div></div>
+			</div>
 		</div>
-		<figcaption>A settings section. Below 992px the description stacks above the card.</figcaption>
+		<figcaption>Settings sections. Below 992px the description stacks above the card.</figcaption>
+	</figure>
+	<figure class="example">
+		<div class="stage plain">
+			<div class="v-settings">
+				<div><div class="v-h5">Power</div><div class="v-sm v-fg3">Restart or shut down the node.</div></div>
+				<div class="v-card">
+					<div class="v-row"><div class="v-grow"><div>Reboot</div><div class="v-sm v-fg4">The node and its apps are unavailable until it is back.</div></div><span class="v-btn sm danger">Reboot</span></div>
+					<div class="v-divider"></div>
+					<div class="v-row"><div class="v-grow"><div>Shut down</div><div class="v-sm v-fg4">The node stays off until you power it on again.</div></div><span class="v-btn sm danger">Shut down</span></div>
+				</div>
+			</div>
+		</div>
+		<figcaption>Dangerous actions: a title, the consequence in one line, a small red button. No icon tile.</figcaption>
 	</figure>
 
 	<h3>Dashboard</h3>
@@ -996,7 +1181,7 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 					<tbody><tr><td><div>emma</div><span class="v-sm v-fg4">emma@example.com</span></td><td><i class="icon-ellipsis-vertical v-fg3"></i></td><td><i class="icon-chevron-right v-fg4"></i></td></tr></tbody>
 				</table>
 			</div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>on a phone, hide secondary columns and fold the key fact into the first cell; keep ⋮ and the chevron.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>on a phone, hide secondary columns and fold the key fact into the first cell; keep ⋮ and the chevron.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage">
@@ -1007,7 +1192,7 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 					</table>
 				</div>
 			</div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>keep every column at every width; the row scrolls sideways and can't be opened.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>keep every column at every width; the row scrolls sideways and can't be opened.</span></figcaption>
 		</figure>
 	</div>
 
@@ -1015,19 +1200,19 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage"><div class="v-grid3 v-tabular"><div><span class="v-label">Name</span><span class="v-value">bond0</span></div><div><span class="v-label">MTU</span><span class="v-value">1500</span></div><div><span class="v-label">Gateway</span><span class="v-value">192.168.1.1</span></div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>put the small label above its value.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>put the small label above its value.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-grid3 v-tabular"><div><span class="v-value">bond0</span><span class="v-label">Name</span></div><div><span class="v-value">1500</span><span class="v-label">MTU</span></div><div><span class="v-value">Gateway: 192.168.1.1</span></div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>caption values from below, or run "Label: value" together.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>caption values from below, or run "Label: value" together.</span></figcaption>
 		</figure>
 		<figure class="do">
 			<div class="stage"><div class="v-row"><span class="v-lg">192.168.1.20/24</span><span class="v-badge pill gray">Manual</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>center single-line rows, even with mixed sizes.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>center single-line rows, even with mixed sizes.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-row baseline"><span class="v-lg">192.168.1.20/24</span><span class="v-badge pill gray">Manual</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>align to the baseline; the badge drops off the line.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>align to the baseline; the badge drops off the line.</span></figcaption>
 		</figure>
 	</div>
 </section>
@@ -1063,11 +1248,11 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage"><div class="v-row"><span class="v-icon-btn"><i class="icon-settings v-spin"></i></span><span class="v-sm v-fg3">An app is being updated</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>use a spinning icon in place of the actions while a job runs on an item.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>use a spinning icon in place of the actions while a job runs on an item.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-row"><span class="v-btn primary sm"><i class="icon-sparkle v-spin"></i>Save</span><span class="v-sm v-fg3">Idle, but spinning</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>move things that aren't changing; motion then stops meaning anything.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>move things that aren't changing; motion then stops meaning anything.</span></figcaption>
 		</figure>
 	</div>
 </section>
@@ -1143,11 +1328,11 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage"><div><div class="v-h5">Location</div><div class="v-sm v-fg3">Where the weather on the Dashboard is for.</div></div><div><div class="v-h5">Trusted proxies</div><div class="v-sm v-fg3">Addresses used when reading reverse proxy headers (for example X-Forwarded-For).</div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>say what it is for, in one plain sentence.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>say what it is for, in one plain sentence.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div><div class="v-h5">Location</div><div class="v-sm v-fg3">Configure latitude/longitude — must be decimal degrees between -90 and 90.</div></div><div><div class="v-h5">Trusted proxies</div><div class="v-sm v-fg3">Manage the trusted_proxies array used by the middleware.</div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>use dashes, list validation rules, or describe system internals.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>use dashes, list validation rules, or describe system internals.</span></figcaption>
 		</figure>
 	</div>
 	<h3>Romanian</h3>
@@ -1308,11 +1493,11 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage"><div><span class="v-label">Serial number</span><div class="v-row v-gap-sm"><span class="v-tabular">VGO-2409-00417</span><i class="icon-copy v-fg3"></i></div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>put a quiet icon after the value and confirm in its own tooltip.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>put a quiet icon after the value and confirm in its own tooltip.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-col start"><div class="v-row"><span class="v-tabular">VGO-2409-00417</span><span class="v-btn sm primary"><i class="icon-copy"></i>Copy</span></div><div class="v-toast green"><span class="v-grow"><b>Copied to clipboard!</b></span><i class="icon-x v-close"></i></div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>use a loud button, or a toast to confirm a copy; the tooltip is enough.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>use a loud button, or a toast to confirm a copy; the tooltip is enough.</span></figcaption>
 		</figure>
 	</div>
 
@@ -1332,11 +1517,11 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage"><div class="v-dialog-foot"><span class="v-btn outline push">Cancel</span><span class="v-btn primary">Save</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>one primary, last; a quiet way out before it.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>one primary, last; a quiet way out before it.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-dialog-foot"><span class="v-btn primary">Save</span><span class="v-btn primary">Apply</span><span class="v-btn danger">Cancel</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>stack primaries, or make Cancel red; it reads as destructive.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>stack primaries, or make Cancel red; it reads as destructive.</span></figcaption>
 		</figure>
 	</div>
 </section>
@@ -1354,11 +1539,11 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 			<div class="stage"><div class="v-row top wrap">
 				<div class="v-menu"><div class="it"><i class="icon-arrow-down"></i>Update</div><hr><div class="it"><i class="icon-rotate-ccw"></i>Restart</div><div class="it danger"><i class="icon-square"></i>Stop</div><div class="it danger"><i class="icon-skull"></i>Kill</div></div>
 			</div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>group, add icons, put destructive actions last and in red.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>group, add icons, put destructive actions last and in red.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-menu"><div class="it">Kill</div><div class="it">Update</div><div class="it">Stop</div><div class="it">Restart</div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>list actions in no order, without icons, with the riskiest first.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>list actions in no order, without icons, with the riskiest first.</span></figcaption>
 		</figure>
 	</div>
 
@@ -1370,11 +1555,11 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 				<span class="v-tray"><span class="v-icon-btn disabled"><i class="icon-play v-c-gray"></i></span><span class="v-icon-btn"><i class="icon-rotate-ccw"></i></span><span class="v-icon-btn"><i class="icon-square v-c-red4"></i></span><span class="v-icon-btn toggle"><i class="icon-ellipsis-vertical"></i></span></span>
 				<div class="v-menu"><div class="it"><i class="icon-arrow-down"></i>Update</div><hr><div class="it danger"><i class="icon-skull"></i>Kill</div></div>
 			</div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>the app is running, so play is gray; stop is red because it can run.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>the app is running, so play is gray; stop is red because it can run.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-row wrap"><span class="v-btn sm primary"><i class="icon-play"></i>Start</span><span class="v-btn sm outline">Restart</span><span class="v-btn sm danger">Stop</span><span class="v-btn sm outline">More...</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>use a row of full buttons; Start looks available on a running app.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>use a row of full buttons; Start looks available on a running app.</span></figcaption>
 		</figure>
 	</div>
 
@@ -1387,7 +1572,7 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 				<div class="v-row"><span class="v-icon-btn"><i class="icon-triangle-alert v-c-orange"></i></span><span class="v-tip left">The pool mixes drive types.</span></div>
 				<div class="v-row"><span class="v-icon-btn"><i class="icon-history v-c-gray"></i></span><span class="v-tip left">Snapshots disabled</span></div>
 			</div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>action and status without a period; a sentence with one.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>action and status without a period; a sentence with one.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-col start v-gap-lg">
@@ -1395,7 +1580,7 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 				<div class="v-row"><span class="v-icon-btn"><i class="icon-triangle-alert v-c-orange"></i></span><span class="v-tip left">the pool mixes drive types</span></div>
 				<div class="v-row"><span class="v-icon-btn"><i class="icon-history v-c-gray"></i></span><span class="v-tip left">Click here to see snapshots</span></div>
 			</div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>punctuate an action, drop the period from a sentence, or give instructions.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>punctuate an action, drop the period from a sentence, or give instructions.</span></figcaption>
 		</figure>
 	</div>
 
@@ -1419,11 +1604,11 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage"><ul class="rules"><li>Creating or editing one thing from the page you are on: New user, Edit host, Add trusted proxy.</li><li>A list that belongs to one row: a user's sessions.</li><li>A focused task with steps or a picker: App center, Expand pool, Replace drive, Restore snapshot.</li><li>One yes or no before something destructive: the confirm dialog.</li></ul></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Use a dialog for</span></figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Use a dialog for</span><span></span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><ul class="rules"><li>Looking at one item: it has its own detail page.</li><li>Turning a setting on or off: a switch that applies at once.</li><li>Reporting a result or a running job: a toast.</li><li>Explaining something: a tooltip or help text.</li><li>Taking over the node, like a system update: a full page.</li></ul></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Not for</span></figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Not for</span><span></span></figcaption>
 		</figure>
 	</div>
 
@@ -1462,7 +1647,7 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 					<div class="v-dialog-foot"><span class="v-btn outline push">Cancel</span><span class="v-btn primary">Create</span></div>
 				</div>
 			</div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>title only, floating labels, Cancel then Create on the right.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>title only, floating labels, Cancel then Create on the right.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage backdrop">
@@ -1476,7 +1661,7 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 					<div class="v-dialog-foot"><span class="v-btn primary">OK</span><span class="v-btn outline v-end">Cancel</span></div>
 				</div>
 			</div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>title case, a close button on a form, labels outside the field, rules as help text, a vague OK on the left.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>title case, a close button on a form, labels outside the field, rules as help text, a vague OK on the left.</span></figcaption>
 		</figure>
 	</div>
 
@@ -1485,14 +1670,14 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage backdrop"><div class="v-col v-gap-lg">
-				<div class="v-dialog sm"><h3 class="v-dialog-title">Confirmation</h3><p class="v-fg2">Are you sure you want to delete the user <b>emma</b>?</p><div class="v-dialog-foot"><span class="v-btn outline push">Cancel</span><span class="v-btn danger">Yes, delete</span></div></div>
-				<div class="v-dialog sm"><h3 class="v-dialog-title">Confirmation</h3><p class="v-fg2">Rolling back <b>Photos</b> replaces its files with the snapshot from 12 Nov.</p><div class="v-check"><span class="box"></span>I understand that newer changes are lost</div><div class="v-dialog-foot"><span class="v-btn outline push">Cancel</span><span class="v-btn danger disabled">Roll back</span></div></div>
+				<div class="v-dialog"><h3 class="v-dialog-title">Confirmation</h3><p class="v-fg2">Are you sure you want to delete the user <b>emma</b>?</p><div class="v-dialog-foot"><span class="v-btn outline push">Cancel</span><span class="v-btn danger">Yes, delete</span></div></div>
+				<div class="v-dialog"><h3 class="v-dialog-title">Confirmation</h3><p class="v-fg2">Rolling back <b>Photos</b> replaces its files with the snapshot from 12 Nov.</p><div class="v-check"><span class="box"></span>I understand that newer changes are lost</div><div class="v-dialog-foot"><span class="v-btn outline push">Cancel</span><span class="v-btn danger disabled">Roll back</span></div></div>
 			</div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>name the thing; a red button that says what happens; acknowledge data loss.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>name the thing; a red button that says what happens; acknowledge data loss.</span></figcaption>
 		</figure>
 		<figure class="dont">
-			<div class="stage backdrop"><div class="v-dialog sm"><h3 class="v-dialog-title">Warning!!!</h3><p class="v-fg2">Are you sure? This action cannot be undone.</p><div class="v-dialog-foot"><span class="v-btn outline push">No</span><span class="v-btn primary">Yes</span></div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>ask a vague question with a blue "Yes", one click from losing data.</figcaption>
+			<div class="stage backdrop"><div class="v-dialog"><h3 class="v-dialog-title">Warning!!!</h3><p class="v-fg2">Are you sure? This action cannot be undone.</p><div class="v-dialog-foot"><span class="v-btn outline push">No</span><span class="v-btn primary">Yes</span></div></div></div>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>ask a vague question with a blue "Yes", one click from losing data.</span></figcaption>
 		</figure>
 	</div>
 </section>
@@ -1514,11 +1699,11 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage"><div class="v-form"><div class="v-field"><span class="fl">Email address</span><span class="val">emma@example.com</span></div><div class="v-field"><span class="fl">Hostname</span><span class="v-ph">&nbsp;</span></div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>keep the label visible inside the field, empty or filled.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>keep the label visible inside the field, empty or filled.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-form"><div class="v-field single"><span class="v-ph">Enter your E-Mail Address here...</span></div><div class="v-field single"><span class="v-ph">HOSTNAME</span></div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>use the placeholder as the label; it disappears as soon as someone types.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>use the placeholder as the label; it disappears as soon as someone types.</span></figcaption>
 		</figure>
 	</div>
 
@@ -1533,11 +1718,11 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage"><div class="v-row"><span class="v-btn primary disabled">Updating host...</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>disable it and say what is happening.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>disable it and say what is happening.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-row"><span class="v-btn primary">Save</span><span class="v-sm v-fg3">Still clickable, nothing changes</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>leave the button as it was; people press it again.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>leave the button as it was; people press it again.</span></figcaption>
 		</figure>
 	</div>
 
@@ -1595,11 +1780,11 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage"><div class="v-col v-c-danger"><span>Can't be empty</span><span>Invalid email address</span><span>At least 8 characters</span><span>Passwords do not match</span><span>Must be unique</span><span>Letters, digits and hyphens only</span><span>Must be a domain with a TLD, like example.com</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>short, specific, the same words everywhere.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>short, specific, the same words everywhere.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-col v-c-danger"><span>Error: this field is required!</span><span>Please enter a valid email.</span><span>The password you entered is too short, it must contain at least 8 characters</span><span>You typed the passwords wrong</span><span>ERR_DUPLICATE_KEY</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>label it "Error:", shout, ramble, blame the user or show internal codes.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>label it "Error:", shout, ramble, blame the user or show internal codes.</span></figcaption>
 		</figure>
 	</div>
 </section>
@@ -1629,11 +1814,11 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage"><div class="v-empty small"><img src="../src/assets/img/illustrations/no-results.svg" alt=""><div class="v-h5 v-fg4">Nothing matches the search</div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>replace the table with the no results state.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>replace the table with the no results state.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><table class="v-table"><thead><tr><th>App</th><th>State</th></tr></thead><tbody><tr><td colspan="2" class="v-sm">No data available</td></tr></tbody></table></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>leave an empty table with a generic line.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>leave an empty table with a generic line.</span></figcaption>
 		</figure>
 	</div>
 </section>
@@ -1703,11 +1888,11 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage"><div class="v-toast red"><span class="v-grow"><b>Failed to start system update on spica.</b></span><i class="icon-x v-close"></i></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>say what failed and where, in plain words.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>say what failed and where, in plain words.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-toast red"><span class="v-grow"><b>Error 500: TypeError: Cannot read properties of undefined</b></span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>show raw errors, or an error that disappears before it is read.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>show raw errors, or an error that disappears before it is read.</span></figcaption>
 		</figure>
 	</div>
 </section>
@@ -1726,7 +1911,7 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 				<tr><td><span class="v-badge pill green">3 / 3</span> <span class="v-badge pill yellow">2 / 3</span></td><td>Running parts of an app, colored by health</td></tr>
 				<tr><td><span class="v-badge pill green">unlocked</span> <span class="v-badge pill red">locked</span></td><td>A state in a table cell</td></tr>
 				<tr><td><span class="v-badge pill fact gray"><span class="lbl">Hostname</span>spica</span></td><td>A neutral labelled fact</td></tr>
-				<tr><td><span class="v-badge pill purple">staff</span> <span class="v-badge pill indigo"><i class="icon-crown"></i></span></td><td>Groups and roles; the owner gets a crown</td></tr>
+				<tr><td><span class="v-row v-gap-sm"><span class="v-badge pill purple">staff</span><span class="v-badge pill indigo"><i class="icon-crown"></i></span></span></td><td>Groups and roles; the owner gets a crown</td></tr>
 				<tr><td><span class="v-badge green">ONLINE</span> <span class="v-badge orange">BATTERY</span></td><td>A dashboard tile's status: square and uppercase, the one exception in shape</td></tr>
 				<tr><td><span class="v-badge pill gray"><span class="v-dot green"></span>2</span> <span class="v-badge pill gray"><span class="v-dot gray"></span>1</span></td><td>How many of something are in a state (connected sessions)</td></tr>
 				<tr><td><span class="v-row v-gap-sm"><span class="v-dot green"></span>spica</span></td><td>Online or offline next to a name</td></tr>
@@ -1746,19 +1931,19 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage"><div class="v-row wrap"><span class="v-badge pill green">3 / 3</span><span class="v-badge pill red">locked</span><span class="v-badge pill purple">staff</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>quiet pills that support the text next to them.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>quiet pills that support the text next to them.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-row wrap"><span class="v-badge solid-orange">RUNNING</span><span class="v-badge solid-red">LOCKED!</span><span class="v-badge solid-purple">GROUP: STAFF</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>use saturated, shouting badges, or orange for a healthy state.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>use saturated, shouting badges, or orange for a healthy state.</span></figcaption>
 		</figure>
 		<figure class="do">
 			<div class="stage"><div class="v-row"><span class="v-app blue v-gray"><i class="icon-cloud"></i></span><span class="v-grow">Nextcloud</span><span class="v-badge pill gray">0 / 3</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>show stopped with grayscale and a neutral count.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>show stopped with grayscale and a neutral count.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-row v-sunken bg-component"><span class="v-app blue"><i class="icon-cloud"></i></span><span class="v-grow v-c-red">Nextcloud (STOPPED)</span><span class="v-dot red"></span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>paint a normal state red, or rely on a colored dot alone.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>paint a normal state red, or rely on a colored dot alone.</span></figcaption>
 		</figure>
 	</div>
 </section>
@@ -1831,11 +2016,11 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage"><div class="v-grid2"><div><span class="v-label">Cluster</span><span class="v-value">—</span></div><div><span class="v-label">Email</span><span class="v-value">—</span></div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>show a dash for a missing value.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>show a dash for a missing value.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-grid2"><div><span class="v-label">Cluster</span><span class="v-value">N/A</span></div><div><span class="v-label">Email</span><span class="v-value">undefined</span></div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>leak "N/A", "null" or "undefined".</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>leak "N/A", "null" or "undefined".</span></figcaption>
 		</figure>
 	</div>
 </section>
@@ -1864,11 +2049,11 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage"><div class="v-tip-menu"><span class="v-tip right">The pool has no unused drives to add.</span><div class="v-menu"><div class="it"><i class="icon-refresh-cw"></i>Sync</div><hr><div class="it off"><i class="icon-layers-plus"></i>Expand pool</div></div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>keep an expected action visible and say why it can't run.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>keep an expected action visible and say why it can't run.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-row wrap"><span class="v-btn primary disabled">Expand pool</span><span class="v-sm v-fg3">No explanation anywhere</span></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>disable silently, or disable content people need to read (use read-only).</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>disable silently, or disable content people need to read (use read-only).</span></figcaption>
 		</figure>
 	</div>
 </section>
@@ -1888,11 +2073,11 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage"><div class="v-form"><div class="v-field readonly"><span class="fl">Fleet account email</span><span class="val">univrs@gmail.com</span></div><div class="v-field"><span class="fl">Password</span><span class="val">••••••••</span></div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>keep the locked value in place, full contrast, on the sunken surface.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>keep the locked value in place, full contrast, on the sunken surface.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-form"><div class="v-field disabled"><span class="fl">Fleet account email</span><span class="val">univrs@gmail.com</span></div><div class="v-field"><span class="fl">Password</span><span class="val">••••••••</span></div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>fade a value people need to read, or hide it.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>fade a value people need to read, or hide it.</span></figcaption>
 		</figure>
 	</div>
 </section>
@@ -1921,11 +2106,11 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 	<div class="dd">
 		<figure class="do">
 			<div class="stage"><div class="v-narrow"><div class="v-row"><span class="v-avatar">EC</span><div class="v-grow"><div class="v-truncate">emma.collins.from.accounting</div><div class="v-sm v-fg4 v-truncate">emma.collins.from.accounting@example.com</div></div><span class="v-badge pill green">unlocked</span></div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span>truncate inside the cell so the row keeps its shape and the badge stays visible.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-check"></i>Do</span><span>truncate inside the cell so the row keeps its shape and the badge stays visible.</span></figcaption>
 		</figure>
 		<figure class="dont">
 			<div class="stage"><div class="v-narrow v-overflow"><div class="v-row v-nowrap"><span class="v-avatar">EC</span><div><div>emma.collins.from.accounting</div><div class="v-sm v-fg4">emma.collins.from.accounting@example.com</div></div><span class="v-badge pill green">unlocked</span></div></div></div>
-			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span>let one long value push the rest of the row off the screen; here the badge is cut off.</figcaption>
+			<figcaption><span class="verdict"><i class="icon-circle-x"></i>Don't</span><span>let one long value push the rest of the row off the screen; here the badge is cut off.</span></figcaption>
 		</figure>
 	</div>
 	<ul class="rules">
@@ -1945,10 +2130,10 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 			<div class="v-login-bg">
 				<div class="v-login">
 					<img src="../src/assets/img/univrs.svg" alt="">
-					<div class="v-h4 v-center">Authentication</div>
+					<div class="v-h4 title">Authentication</div>
 					<div class="v-field"><span class="fl">Username</span><span class="val">admin</span></div>
 					<div class="v-field"><span class="fl">Password</span><span class="val">••••••••••</span><i class="icon-eye end"></i></div>
-					<span class="v-btn primary">Sign in</span>
+					<div class="v-row"><div class="v-check"><span class="box"></span>Remember me</div><span class="v-btn primary v-end">Sign in</span></div>
 				</div>
 			</div>
 			<figcaption>Node sign in.</figcaption>
@@ -1957,10 +2142,24 @@ figcaption .verdict { display: inline-flex; align-items: center; gap: .3rem; fon
 			<div class="v-login-bg">
 				<div class="v-login">
 					<img src="../src/assets/img/univrs.svg" alt="">
-					<div class="v-h4 v-center">Two-factor authentication</div>
-					<span class="v-sm v-fg3">6-digit code</span>
-					<div class="v-otp"><span>4</span><span>8</span><span>1</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span></div>
-					<div class="v-row"><span class="v-link plain v-grow">Use a recovery code</span><span class="v-btn primary">Verify</span></div>
+					<span class="v-btn primary passkey"><i class="icon-scan-face"></i>Sign in with a passkey</span>
+					<div class="v-row or"><hr class="v-grow"><span class="v-sm">or</span><hr class="v-grow"></div>
+					<div class="v-h4 title">Authentication</div>
+					<div class="v-field"><span class="fl">Email</span><span class="val">emma@example.com</span></div>
+					<div class="v-field"><span class="fl">Password</span><span class="val">••••••••••</span><i class="icon-eye end"></i></div>
+					<div class="v-row"><span class="v-link plain">Register</span><span class="v-btn primary v-end">Sign in</span></div>
+				</div>
+			</div>
+			<figcaption>Fleet sign in: a passkey first when the device has one, then email and password.</figcaption>
+		</figure>
+		<figure>
+			<div class="v-login-bg">
+				<div class="v-login">
+					<img src="../src/assets/img/univrs.svg" alt="">
+					<div class="v-h4 title">Two-factor authentication</div>
+					<div class="v-otp-field"><span class="v-w300 v-fg4">6-digit code</span><div class="v-otp"><span>4</span><span>8</span><span>1</span><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span></div></div>
+					<div class="v-row"><span class="v-link plain">Use a recovery code</span><span class="v-btn primary v-end">Verify</span></div>
+					<span class="v-link plain v-sm signout">Sign out</span>
 				</div>
 			</div>
 			<figcaption>Fleet code step: one box per digit, with a way to use a recovery code instead.</figcaption>
