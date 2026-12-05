@@ -180,3 +180,7 @@ textarea {
 		font-size: var(--font-size-xs);
 	}
 }
+
+.switch:has(input:checked:disabled) {
+	opacity: .4;
+}
