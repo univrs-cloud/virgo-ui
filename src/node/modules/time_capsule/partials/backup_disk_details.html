@@ -1,9 +1,7 @@
 <%
 	const machines = _.sortBy(backupDisk.backups || [], (machine) => { return _.toLower(machine.name); });
 	const snapshotMode = _.toLower(backupDisk.snapshotPolicy?.mode);
-	const tabs = _.compact(['overview', (_.isEmpty(machines) ? null : 'backups'), (isVirtualIpHolder ? 'protection' : null), 'recovery']);
-	const activeTab = (_.includes(tabs, backupDiskTab) ? backupDiskTab : 'overview');
-	const defaultTab = tabs[1];
+	const defaultTab = (!_.isEmpty(machines) ? 'backups' : (isVirtualIpHolder ? 'protection' : 'recovery'));
 	const ruleSummary = (rule) => {
 		const kinds = ['frequently', 'hourly', 'daily', 'weekly', 'monthly', 'yearly'];
 		const dayNames = { monday: 'Mon', tuesday: 'Tue', wednesday: 'Wed', thursday: 'Thu', friday: 'Fri', saturday: 'Sat', sunday: 'Sun' };

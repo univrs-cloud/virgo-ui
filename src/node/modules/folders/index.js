@@ -185,9 +185,11 @@ const renderFolderDetails = (name) => {
 	const networkMaxBytesPerSec = folderService.getDefaultNetworkInterfaceSpeed();
 	const snapshotRules = folderService.getSnapshotRules();
 	const isVirtualIpHolder = Boolean(folderService.getSystem()?.virtualIp?.holding);
+	const requestedTab = (folderTabs[name] || 'overview');
+	const activeTab = (!isVirtualIpHolder && requestedTab === 'protection' ? 'overview' : requestedTab);
 	morphdom(
 		details,
-		`<div>${folderDetailsTemplate({ folder, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, isVirtualIpHolder, folderTab: folderTabs[name] || 'overview', folderActionsTemplate, snapshotsImage, folderSnapshotActionsTemplate, renderSnapshots, prettyBytes })}</div>`,
+		`<div>${folderDetailsTemplate({ folder, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, isVirtualIpHolder, activeTab, folderActionsTemplate, snapshotsImage, folderSnapshotActionsTemplate, renderSnapshots, prettyBytes })}</div>`,
 		{ childrenOnly: true, onBeforeElUpdated: holdPendingSwitch(jobs) }
 	);
 };

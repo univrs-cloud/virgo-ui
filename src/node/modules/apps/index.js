@@ -481,10 +481,10 @@ const renderAppDetails = (name) => {
 	const integrationService = (_.toLower(app.name) === 'traefik' ? 'crowdsec' : _.toLower(app.name));
 	const isIntegrationRunning = app.isOnThisNode && _.some(app.projectContainers, (container) => { return _.toLower(container.labels?.comDockerComposeService) === integrationService && container.state === 'running'; });
 	const requestedTab = (appTabs[name] || 'services');
-	const appTab = ((!isIntegrationRunning && (_.startsWith(requestedTab, 'mail-') || _.startsWith(requestedTab, 'nextcloud-') || _.startsWith(requestedTab, 'traefik-'))) || (!app.isOnThisNode && requestedTab === 'protection') ? 'services' : requestedTab);
+	const activeTab = ((!isIntegrationRunning && (_.startsWith(requestedTab, 'mail-') || _.startsWith(requestedTab, 'nextcloud-') || _.startsWith(requestedTab, 'traefik-'))) || (!app.isOnThisNode && requestedTab === 'protection') ? 'services' : requestedTab);
 	morphdom(
 		details,
-		`<div>${appDetailsTemplate({ app, jobs, appJobs, serviceJobs, nextcloudJobs, nextcloudAppUpdates, nextcloudAccounts, mailserver, traefik, snapshotRules, appActionsTemplate, appProtectionTemplate, appRecoveryTemplate, appSnapshotActionsTemplate, appNextcloudAppsTemplate, appNextcloudAccountsTemplate, appMailserverTemplate, appTraefikTemplate, mailDnsRecordsTemplate, expandedChangelogs: [...expandedChangelogs], expandedDns: [...expandedDns], renderChangelog, renderSnapshots, networkMaxBytesPerSec, isIntegrationRunning, appTab, prettyBytes, prettyMilliseconds, moment, banReason })}</div>`,
+		`<div>${appDetailsTemplate({ app, jobs, appJobs, serviceJobs, nextcloudJobs, nextcloudAppUpdates, nextcloudAccounts, mailserver, traefik, snapshotRules, appActionsTemplate, appProtectionTemplate, appRecoveryTemplate, appSnapshotActionsTemplate, appNextcloudAppsTemplate, appNextcloudAccountsTemplate, appMailserverTemplate, appTraefikTemplate, mailDnsRecordsTemplate, expandedChangelogs: [...expandedChangelogs], expandedDns: [...expandedDns], renderChangelog, renderSnapshots, networkMaxBytesPerSec, isIntegrationRunning, activeTab, prettyBytes, prettyMilliseconds, moment, banReason })}</div>`,
 		{
 			childrenOnly: true,
 			onBeforeElUpdated: (fromEl, toEl) => {

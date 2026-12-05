@@ -303,7 +303,7 @@ const renderPoolDetails = (name) => {
 
 	morphdom(
 		details,
-		`<div>${poolDetailsTemplate({ pool, groups, vdevSections, faultTolerance, expandJob, replacements, poolTab: poolTabs[name] || 'overview', poolVdevTemplate, poolActionsTemplate, stateColor, healthColor, driveHealthTip, prettyBytes, moment })}</div>`,
+		`<div>${poolDetailsTemplate({ pool, groups, vdevSections, faultTolerance, expandJob, replacements, activeTab: poolTabs[name] || 'overview', poolVdevTemplate, poolActionsTemplate, stateColor, healthColor, driveHealthTip, prettyBytes, moment })}</div>`,
 		{
 			childrenOnly: true,
 			onBeforeElUpdated: (fromEl, toEl) => {

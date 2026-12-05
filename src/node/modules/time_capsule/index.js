@@ -185,9 +185,11 @@ const renderBackupDiskDetails = (name) => {
 	const networkMaxBytesPerSec = backupDiskService.getDefaultNetworkInterfaceSpeed();
 	const snapshotRules = backupDiskService.getSnapshotRules();
 	const isVirtualIpHolder = Boolean(backupDiskService.getSystem()?.virtualIp?.holding);
+	const requestedTab = (backupDiskTabs[name] || 'overview');
+	const activeTab = ((requestedTab === 'backups' && _.isEmpty(backupDisk.backups)) || (requestedTab === 'protection' && !isVirtualIpHolder) ? 'overview' : requestedTab);
 	morphdom(
 		details,
-		`<div>${backupDiskDetailsTemplate({ backupDisk, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, isVirtualIpHolder, backupDiskTab: backupDiskTabs[name] || 'overview', backupDiskActionsTemplate, snapshotsImage, backupDiskSnapshotActionsTemplate, renderSnapshots, prettyBytes, moment })}</div>`,
+		`<div>${backupDiskDetailsTemplate({ backupDisk, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, isVirtualIpHolder, activeTab, backupDiskActionsTemplate, snapshotsImage, backupDiskSnapshotActionsTemplate, renderSnapshots, prettyBytes, moment })}</div>`,
 		{ childrenOnly: true, onBeforeElUpdated: holdPendingSwitch(jobs) }
 	);
 };

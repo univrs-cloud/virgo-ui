@@ -153,11 +153,11 @@
 				<div class="detail-main">
 					<div class="nav-overflow" data-bs-toggle="nav-overflow">
 						<ul class="nav nav-underline d-flex gap-0 border-bottom">
-							<li class="nav-item"><button type="button" class="nav-link detail-default-tab px-4 <%=(_.includes(['protection', 'recovery', 'nextcloud-apps', 'nextcloud-accounts', 'mail-domains', 'mail-accounts', 'mail-blocked', 'traefik-blocked'], appTab) ? '' : 'active border-primary fw-normal')%>" data-app-tab="services"><i class="icon-box icon-fw"></i>Services <small class="opacity-75"><%=_.size(app.projectContainers)%></small></button></li>
+							<li class="nav-item"><button type="button" class="nav-link detail-default-tab px-4 <%=(_.includes(['protection', 'recovery', 'nextcloud-apps', 'nextcloud-accounts', 'mail-domains', 'mail-accounts', 'mail-blocked', 'traefik-blocked'], activeTab) ? '' : 'active border-primary fw-normal')%>" data-app-tab="services"><i class="icon-box icon-fw"></i>Services <small class="opacity-75"><%=_.size(app.projectContainers)%></small></button></li>
 							<%if (!app.isUnmanaged) {%>
 								<%if (app.isOnThisNode) {%>
 									<li class="nav-item">
-										<button type="button" class="nav-link px-4 <%=(appTab === 'protection' ? 'active border-primary fw-normal' : '')%>" data-app-tab="protection">
+										<button type="button" class="nav-link px-4 <%=(activeTab === 'protection' ? 'active border-primary fw-normal' : '')%>" data-app-tab="protection">
 											<%if (app.snapshotPolicy) {%>
 												<span class="node-icon">
 													<i class="icon-shield icon-fw"></i>
@@ -171,7 +171,7 @@
 									</li>
 								<%}%>
 								<li class="nav-item">
-									<button type="button" class="nav-link px-4 <%=(appTab === 'recovery' ? 'active border-primary fw-normal' : '')%>" data-app-tab="recovery">
+									<button type="button" class="nav-link px-4 <%=(activeTab === 'recovery' ? 'active border-primary fw-normal' : '')%>" data-app-tab="recovery">
 										<i class="icon-history icon-fw"></i>
 										Recovery
 										<%if (!_.isEmpty(app.snapshots)) {%>
@@ -182,7 +182,7 @@
 							<%}%>
 							<%if (_.toLower(app.name) === 'nextcloud' && isIntegrationRunning) {%>
 								<li class="nav-item">
-									<button type="button" class="nav-link px-4 <%=(appTab === 'nextcloud-apps' ? 'active border-primary fw-normal' : '')%>" data-app-tab="nextcloud-apps">
+									<button type="button" class="nav-link px-4 <%=(activeTab === 'nextcloud-apps' ? 'active border-primary fw-normal' : '')%>" data-app-tab="nextcloud-apps">
 										<i class="icon-puzzle icon-fw"></i>
 										Apps
 										<%if (!_.isEmpty(nextcloudAppUpdates)) {%>
@@ -191,7 +191,7 @@
 									</button>
 								</li>
 								<li class="nav-item">
-									<button type="button" class="nav-link px-4 <%=(appTab === 'nextcloud-accounts' ? 'active border-primary fw-normal' : '')%>" data-app-tab="nextcloud-accounts">
+									<button type="button" class="nav-link px-4 <%=(activeTab === 'nextcloud-accounts' ? 'active border-primary fw-normal' : '')%>" data-app-tab="nextcloud-accounts">
 										<i class="icon-users icon-fw"></i>
 										Accounts
 										<%if (!_.isEmpty(nextcloudAccounts?.users)) {%>
@@ -207,7 +207,7 @@
 									{ tab: 'mail-blocked', label: 'Blocked IPs', icon: 'icon-ban', count: _.size(mailserver?.bans) }
 								], (mailTabItem) => {%>
 									<li class="nav-item">
-										<button type="button" class="nav-link px-4 <%=(appTab === mailTabItem.tab ? 'active border-primary fw-normal' : '')%>" data-app-tab="<%-mailTabItem.tab%>">
+										<button type="button" class="nav-link px-4 <%=(activeTab === mailTabItem.tab ? 'active border-primary fw-normal' : '')%>" data-app-tab="<%-mailTabItem.tab%>">
 											<i class="<%=mailTabItem.icon%> icon-fw"></i>
 											<%-mailTabItem.label%>
 											<%if (mailTabItem.count > 0) {%>
@@ -219,7 +219,7 @@
 							<%}%>
 							<%if (_.toLower(app.name) === 'traefik' && isIntegrationRunning) {%>
 								<li class="nav-item">
-									<button type="button" class="nav-link px-4 <%=(appTab === 'traefik-blocked' ? 'active border-primary fw-normal' : '')%>" data-app-tab="traefik-blocked">
+									<button type="button" class="nav-link px-4 <%=(activeTab === 'traefik-blocked' ? 'active border-primary fw-normal' : '')%>" data-app-tab="traefik-blocked">
 										<i class="icon-ban icon-fw"></i>
 										Blocked IPs
 										<%if (!_.isEmpty(traefik?.bans)) {%>
@@ -302,7 +302,7 @@
 					</div>
 
 					<div class="table-scroll overflow-y-scroll pe-5 mx-0 me--5">
-						<div class="<%=(_.includes(['protection', 'recovery', 'nextcloud-apps', 'nextcloud-accounts', 'mail-domains', 'mail-accounts', 'mail-blocked', 'traefik-blocked'], appTab) ? 'd-none' : '')%>">
+						<div class="<%=(_.includes(['protection', 'recovery', 'nextcloud-apps', 'nextcloud-accounts', 'mail-domains', 'mail-accounts', 'mail-blocked', 'traefik-blocked'], activeTab) ? 'd-none' : '')%>">
 							<div class="services">
 								<div class="list-group list-group-flush">
 									<%_.each(app.projectContainers, (container, index) => {%>
@@ -533,24 +533,24 @@
 								</div>
 							</div>
 						</div>
-						<div class="<%=(appTab === 'protection' ? '' : 'd-none')%>">
+						<div class="<%=(activeTab === 'protection' ? '' : 'd-none')%>">
 							<%=appProtectionTemplate({ app, appJobs, snapshotRules })%>
 						</div>
-						<div class="<%=(appTab === 'recovery' ? '' : 'd-none')%>">
+						<div class="<%=(activeTab === 'recovery' ? '' : 'd-none')%>">
 							<%=appRecoveryTemplate({ app, appJobs, appSnapshotActionsTemplate, renderSnapshots })%>
 						</div>
 						<%if (_.toLower(app.name) === 'nextcloud' && isIntegrationRunning) {%>
-							<div class="<%=(appTab === 'nextcloud-apps' ? '' : 'd-none')%>">
+							<div class="<%=(activeTab === 'nextcloud-apps' ? '' : 'd-none')%>">
 								<%=appNextcloudAppsTemplate({ app, appJobs, nextcloudJobs, nextcloudAppUpdates, expandedChangelogs, renderChangelog })%>
 							</div>
-							<div class="<%=(appTab === 'nextcloud-accounts' ? '' : 'd-none')%>">
+							<div class="<%=(activeTab === 'nextcloud-accounts' ? '' : 'd-none')%>">
 								<%=appNextcloudAccountsTemplate({ appJobs, nextcloudAccounts, prettyBytes, moment })%>
 							</div>
 						<%}%>
-						<%if (_.toLower(app.name) === 'mailserver' && _.startsWith(appTab, 'mail-') && isIntegrationRunning) {%>
-							<%=appMailserverTemplate({ app, appJobs, mailserver, mailTab: appTab, expandedDns, mailDnsRecordsTemplate, prettyBytes, moment, banReason })%>
+						<%if (_.toLower(app.name) === 'mailserver' && _.startsWith(activeTab, 'mail-') && isIntegrationRunning) {%>
+							<%=appMailserverTemplate({ app, appJobs, mailserver, mailTab: activeTab, expandedDns, mailDnsRecordsTemplate, prettyBytes, moment, banReason })%>
 						<%}%>
-						<%if (_.toLower(app.name) === 'traefik' && appTab === 'traefik-blocked' && isIntegrationRunning) {%>
+						<%if (_.toLower(app.name) === 'traefik' && activeTab === 'traefik-blocked' && isIntegrationRunning) {%>
 							<%=appTraefikTemplate({ appJobs, traefik, moment, banReason })%>
 						<%}%>
 					</div>

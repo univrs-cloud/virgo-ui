@@ -95,7 +95,7 @@ const renderUserDetails = (uid) => {
 	const sessionsList = sessionsTemplate({ sessions, moment });
 	morphdom(
 		details,
-		`<div>${userDetailsTemplate({ user, jobs, sessions, isSameAsLoggedIn, isVirtualIpHolder, sessionsList, userActionsTemplate, userTab: userTabs[uid] || 'overview' })}</div>`,
+		`<div>${userDetailsTemplate({ user, jobs, sessions, isSameAsLoggedIn, isVirtualIpHolder, sessionsList, userActionsTemplate, activeTab: userTabs[uid] || 'overview' })}</div>`,
 		{ childrenOnly: true }
 	);
 };

@@ -1,6 +1,5 @@
 <%
 	const snapshotMode = _.toLower(folder.snapshotPolicy?.mode);
-	const activeTab = (!isVirtualIpHolder && folderTab === 'protection' ? 'overview' : folderTab);
 	const ruleSummary = (rule) => {
 		const kinds = ['frequently', 'hourly', 'daily', 'weekly', 'monthly', 'yearly'];
 		const dayNames = { monday: 'Mon', tuesday: 'Tue', wednesday: 'Wed', thursday: 'Thu', friday: 'Fri', saturday: 'Sat', sunday: 'Sun' };
