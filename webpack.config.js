@@ -225,13 +225,7 @@ module.exports = (env, argv) => {
 								postcssOptions: {
 									plugins: [
 										cssnano({
-											preset: [
-												'default',
-												{
-													calc: false,
-													svgo: false
-												}
-											]
+											disable: ['calc']
 										})
 									]
 								}
