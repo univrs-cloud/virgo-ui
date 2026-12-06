@@ -153,7 +153,7 @@
 				<div class="detail-main">
 					<div class="nav-overflow" data-bs-toggle="nav-overflow">
 						<ul class="nav nav-underline d-flex gap-0 border-bottom">
-							<li class="nav-item"><button type="button" class="nav-link detail-default-tab px-4 <%=(_.includes(['protection', 'recovery', 'nextcloud-apps', 'nextcloud-accounts', 'mail-domains', 'mail-accounts', 'mail-blocked', 'traefik-blocked'], activeTab) ? '' : 'active border-primary fw-normal')%>" data-app-tab="services"><i class="icon-box icon-fw"></i>Services <small class="opacity-75"><%=_.size(app.projectContainers)%></small></button></li>
+							<li class="nav-item"><button type="button" class="nav-link detail-default-tab px-4 <%=(_.includes(['protection', 'recovery', 'nextcloud-apps', 'nextcloud-accounts', 'mail-domains', 'mail-accounts', 'mail-blocked', 'traefik-certificates', 'traefik-blocked'], activeTab) ? '' : 'active border-primary fw-normal')%>" data-app-tab="services"><i class="icon-box icon-fw"></i>Services <small class="opacity-75"><%=_.size(app.projectContainers)%></small></button></li>
 							<%if (!app.isUnmanaged) {%>
 								<%if (app.isOnThisNode) {%>
 									<li class="nav-item">
@@ -218,15 +218,20 @@
 								<%})%>
 							<%}%>
 							<%if (_.toLower(app.name) === 'traefik' && isIntegrationRunning) {%>
-								<li class="nav-item">
-									<button type="button" class="nav-link px-4 <%=(activeTab === 'traefik-blocked' ? 'active border-primary fw-normal' : '')%>" data-app-tab="traefik-blocked">
-										<i class="icon-ban icon-fw"></i>
-										Blocked IPs
-										<%if (!_.isEmpty(traefik?.bans)) {%>
-											<small class="opacity-75"><%=_.size(traefik.bans)%></small>
-										<%}%>
-									</button>
-								</li>
+								<%_.each([
+									{ tab: 'traefik-certificates', label: 'Certificates', icon: 'icon-shield-check', count: _.size(traefik?.certificates) },
+									{ tab: 'traefik-blocked', label: 'Blocked IPs', icon: 'icon-ban', count: _.size(traefik?.bans) }
+								], (traefikTabItem) => {%>
+									<li class="nav-item">
+										<button type="button" class="nav-link px-4 <%=(activeTab === traefikTabItem.tab ? 'active border-primary fw-normal' : '')%>" data-app-tab="<%-traefikTabItem.tab%>">
+											<i class="<%=traefikTabItem.icon%> icon-fw"></i>
+											<%-traefikTabItem.label%>
+											<%if (traefikTabItem.count > 0) {%>
+												<small class="opacity-75"><%=traefikTabItem.count%></small>
+											<%}%>
+										</button>
+									</li>
+								<%})%>
 							<%}%>
 							<%if (app.composeFile) {%>
 								<li class="nav-item nav-overflow-keep d-flex flex-shrink-1 min-w-0 overflow-hidden ms-auto">
@@ -302,7 +307,7 @@
 					</div>
 
 					<div class="table-scroll overflow-y-scroll pe-5 mx-0 me--5">
-						<div class="<%=(_.includes(['protection', 'recovery', 'nextcloud-apps', 'nextcloud-accounts', 'mail-domains', 'mail-accounts', 'mail-blocked', 'traefik-blocked'], activeTab) ? 'd-none' : '')%>">
+						<div class="<%=(_.includes(['protection', 'recovery', 'nextcloud-apps', 'nextcloud-accounts', 'mail-domains', 'mail-accounts', 'mail-blocked', 'traefik-certificates', 'traefik-blocked'], activeTab) ? 'd-none' : '')%>">
 							<div class="services">
 								<div class="list-group list-group-flush">
 									<%_.each(app.projectContainers, (container, index) => {%>
@@ -550,8 +555,8 @@
 						<%if (_.toLower(app.name) === 'mailserver' && _.startsWith(activeTab, 'mail-') && isIntegrationRunning) {%>
 							<%=appMailserverTemplate({ app, appJobs, mailserver, mailTab: activeTab, expandedDns, mailDnsRecordsTemplate, prettyBytes, moment, banReason })%>
 						<%}%>
-						<%if (_.toLower(app.name) === 'traefik' && activeTab === 'traefik-blocked' && isIntegrationRunning) {%>
-							<%=appTraefikTemplate({ appJobs, traefik, moment, banReason })%>
+						<%if (_.toLower(app.name) === 'traefik' && _.startsWith(activeTab, 'traefik-') && isIntegrationRunning) {%>
+							<%=appTraefikTemplate({ appJobs, traefik, traefikTab: activeTab, moment, banReason })%>
 						<%}%>
 					</div>
 				</div>

@@ -33,7 +33,7 @@ const { subscribe } = createSubscription({
 			jobs: properties?.jobs || [],
 			nextcloudAppUpdates: properties?.nextcloud?.appUpdates,
 			mailserver: sortMailserver(properties?.mailserver),
-			traefik: sortTraefik(properties?.traefik),
+			traefik: sortTraefik(properties?.traefik, properties?.configured),
 			nextcloudAccounts: sortNextcloudAccounts(properties?.nextcloud?.accounts),
 			isVirtualIpHolder: Boolean(properties?.system?.virtualIp?.holding)
 		};
@@ -54,14 +54,21 @@ function sortMailserver(mailserver) {
 	};
 }
 
-function sortTraefik(traefik) {
+function sortTraefik(traefik, configured) {
 	if (!_.isObject(traefik)) {
 		return traefik;
 	}
 
+	const nameUsers = (usedBy) => {
+		return _.orderBy(_.map(usedBy, (user) => {
+			return { ...user, title: (user.type === 'app' ? (_.find(configured, (entity) => { return _.toLower(entity.name) === _.toLower(user.name); })?.title ?? user.name) : user.name) };
+		}), ['type', (user) => { return _.toLower(user.title); }], ['asc', 'asc']);
+	};
 	return {
 		...traefik,
-		bans: _.orderBy(traefik.bans, ['since', 'ip'], ['desc', 'asc'])
+		bans: _.orderBy(traefik.bans, ['since', 'ip'], ['desc', 'asc']),
+		certificates: _.orderBy(_.map(traefik.certificates, (certificate) => { return { ...certificate, usedBy: nameUsers(certificate.usedBy) }; }), [(certificate) => { return _.head(certificate.domains); }, 'expiresAt'], ['asc', 'asc']),
+		waiting: _.orderBy(_.map(traefik.waiting, (waiting) => { return { ...waiting, usedBy: nameUsers(waiting.usedBy) }; }), ['domain'], ['asc'])
 	};
 }
 

@@ -2,18 +2,26 @@
 	const isBusy = !_.isEmpty(appJobs);
 	const isReady = _.isObject(traefik);
 	const isDisabled = (isBusy || !isReady);
+	const headers = {
+		'traefik-certificates': { label: 'Certificates', summary: _.compact([_.pluralize('certificate', _.size(traefik?.certificates), true), (_.isEmpty(traefik?.waiting) ? '' : `${_.size(traefik.waiting)} waiting`)]).join(', '), error: 'Could not read the certificates. Try again later.' },
+		'traefik-blocked': { label: 'Blocked IPs', summary: _.pluralize('blocked IP', _.size(traefik?.bans), true), error: 'Could not read the blocked IPs. Try again later.' }
+	};
+	const header = headers[traefikTab];
+	const userTitle = (user) => {
+		return (user.type === 'node' ? 'This node' : user.title);
+	};
 %>
 <div class="card border-0 bg-transparent">
 	<div class="card-body flex-grow-0">
 		<div class="d-flex flex-wrap align-items-center justify-content-between gap-5">
 			<div class="min-w-0">
-				<small class="d-block fg-4 text-uppercase">Blocked IPs</small>
+				<small class="d-block fg-4 text-uppercase"><%-header.label%></small>
 				<%if (_.isNil(traefik)) {%>
 					<span>Loading...</span>
 				<%} else if (!isReady) {%>
-					<span>Could not read the blocked IPs. Try again later.</span>
+					<span><%-header.error%></span>
 				<%} else {%>
-					<span><%-_.pluralize('blocked IP', _.size(traefik.bans), true)%></span>
+					<span><%-header.summary%></span>
 				<%}%>
 			</div>
 			<%if (isBusy) {%>
@@ -22,29 +30,115 @@
 		</div>
 	</div>
 	<div class="list-group list-group-flush">
-		<%_.each(traefik?.bans, (ban) => {%>
-			<div class="list-group-item pt-5 pb-7">
-				<div class="d-flex align-items-start min-w-0">
-					<i class="icon-ban icon-fw lh-md fg-4 me-3"></i>
-					<div class="min-w-0">
-						<div class="d-flex align-items-center gap-3 min-w-0">
-							<div class="text-truncate"><%-ban.ip%></div>
-							<u-button variant="secondary" size="xs" class="flex-shrink-0" outline data-traefik-action="ban:remove" data-ip="<%-ban.ip%>" <%=(isDisabled ? 'disabled' : '')%>>Unblock</u-button>
-						</div>
-						<small class="d-block fg-4 text-truncate"><%-_.join(_.uniq(_.map(ban.scenarios, (scenario) => { return banReason('traefik', scenario); })), ', ')%></small>
-						<div class="d-flex flex-wrap gap-5 mt-2">
-							<div>
-								<small class="d-block fg-4">Since</small>
-								<small><%=moment(ban.since).format('MMM D, YYYY [at] HH:mm')%></small>
+		<%if (traefikTab === 'traefik-certificates') {%>
+			<%_.each(traefik?.waiting, (waiting) => {%>
+				<div class="list-group-item pt-5 pb-7">
+					<div class="d-flex align-items-start min-w-0">
+						<i class="icon-hourglass icon-fw lh-md fg-4 me-3"></i>
+						<div class="min-w-0">
+							<div class="d-flex align-items-center gap-3 min-w-0">
+								<div class="text-truncate"><%-waiting.domain%></div>
+								<u-badge size="sm" color="orange" class="flex-shrink-0" pill>Waiting</u-badge>
 							</div>
-							<div>
-								<small class="d-block fg-4">Until</small>
-								<small><%=moment(ban.until).format('MMM D, YYYY [at] HH:mm')%></small>
+							<%if (waiting.error) {%>
+								<small class="d-block fg-orange-500">Let's Encrypt could not issue it: <%-waiting.error%></small>
+							<%} else {%>
+								<small class="d-block fg-4">Waiting for Let's Encrypt to issue it.</small>
+							<%}%>
+							<%if (!_.isEmpty(waiting.usedBy)) {%>
+								<div class="mt-2">
+									<small class="d-block fg-4">Used by</small>
+									<small><%-_.join(_.map(waiting.usedBy, userTitle), ', ')%></small>
+								</div>
+							<%}%>
+						</div>
+					</div>
+				</div>
+			<%})%>
+			<%_.each(traefik?.certificates, (certificate) => {%>
+				<%
+					const daysLeft = Math.floor((certificate.expiresAt - Date.now()) / 86400000);
+					const isExpired = (certificate.expiresAt <= Date.now());
+				%>
+				<div class="list-group-item pt-5 pb-7">
+					<div class="d-flex align-items-start min-w-0">
+						<span class="node-icon flex-shrink-0 mt-1 me-3">
+							<i class="icon-certificate icon-fw fg-4"></i>
+							<span class="rounded-circle <%=((isExpired || daysLeft < 7) ? 'bg-danger' : (daysLeft < 14 ? 'bg-warning' : 'bg-success'))%>"></span>
+						</span>
+						<div class="min-w-0">
+							<div class="d-flex align-items-center gap-3 min-w-0">
+								<div class="text-truncate"><%-_.head(certificate.domains)%></div>
+								<%if (_.isEmpty(certificate.usedBy)) {%>
+									<u-badge size="sm" color="gray" tint="100" class="flex-shrink-0" pill>Unused</u-badge>
+								<%}%>
+							</div>
+							<%if (_.size(certificate.domains) > 1) {%>
+								<small class="d-block fg-4 text-truncate"><%-_.join(_.tail(certificate.domains), ', ')%></small>
+							<%}%>
+							<div class="d-flex flex-wrap gap-5 mt-2">
+								<div>
+									<small class="d-block fg-4">Issued</small>
+									<small><%=moment(certificate.issuedAt).format('MMM D, YYYY')%></small>
+								</div>
+								<div>
+									<small class="d-block fg-4">Expires</small>
+									<small><%=moment(certificate.expiresAt).format('MMM D, YYYY')%></small>
+								</div>
+								<div>
+									<small class="d-block fg-4">Time left</small>
+									<%if (isExpired) {%>
+										<small class="fg-red-500">Expired</small>
+									<%} else if (daysLeft < 1) {%>
+										<small class="fg-red-500">Less than a day</small>
+									<%} else {%>
+										<small class="<%=(daysLeft < 7 ? 'fg-red-500' : (daysLeft < 14 ? 'fg-orange-500' : 'fg-green-500'))%>"><%=_.pluralize('day', daysLeft, true)%></small>
+									<%}%>
+								</div>
+								<div>
+									<small class="d-block fg-4">Issuer</small>
+									<small><%-certificate.issuer%></small>
+								</div>
+								<div>
+									<small class="d-block fg-4">Verified through</small>
+									<small><%=(_.toLower(certificate.resolver) === 'ledns' ? 'DNS challenge' : 'HTTP challenge')%></small>
+								</div>
+							</div>
+							<%if (!_.isEmpty(certificate.usedBy)) {%>
+								<div class="mt-2">
+									<small class="d-block fg-4">Used by</small>
+									<small><%-_.join(_.map(certificate.usedBy, userTitle), ', ')%></small>
+								</div>
+							<%}%>
+						</div>
+					</div>
+				</div>
+			<%})%>
+		<%} else {%>
+			<%_.each(traefik?.bans, (ban) => {%>
+				<div class="list-group-item pt-5 pb-7">
+					<div class="d-flex align-items-start min-w-0">
+						<i class="icon-ban icon-fw lh-md fg-4 me-3"></i>
+						<div class="min-w-0">
+							<div class="d-flex align-items-center gap-3 min-w-0">
+								<div class="text-truncate"><%-ban.ip%></div>
+								<u-button variant="secondary" size="xs" class="flex-shrink-0" outline data-traefik-action="ban:remove" data-ip="<%-ban.ip%>" <%=(isDisabled ? 'disabled' : '')%>>Unblock</u-button>
+							</div>
+							<small class="d-block fg-4 text-truncate"><%-_.join(_.uniq(_.map(ban.scenarios, (scenario) => { return banReason('traefik', scenario); })), ', ')%></small>
+							<div class="d-flex flex-wrap gap-5 mt-2">
+								<div>
+									<small class="d-block fg-4">Since</small>
+									<small><%=moment(ban.since).format('MMM D, YYYY [at] HH:mm')%></small>
+								</div>
+								<div>
+									<small class="d-block fg-4">Until</small>
+									<small><%=moment(ban.until).format('MMM D, YYYY [at] HH:mm')%></small>
+								</div>
 							</div>
 						</div>
 					</div>
 				</div>
-			</div>
-		<%})%>
+			<%})%>
+		<%}%>
 	</div>
 </div>
