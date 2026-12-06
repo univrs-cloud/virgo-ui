@@ -16,7 +16,12 @@ let filter = '';
 const render = (state) => {
 	latest = state;
 	morphdom(container, bansTemplate({ bans: state.bans, sources: state.sources }));
-	morphdom(modal.querySelector('.dialog-content'), bansContentTemplate({ bans: state.bans, jobs: state.jobs, filter, moment, banReason }));
+	morphdom(modal.querySelector('.dialog-content'), bansContentTemplate({ bans: state.bans, jobs: state.jobs, filter, moment, banReason }), {
+		onBeforeNodeDiscarded: (node) => {
+			return !node.classList?.contains('scrollbar');
+		}
+	});
+	modal.querySelector('.dialog-body')?.dispatchEvent(new Event('scroll'));
 };
 
 const open = (event) => {

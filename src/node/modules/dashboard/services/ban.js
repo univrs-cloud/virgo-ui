@@ -17,7 +17,7 @@ const { subscribe } = createSubscription({
 		},
 		{
 			store: Docker,
-			propertyNames: ['mailserver', 'traefik']
+			propertyNames: ['configured', 'mailserver', 'traefik']
 		}
 	],
 	filters: {
@@ -26,7 +26,7 @@ const { subscribe } = createSubscription({
 	attachStore: storeAttach.beforeCallbacks,
 	mapState: (properties) => {
 		return {
-			bans: composeBans(properties?.firewall, properties?.mailserver, properties?.traefik),
+			bans: composeBans(properties?.firewall, properties?.mailserver, properties?.traefik, properties?.configured),
 			sources: _.compact([(_.isObject(properties?.traefik) ? 'traefik' : null), (_.isObject(properties?.mailserver) ? 'mailserver' : null), (_.isArray(properties?.firewall?.jails) ? 'sshd' : null)]),
 			jobs: properties?.jobs || []
 		};
@@ -37,7 +37,7 @@ function isUnbanJob(job) {
 	return _.startsWith(job?.name, 'host:firewall:unban') || _.includes(APP_SOURCES, job?.data?.config?.name);
 }
 
-function composeBans(firewall, mailserver, traefik) {
+function composeBans(firewall, mailserver, traefik, configured) {
 	if (_.isNil(firewall) && _.isNil(mailserver) && _.isNil(traefik)) {
 		return null;
 	}
@@ -72,7 +72,13 @@ function composeBans(firewall, mailserver, traefik) {
 			reasons: ban.scenarios,
 			since: ban.since,
 			until: ban.until,
-			permanent: false
+			permanent: false,
+			details: {
+				..._.pick(ban, ['scenarios', 'country', 'network', 'requests', 'paths', 'methods', 'statuses', 'userAgents', 'cves']),
+				targets: _.orderBy(_.map(ban.targets, (target) => {
+					return { ...target, title: (target.type === 'app' ? (_.find(configured, (entity) => { return _.toLower(entity.name) === _.toLower(target.name); })?.title ?? target.name) : target.name) };
+				}), ['type', (target) => { return _.toLower(target.title); }], ['asc', 'asc'])
+			}
 		};
 	});
 	return _.orderBy([...hostBans, ...mailBans, ...traefikBans], [(ban) => { return ban.since || 0; }, 'address'], ['desc', 'asc']);

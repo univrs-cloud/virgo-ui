@@ -1,9 +1,9 @@
 <%
 	const services = {
-		sshd: 'SSH',
-		'virgo-pairing': 'Node pairing',
+		traefik: 'Traefik',
 		mailserver: 'MailServer',
-		traefik: 'Traefik'
+		sshd: 'SSH',
+		'virgo-pairing': 'Node pairing'
 	};
 	const serviceKey = (ban) => {
 		return _.toLower(ban.source === 'host' ? ban.jail : ban.source);
@@ -11,7 +11,7 @@
 	const serviceOf = (ban) => {
 		return services[serviceKey(ban)] || ban.jail;
 	};
-	const tabs = _.sortBy(_.map(_.groupBy(bans, serviceKey), (group, key) => { return { key, label: serviceOf(group[0]), count: _.size(group) }; }), 'label');
+	const tabs = _.sortBy(_.map(_.groupBy(bans, serviceKey), (group, key) => { return { key, label: serviceOf(group[0]), count: _.size(group) }; }), [(tab) => { return (_.has(services, tab.key) ? _.indexOf(_.keys(services), tab.key) : _.size(services)); }, 'label']);
 	const selected = (_.some(tabs, { key: filter }) ? filter : '');
 	const rows = _.map(_.groupBy(bans, 'address'), (group, address) => {
 		return {
@@ -22,6 +22,16 @@
 			permanent: _.some(group, 'permanent')
 		};
 	});
+	const countryFlag = (code) => {
+		return (/^[a-z]{2}$/.test(_.toLower(code)) ? String.fromCodePoint(..._.map(_.toLower(code), (letter) => { return 127365 + letter.charCodeAt(0); })) : '');
+	};
+	const countryName = (code) => {
+		try {
+			return new Intl.DisplayNames(['en'], { type: 'region' }).of(_.toUpper(code)) || code;
+		} catch (error) {
+			return code;
+		}
+	};
 	const isBusy = (ban) => {
 		return _.some(jobs, (job) => {
 			const config = job.data?.config;
@@ -88,6 +98,98 @@
 											</div>
 										<%}%>
 									</div>
+								<%}%>
+								<%const details = _.find(row.bans, 'details')?.details;%>
+								<%if (details) {%>
+									<%if (details.country || details.network || details.requests > 0 || !_.isEmpty(details.targets)) {%>
+										<div class="d-flex flex-wrap column-gap-5 row-gap-2 mt-2">
+											<%if (details.country) {%>
+												<div>
+													<small class="d-block fg-4">Country</small>
+													<small><%-_.trim(`${countryFlag(details.country)} ${countryName(details.country)}`)%></small>
+												</div>
+											<%}%>
+											<%if (details.network?.name || details.network?.number) {%>
+												<div>
+													<small class="d-block fg-4">Network</small>
+													<%if (details.network.name) {%>
+														<small><%-details.network.name%></small>
+													<%}%>
+													<%if (details.network.number) {%>
+														<small class="fs-xs fg-4">AS<%-details.network.number%></small>
+													<%}%>
+												</div>
+											<%}%>
+											<%if (details.network?.range) {%>
+												<div>
+													<small class="d-block fg-4">Range</small>
+													<small><%-details.network.range%></small>
+												</div>
+											<%}%>
+											<%if (details.requests > 0) {%>
+												<div>
+													<small class="d-block fg-4">Requests</small>
+													<small><%=details.requests%></small>
+												</div>
+											<%}%>
+											<%if (!_.isEmpty(details.methods)) {%>
+												<div>
+													<small class="d-block fg-4">Methods</small>
+													<small><%-_.join(details.methods, ', ')%></small>
+												</div>
+											<%}%>
+											<%if (!_.isEmpty(details.statuses)) {%>
+												<div>
+													<small class="d-block fg-4">Responses</small>
+													<small><%-_.join(details.statuses, ', ')%></small>
+												</div>
+											<%}%>
+											<%if (!_.isEmpty(details.targets)) {%>
+												<div>
+													<small class="d-block fg-4">Targeted</small>
+													<small><%-_.join(_.map(details.targets, (target) => { return (target.type === 'node' ? 'This node' : target.title); }), ', ')%></small>
+												</div>
+											<%}%>
+										</div>
+									<%}%>
+									<%if (!_.isEmpty(details.scenarios)) {%>
+										<div class="mt-2">
+											<small class="d-block fg-4">Scenarios</small>
+											<div class="d-flex flex-wrap gap-2 mt-1">
+												<%_.each(details.scenarios, (scenario) => {%>
+													<u-badge color="gray" tint="100" class="font-monospace"><%-_.last(_.split(scenario, '/'))%></u-badge>
+												<%})%>
+											</div>
+										</div>
+									<%}%>
+									<%if (!_.isEmpty(details.paths)) {%>
+										<div class="mt-2">
+											<small class="d-block fg-4">Paths</small>
+											<div class="d-flex flex-wrap gap-2 mt-1">
+												<%_.each(details.paths, (path) => {%>
+													<u-badge color="gray" tint="100" class="font-monospace"><%-path%></u-badge>
+												<%})%>
+											</div>
+										</div>
+									<%}%>
+									<%if (!_.isEmpty(details.cves)) {%>
+										<div class="mt-2">
+											<small class="d-block fg-4">CVEs</small>
+											<div class="d-flex flex-wrap gap-2 mt-1">
+												<%_.each(details.cves, (cve) => {%>
+													<u-badge color="gray" tint="100" class="font-monospace"><%-cve%></u-badge>
+												<%})%>
+											</div>
+										</div>
+									<%}%>
+									<%if (!_.isEmpty(details.userAgents)) {%>
+										<div class="mt-2">
+											<small class="d-block fg-4">User agents</small>
+											<%_.each(details.userAgents, (userAgent) => {%>
+												<small class="d-block text-break"><%-userAgent%></small>
+											<%})%>
+										</div>
+									<%}%>
 								<%}%>
 							</div>
 						</div>

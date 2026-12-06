@@ -66,7 +66,7 @@ function sortTraefik(traefik, configured) {
 	};
 	return {
 		...traefik,
-		bans: _.orderBy(traefik.bans, ['since', 'ip'], ['desc', 'asc']),
+		bans: _.orderBy(_.map(traefik.bans, (ban) => { return { ...ban, targets: nameUsers(ban.targets) }; }), ['since', 'ip'], ['desc', 'asc']),
 		certificates: _.orderBy(_.map(traefik.certificates, (certificate) => { return { ...certificate, usedBy: nameUsers(certificate.usedBy) }; }), [(certificate) => { return _.head(certificate.domains); }, 'expiresAt'], ['asc', 'asc']),
 		waiting: _.orderBy(_.map(traefik.waiting, (waiting) => { return { ...waiting, usedBy: nameUsers(waiting.usedBy) }; }), ['domain'], ['asc'])
 	};

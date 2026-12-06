@@ -7,6 +7,16 @@
 		'traefik-blocked': { label: 'Blocked IPs', summary: _.pluralize('blocked IP', _.size(traefik?.bans), true), error: 'Could not read the blocked IPs. Try again later.' }
 	};
 	const header = headers[traefikTab];
+	const countryFlag = (code) => {
+		return (/^[a-z]{2}$/.test(_.toLower(code)) ? String.fromCodePoint(..._.map(_.toLower(code), (letter) => { return 127365 + letter.charCodeAt(0); })) : '');
+	};
+	const countryName = (code) => {
+		try {
+			return new Intl.DisplayNames(['en'], { type: 'region' }).of(_.toUpper(code)) || code;
+		} catch (error) {
+			return code;
+		}
+	};
 	const userTitle = (user) => {
 		return (user.type === 'node' ? 'This node' : user.title);
 	};
@@ -140,6 +150,95 @@
 									<small><%=moment(ban.until).format('MMM D, YYYY [at] HH:mm')%></small>
 								</div>
 							</div>
+							<%if (ban.country || ban.network || ban.requests > 0 || !_.isEmpty(ban.targets)) {%>
+								<div class="d-flex flex-wrap column-gap-5 row-gap-2 mt-2">
+									<%if (ban.country) {%>
+										<div>
+											<small class="d-block fg-4">Country</small>
+											<small><%-_.trim(`${countryFlag(ban.country)} ${countryName(ban.country)}`)%></small>
+										</div>
+									<%}%>
+									<%if (ban.network?.name || ban.network?.number) {%>
+										<div>
+											<small class="d-block fg-4">Network</small>
+											<%if (ban.network.name) {%>
+												<small><%-ban.network.name%></small>
+											<%}%>
+											<%if (ban.network.number) {%>
+												<small class="fs-xs fg-4">AS<%-ban.network.number%></small>
+											<%}%>
+										</div>
+									<%}%>
+									<%if (ban.network?.range) {%>
+										<div>
+											<small class="d-block fg-4">Range</small>
+											<small><%-ban.network.range%></small>
+										</div>
+									<%}%>
+									<%if (ban.requests > 0) {%>
+										<div>
+											<small class="d-block fg-4">Requests</small>
+											<small><%=ban.requests%></small>
+										</div>
+									<%}%>
+									<%if (!_.isEmpty(ban.methods)) {%>
+										<div>
+											<small class="d-block fg-4">Methods</small>
+											<small><%-_.join(ban.methods, ', ')%></small>
+										</div>
+									<%}%>
+									<%if (!_.isEmpty(ban.statuses)) {%>
+										<div>
+											<small class="d-block fg-4">Responses</small>
+											<small><%-_.join(ban.statuses, ', ')%></small>
+										</div>
+									<%}%>
+									<%if (!_.isEmpty(ban.targets)) {%>
+										<div>
+											<small class="d-block fg-4">Targeted</small>
+											<small><%-_.join(_.map(ban.targets, (target) => { return (target.type === 'node' ? 'This node' : target.title); }), ', ')%></small>
+										</div>
+									<%}%>
+								</div>
+							<%}%>
+							<%if (!_.isEmpty(ban.scenarios)) {%>
+								<div class="mt-2">
+									<small class="d-block fg-4">Scenarios</small>
+									<div class="d-flex flex-wrap gap-2 mt-1">
+										<%_.each(ban.scenarios, (scenario) => {%>
+											<u-badge color="gray" tint="100" class="font-monospace"><%-_.last(_.split(scenario, '/'))%></u-badge>
+										<%})%>
+									</div>
+								</div>
+							<%}%>
+							<%if (!_.isEmpty(ban.paths)) {%>
+								<div class="mt-2">
+									<small class="d-block fg-4">Paths</small>
+									<div class="d-flex flex-wrap gap-2 mt-1">
+										<%_.each(ban.paths, (path) => {%>
+											<u-badge color="gray" tint="100" class="font-monospace"><%-path%></u-badge>
+										<%})%>
+									</div>
+								</div>
+							<%}%>
+							<%if (!_.isEmpty(ban.cves)) {%>
+								<div class="mt-2">
+									<small class="d-block fg-4">CVEs</small>
+									<div class="d-flex flex-wrap gap-2 mt-1">
+										<%_.each(ban.cves, (cve) => {%>
+											<u-badge color="gray" tint="100" class="font-monospace"><%-cve%></u-badge>
+										<%})%>
+									</div>
+								</div>
+							<%}%>
+							<%if (!_.isEmpty(ban.userAgents)) {%>
+								<div class="mt-2">
+									<small class="d-block fg-4">User agents</small>
+									<%_.each(ban.userAgents, (userAgent) => {%>
+										<small class="d-block text-break"><%-userAgent%></small>
+									<%})%>
+								</div>
+							<%}%>
 						</div>
 					</div>
 				</div>
