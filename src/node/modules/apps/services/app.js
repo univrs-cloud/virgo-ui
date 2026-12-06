@@ -329,7 +329,7 @@ const getMailserver = () => {
 };
 
 const getTraefik = () => {
-	return sortTraefik(Docker.getTraefik());
+	return sortTraefik(Docker.getTraefik(), Docker.getConfigured());
 };
 
 const getSnapshotRules = () => {

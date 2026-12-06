@@ -233,7 +233,7 @@ const performMailAction = async (event) => {
 	appService.manageMailserver(action, _.omitBy({ name, domain, email, address, recipient, ip }, _.isUndefined));
 };
 
-const performTraefikAction = (event) => {
+const performTraefikAction = async (event) => {
 	const button = event.target.closest('[data-traefik-action]');
 	const name = button?.closest('.item')?.dataset?.name;
 	if (!name || button.hasAttribute('disabled')) {
@@ -241,7 +241,23 @@ const performTraefikAction = (event) => {
 	}
 
 	event.preventDefault();
-	appService.manageTraefik(button.dataset.traefikAction, { name, ip: button.dataset.ip });
+	const action = button.dataset.traefikAction;
+	if (action === 'certificates:remove') {
+		const certificates = _.filter(appService.getTraefik()?.certificates, (certificate) => { return _.isEmpty(certificate.usedBy); });
+		if (_.isEmpty(certificates)) {
+			return;
+		}
+
+		const list = _.map(certificates, (certificate) => { return `<li>${_.escape(_.join(certificate.domains, ', '))}</li>`; }).join('');
+		if (!await confirm(`Are you sure you want to remove these unused certificates?<ul class="my-4">${list}</ul>Traefik is <strong>restarted</strong> afterwards, so every app and this page are unreachable for a few seconds.`, { buttons: [{ text: 'Remove certificates', class: 'btn-solid theme-danger' }], acknowledge: 'I understand Traefik will be restarted' })) {
+			return;
+		}
+
+		appService.manageTraefik(action, { name, certificates: _.map(certificates, (certificate) => { return _.pick(certificate, ['resolver', 'domains']); }) });
+		return;
+	}
+
+	appService.manageTraefik(action, { name, ip: button.dataset.ip });
 };
 
 const changeNextcloudGroup = (event) => {

@@ -26,6 +26,11 @@
 			</div>
 			<%if (isBusy) {%>
 				<span class="btn-icon btn-text theme-secondary btn-sm pe-none"><i class="icon-settings icon-fw icon-spin"></i></span>
+			<%} else if (traefikTab === 'traefik-certificates' && _.some(traefik?.certificates, (certificate) => { return _.isEmpty(certificate.usedBy); })) {%>
+				<button type="button" class="btn-sm btn-outline theme-secondary py-1 min-h-0" data-traefik-action="certificates:remove" <%=(isDisabled ? 'disabled' : '')%>>
+					<i class="icon-trash-2 icon-fw me-1"></i>
+					Remove unused certificates
+				</button>
 			<%}%>
 		</div>
 	</div>

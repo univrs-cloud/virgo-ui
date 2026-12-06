@@ -16,7 +16,7 @@
 						<h1 class="dialog-title">${title}</h1>
 					</div>
 					<div class="dialog-body">
-						<p class="${acknowledge ? '' : 'm-0'}">${content}</p>
+						<div class="${acknowledge ? 'mb-5' : ''}">${content}</div>
 						${acknowledgeHtml}
 					</div>
 					<div class="dialog-footer">
