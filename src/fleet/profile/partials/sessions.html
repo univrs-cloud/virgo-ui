@@ -19,7 +19,10 @@
 							<%_.each(sessions, (session) => {%>
 								<div class="list-group-item bg-transparent px-0 small d-flex align-items-start md:align-items-center gap-3">
 									<span class="d-flex align-items-center flex-shrink-0" style="height: 1lh;">
-										<i class="icon-circle icon-fw icon-2xs <%=(session.connected ? 'fg-green-500' : 'fg-4')%>"></i>
+										<span class="node-icon">
+											<i class="<%=(/mobi|android|iphone|ipad/i.test(session.userAgent) ? 'icon-smartphone' : 'icon-monitor')%> icon-fw fg-gray-500"></i>
+											<span class="rounded-circle <%=(session.connected ? 'bg-success' : 'bg-gray-500')%>"></span>
+										</span>
 									</span>
 									<div class="d-flex flex-wrap md:flex-nowrap align-items-center column-gap-3 flex-grow-1 min-w-0">
 										<span class="text-nowrap font-tabular-nums flex-shrink-0"><%-session.ipAddress || 'Unknown address'%></span>
