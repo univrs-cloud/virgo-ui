@@ -47,6 +47,62 @@
 <div class="col col-12">
 	<div class="row gx-7 gy-3">
 		<div class="col-12 lg:col-4 2xl:col-3 lg:pt-5">
+			<h5 class="m-0">Two-factor authentication</h5>
+			<p class="fg-emphasis-secondary small mt-1 mb-0">A 6-digit code from an authenticator app after your password.</p>
+		</div>
+		<div class="col-12 lg:col-8 2xl:col-9">
+			<div class="card border-0 mb-0">
+				<div class="card-body">
+					<div class="d-flex align-items-center gap-5">
+						<div class="d-flex align-items-center justify-content-center flex-shrink-0 size-5 rounded-5 bg-subtle-primary fg-primary align-self-start"><i class="icon-smartphone"></i></div>
+						<div class="min-w-0 me-auto">
+							<div>Two-factor authentication</div>
+							<small class="d-block fw-lighter fg-4">Asked for when you log in from outside your network.</small>
+						</div>
+						<u-switch class="two-factor-switch flex-shrink-0" on-label="Enabled" <%=(isTwoFactorOn ? 'checked' : '')%>></u-switch>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<%if (isTwoFactorOn) {%>
+	<div class="col col-12">
+		<div class="row gx-7 gy-3">
+			<div class="col-12 lg:col-4 2xl:col-3 lg:pt-5">
+				<h5 class="m-0">Recovery codes</h5>
+				<p class="fg-emphasis-secondary small mt-1 mb-0">One-time codes for when you lose your authenticator app.</p>
+			</div>
+			<div class="col-12 lg:col-8 2xl:col-9">
+				<div class="card border-0 mb-0">
+					<div class="card-body">
+						<div class="d-flex align-items-center gap-5">
+							<div class="d-flex align-items-center justify-content-center flex-shrink-0 size-5 rounded-5 bg-subtle-primary fg-primary align-self-start"><i class="icon-life-buoy"></i></div>
+							<div class="min-w-0 me-auto">
+								<div>Recovery codes</div>
+								<small class="d-block fw-lighter fg-4">Generating new codes makes your old ones stop working.</small>
+								<%if (twoFactor) {%>
+									<div class="d-flex flex-wrap gap-3 mt-2">
+										<u-badge size="sm" color="<%=(twoFactor.remaining === 0 ? 'red' : twoFactor.remaining <= 3 ? 'orange' : 'gray')%>" tint="100" pill><span class="fw-lighter me-1">Left</span><%-twoFactor.remaining%> of <%-twoFactor.total%></u-badge>
+										<%if (twoFactor.generatedAt) {%>
+											<u-badge size="sm" color="gray" tint="100" pill><span class="fw-lighter me-1">Generated</span><%-moment(twoFactor.generatedAt).format('MMM D, YYYY')%></u-badge>
+										<%}%>
+									</div>
+								<%}%>
+							</div>
+							<a href="#profile-recovery-codes" class="btn-link d-inline-block text-nowrap align-self-start border-0 px-0 py-3 mt-1 min-h-0" data-bs-toggle="dialog"><i class="icon-refresh-cw icon-fw me-1"></i>Regenerate</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+<%}%>
+
+<div class="col col-12">
+	<div class="row gx-7 gy-3">
+		<div class="col-12 lg:col-4 2xl:col-3 lg:pt-5">
 			<h5 class="m-0">Sessions</h5>
 			<p class="fg-emphasis-secondary small mt-1 mb-0">The browsers and devices signed in to your account.</p>
 		</div>

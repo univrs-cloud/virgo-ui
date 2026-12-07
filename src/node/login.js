@@ -5,8 +5,11 @@ import * as sessionService from 'node/services/session';
 // the middle of it.
 const main = document.querySelector('main');
 main.innerHTML = loginPartial;
-const form = main.querySelector('u-form');
+const form = main.querySelector('#login-password');
 const submitButton = form.querySelector('[type="submit"]');
+const codeForm = main.querySelector('#login-code');
+const recoveryForm = main.querySelector('#login-recovery');
+const signOutRow = main.querySelector('.sign-out-row');
 
 /** Where to go once the session exists. A gated app sends its own address along, and it is followed
  * only when it belongs to this node or its cluster: the session covers the node, the apps beneath its
@@ -33,7 +36,7 @@ const target = () => {
 const signIn = async (event) => {
 	const data = form.getData();
 	submitButton.loading();
-	const isAuthenticated = await sessionService.login({
+	const { isAuthenticated, isCodeRequired } = await sessionService.login({
 		username: data.username,
 		password: data.password,
 		keepMeLoggedIn: Boolean(data.keepMeLoggedIn)
@@ -46,7 +49,50 @@ const signIn = async (event) => {
 		return;
 	}
 
+	if (isCodeRequired) {
+		form.classList.add('d-none');
+		signOutRow.classList.remove('d-none');
+		show(codeForm);
+		return;
+	}
+
 	location.replace(target());
+};
+
+const show = (shown) => {
+	_.each([codeForm, recoveryForm], (step) => {
+		step.reset();
+		step.classList.toggle('d-none', step !== shown);
+	});
+	const input = shown.querySelector('.code, .recovery-code');
+	input?.updateComplete?.then(() => { input.focus(); });
+};
+
+const verify = (step) => {
+	return async () => {
+		const button = step.querySelector('[type="submit"]');
+		button.loading();
+		if (!await sessionService.verifyCode(step.getData())) {
+			button.reset();
+			notifier.add({ title: 'That code is not valid.', type: 'error', duration: 0 });
+			return;
+		}
+
+		location.replace(target());
+	};
+};
+
+const toggle = (shown) => {
+	return (event) => {
+		event.preventDefault();
+		show(shown);
+	};
+};
+
+const signOut = async (event) => {
+	event.preventDefault();
+	await sessionService.logout();
+	location.reload();
 };
 
 form.validation = [
@@ -64,5 +110,34 @@ form.validation = [
 	}
 ];
 form.addEventListener('valid', signIn);
+codeForm.validation = [
+	{
+		selector: '.code',
+		rules: {
+			isEmpty: `Can't be empty`,
+			isLength: {
+				min: 6,
+				max: 6,
+				message: `Must be 6 digits`
+			}
+		}
+	}
+];
+recoveryForm.validation = [
+	{
+		selector: '.recovery-code',
+		rules: {
+			isEmpty: `Can't be empty`
+		}
+	}
+];
+codeForm.addEventListener('valid', verify(codeForm));
+recoveryForm.addEventListener('valid', verify(recoveryForm));
+main.querySelector('.show-recovery').addEventListener('click', toggle(recoveryForm));
+main.querySelector('.show-code').addEventListener('click', toggle(codeForm));
+_.each(main.querySelectorAll('.show-recovery, .show-code'), (link) => {
+	link.addEventListener('mousedown', (event) => { event.preventDefault(); });
+});
+main.querySelector('.sign-out').addEventListener('click', signOut);
 const username = form.querySelector('.username');
 username?.updateComplete?.then(() => { username.focus(); });

@@ -15,7 +15,7 @@
 			<div class="text-center mb-7">
 				<img class="univrs-logo login-logo" src="assets/img/univrs.svg" width="60" height="60" alt="">
 			</div>
-			<u-form>
+			<u-form id="login-password">
 				<h4 class="text-center mb-5">Authentication</h4>
 				<u-input name="username" label="Username" class="username" autocomplete="username"></u-input>
 				<u-input type="password" name="password" label="Password" class="password" autocomplete="current-password"></u-input>
@@ -24,6 +24,25 @@
 					<u-button type="submit" variant="primary" loading-text="Signing in...">Sign in</u-button>
 				</div>
 			</u-form>
+			<u-form id="login-code" class="d-none">
+				<h4 class="text-center mb-5">Two-factor authentication</h4>
+				<u-otp name="code" label="6-digit code" class="code" align="center" autocomplete="one-time-code"></u-otp>
+				<div class="d-flex align-items-center justify-content-between mt-5">
+					<a href="#" class="show-recovery text-decoration-none">Use a recovery code</a>
+					<u-button type="submit" variant="primary" loading-text="Verifying...">Verify</u-button>
+				</div>
+			</u-form>
+			<u-form id="login-recovery" class="d-none">
+				<h4 class="text-center mb-5">Enter a recovery code</h4>
+				<u-input name="recoveryCode" label="Recovery code" class="recovery-code" autocomplete="off"></u-input>
+				<div class="d-flex align-items-center justify-content-between mt-5">
+					<a href="#" class="show-code text-decoration-none">Use your app instead</a>
+					<u-button type="submit" variant="primary" loading-text="Verifying...">Verify</u-button>
+				</div>
+			</u-form>
+			<div class="sign-out-row text-center mt-5 d-none">
+				<a href="#" class="sign-out text-decoration-none small fg-emphasis-secondary">Sign out</a>
+			</div>
 		</div>
 	</div>
 </div>

@@ -15,7 +15,7 @@ const { subscribe } = createSubscription({
 		},
 		{
 			store: User,
-			propertyNames: ['users', 'sessions']
+			propertyNames: ['users', 'sessions', 'twoFactor']
 		}
 	],
 	filters: {
@@ -26,6 +26,7 @@ const { subscribe } = createSubscription({
 		return {
 			users: normalizeUsers(properties?.users),
 			sessions: properties?.sessions || [],
+			twoFactor: properties?.twoFactor || null,
 			jobs: properties?.jobs || [],
 			isVirtualIpHolder: Boolean(properties?.system?.virtualIp?.holding)
 		};
@@ -81,6 +82,22 @@ const revokeAllSessions = (data) => {
 	return User.revokeAllSessions(data);
 };
 
+const beginTwoFactor = () => {
+	return User.beginTwoFactor();
+};
+
+const confirmTwoFactor = (data) => {
+	return User.confirmTwoFactor(data);
+};
+
+const disableTwoFactor = (data) => {
+	return User.disableTwoFactor(data);
+};
+
+const regenerateRecoveryCodes = (data) => {
+	return User.regenerateRecoveryCodes(data);
+};
+
 const createUser = (data) => {
 	User.createUser(data);
 };
@@ -114,6 +131,10 @@ export {
 	listSessions,
 	revokeSession,
 	revokeAllSessions,
+	beginTwoFactor,
+	confirmTwoFactor,
+	disableTwoFactor,
+	regenerateRecoveryCodes,
 	createUser,
 	updateUser,
 	deleteUser,

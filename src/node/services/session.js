@@ -19,6 +19,10 @@ const login = (data) => {
 	return Session.login(data);
 };
 
+const verifyCode = (data) => {
+	return Session.verifyCode(data);
+};
+
 const logout = () => {
 	return Session.logout();
 };
@@ -26,5 +30,6 @@ const logout = () => {
 export {
 	subscribe,
 	login,
+	verifyCode,
 	logout
 };

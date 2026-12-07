@@ -23,7 +23,7 @@ const render = (state) => {
 
 	morphdom(
 		row,
-		`<div>${profileTemplate({ user, sessions, sessionsList })}</div>`,
+		`<div>${profileTemplate({ user, sessions, sessionsList, isTwoFactorOn: _.includes(user.groups, 'two-factor'), twoFactor: state.twoFactor, moment })}</div>`,
 		{ childrenOnly: true }
 	);
 
@@ -36,3 +36,5 @@ userService.subscribe([render]);
 import('node/modules/users/profile/profile');
 import('node/modules/users/profile/password');
 import('node/modules/users/profile/sessions');
+import('node/modules/users/profile/two_factor');
+import('node/modules/users/profile/recovery_codes');

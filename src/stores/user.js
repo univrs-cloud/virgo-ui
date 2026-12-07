@@ -5,6 +5,7 @@ class User extends Store {
 		const initialState = {
 			users: null,
 			sessions: null,
+			twoFactor: null,
 			userRole: null
 		};
 		super({
@@ -19,6 +20,10 @@ class User extends Store {
 
 		this.socket.on('user:sessions', (sessions) => {
 			this.setState({ sessions }, 'get_sessions');
+		});
+
+		this.socket.on('user:two-factor', (twoFactor) => {
+			this.setState({ twoFactor }, 'get_two_factor');
 		});
 
 		this.socket.on('user:role', (role) => {
@@ -68,6 +73,26 @@ class User extends Store {
 
 	revokeAllSessions(data) {
 		return this.socket.timeout(10000).emitWithAck('user:sessions:revoke-all', data);
+	}
+
+	getTwoFactor() {
+		return this.getStateProperty('twoFactor');
+	}
+
+	beginTwoFactor() {
+		return this.socket.timeout(10000).emitWithAck('user:two-factor:begin', {});
+	}
+
+	confirmTwoFactor(data) {
+		return this.socket.timeout(30000).emitWithAck('user:two-factor:confirm', data);
+	}
+
+	disableTwoFactor(data) {
+		return this.socket.timeout(30000).emitWithAck('user:two-factor:disable', data);
+	}
+
+	regenerateRecoveryCodes(data) {
+		return this.socket.timeout(30000).emitWithAck('user:two-factor:recovery-codes', data);
 	}
 }
 

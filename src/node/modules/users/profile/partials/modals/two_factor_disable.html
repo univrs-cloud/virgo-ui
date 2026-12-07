@@ -1,0 +1,21 @@
+<dialog id="profile-two-factor-disable" class="dialog" tabindex="-1">
+	<u-form>
+		<div class="dialog-header">
+			<h1 class="dialog-title">Turn off two-factor authentication</h1>
+		</div>
+		<div class="dialog-body">
+			<div class="alert theme-secondary mb-5">
+				<dl class="m-0">
+					<dt class="fw-light fg-4"><small>Logged in as</small></dt>
+					<dd class="title-username m-0"></dd>
+				</dl>
+			</div>
+			<u-input type="password" name="password" label="Password" class="password" autocomplete="off"></u-input>
+			<p class="fg-4 mt-3 mb-0"><small>Your authenticator app and recovery codes stop working once it is off.</small></p>
+		</div>
+		<div class="dialog-footer">
+			<u-button variant="secondary" class="d-flex ms-auto" data-bs-dismiss="dialog" outline>Cancel</u-button>
+			<u-button type="submit" variant="danger">Turn off</u-button>
+		</div>
+	</u-form>
+</dialog>
