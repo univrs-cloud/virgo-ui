@@ -86,6 +86,10 @@ const beginTwoFactor = () => {
 	return User.beginTwoFactor();
 };
 
+const changeAuthenticator = (data) => {
+	return User.changeAuthenticator(data);
+};
+
 const confirmTwoFactor = (data) => {
 	return User.confirmTwoFactor(data);
 };
@@ -132,6 +136,7 @@ export {
 	revokeSession,
 	revokeAllSessions,
 	beginTwoFactor,
+	changeAuthenticator,
 	confirmTwoFactor,
 	disableTwoFactor,
 	regenerateRecoveryCodes,

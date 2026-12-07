@@ -83,6 +83,10 @@ class User extends Store {
 		return this.socket.timeout(10000).emitWithAck('user:two-factor:begin', {});
 	}
 
+	changeAuthenticator(data) {
+		return this.socket.timeout(30000).emitWithAck('user:two-factor:change', data);
+	}
+
 	confirmTwoFactor(data) {
 		return this.socket.timeout(30000).emitWithAck('user:two-factor:confirm', data);
 	}

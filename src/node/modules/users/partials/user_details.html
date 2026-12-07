@@ -18,6 +18,9 @@
 					<%if (user.isOwner) {%>
 						<u-badge color="indigo" tint="400" class="ms-3" tip="Owner" pill><i class="icon-crown fg-white"></i></u-badge>
 					<%}%>
+					<%if (_.includes(user.groups, 'two-factor')) {%>
+						<u-badge color="green" class="ms-3" tip="Two-factor authentication" pill>2FA</u-badge>
+					<%}%>
 					<%if (isSameAsLoggedIn) {%>
 						<u-badge class="ms-3" pill>YOU</u-badge>
 					<%}%>
@@ -68,11 +71,11 @@
 								</div>
 								<div class="col-12">
 									<small class="fg-4 d-block text-truncate">Groups</small>
-									<%if (_.isEmpty(user.groups)) {%>
+									<%if (_.isEmpty(_.without(user.groups, 'two-factor'))) {%>
 										<span>&mdash;</span>
 									<%} else {%>
 										<div class="d-flex flex-wrap gap-1">
-											<%_.each(user.groups, (group) => {%>
+											<%_.each(_.without(user.groups, 'two-factor'), (group) => {%>
 												<u-badge color="purple" pill><%-group%></u-badge>
 											<%})%>
 										</div>

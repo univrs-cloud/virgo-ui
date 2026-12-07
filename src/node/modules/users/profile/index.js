@@ -37,4 +37,5 @@ import('node/modules/users/profile/profile');
 import('node/modules/users/profile/password');
 import('node/modules/users/profile/sessions');
 import('node/modules/users/profile/two_factor');
+import('node/modules/users/profile/authenticator');
 import('node/modules/users/profile/recovery_codes');

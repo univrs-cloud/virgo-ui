@@ -14,12 +14,11 @@ const render = () => {
 		container,
 		profileTemplate({ account, recoveryCodes: userService.getRecoveryCodes(), isInApp: biometricService.isInApp(), moment }),
 		{
-			// Both hints are runtime/per-device (browser permission, and whether this device holds a
-			// passkey) rather than account state, so they're JS-managed — leave them untouched on
-			// re-render. The toggles' checked state comes from the account in the template, so
-			// morphdom can update those normally.
+			// The hints and the passkey/biometric switches are runtime/per-device (browser permission,
+			// and whether this device holds a passkey) rather than account state, so they're JS-managed
+			// — leave them untouched on re-render.
 			onBeforeElUpdated: (fromEl) => {
-				return !fromEl.classList?.contains('notifications-hint') && !fromEl.classList?.contains('passkey-hint') && !fromEl.classList?.contains('biometric-hint');
+				return !_.some(['notifications-hint', 'passkey-hint', 'biometric-hint', 'passkey-switch', 'biometric-switch'], (className) => { return fromEl.classList?.contains(className); });
 			}
 		}
 	);
