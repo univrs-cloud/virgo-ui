@@ -124,7 +124,7 @@
 									<%if (!account?.isDisabled) {%>
 										<div class="border-start ps-3 flex-shrink-0">
 											<div class="d-flex align-items-center gap-3">
-												<%_.each([{ icon: 'icon-monitor', address: `\\\\${accessOn}\\${folder.name}` }, { icon: 'icon-apple', address: `smb://${(user ? `${user}@` : '')}${accessOn}/${folder.name}` }, { icon: 'icon-terminal', address: `smb://${(user ? `${user}@` : '')}${accessOn}/${folder.name}` }], (entry) => {%>
+												<%_.each([{ icon: 'icon-brand-windows', address: `\\\\${accessOn}\\${folder.name}` }, { icon: 'icon-brand-apple', address: `smb://${(user ? `${user}@` : '')}${accessOn}/${folder.name}` }, { icon: 'icon-brand-linux', address: `smb://${(user ? `${user}@` : '')}${accessOn}/${folder.name}` }], (entry) => {%>
 													<div class="d-flex align-items-center">
 														<a href="#" class="fg-body underline-0" data-action="copy-to-clipboard" data-bs-toggle="tooltip" data-bs-original-title="Click to copy the folder address. Access the folder using a computer on your local network."><i class="<%=entry.icon%> icon-fw"></i></a>
 														<span class="copy d-none"><%-entry.address%></span>

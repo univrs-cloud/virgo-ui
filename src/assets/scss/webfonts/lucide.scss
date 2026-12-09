@@ -65,6 +65,16 @@
 	vertical-align: calc(0.5em - 0.25rem / #{v.$glyph-scale});
 }
 
+@each $brand in ("windows", "apple", "linux") {
+	.icon-brand-#{$brand}::before {
+		content: "";
+		width: 1em;
+		height: 1em;
+		background-color: currentColor;
+		mask: url("../img/brand-#{$brand}.svg") center / auto calc(20 / 24 * 100%) no-repeat;
+	}
+}
+
 .icon-spin,
 .icon-fade,
 .icon-beat-fade {

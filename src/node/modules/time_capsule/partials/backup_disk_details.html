@@ -126,7 +126,7 @@
 									<%if (!account?.isDisabled) {%>
 										<div class="border-start ps-3 flex-shrink-0">
 											<div class="d-flex align-items-center">
-												<a href="#" class="fg-body underline-0" data-action="copy-to-clipboard" data-bs-toggle="tooltip" data-bs-original-title="Click to copy the backup disk address. In Finder, press ⌘K and paste it to connect. This lets Time Machine use it for backups."><i class="icon-apple icon-fw"></i></a>
+												<a href="#" class="fg-body underline-0" data-action="copy-to-clipboard" data-bs-toggle="tooltip" data-bs-original-title="Click to copy the backup disk address. In Finder, press ⌘K and paste it to connect. This lets Time Machine use it for backups."><i class="icon-brand-apple icon-fw"></i></a>
 												<span class="copy d-none">smb://<%-(user ? `${user}@` : '')%><%-accessOn%>/<%-backupDisk.name%></span>
 											</div>
 										</div>
