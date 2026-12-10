@@ -204,6 +204,7 @@ function composeShares(shares, isBackupDisk) {
 			return {
 				name: share.name,
 				title: share.comment || share.name,
+				isEnabled: Boolean(share.isEnabled),
 				isPrivate: Boolean(share.isPrivate),
 				validUsers: share.validUsers || []
 			};
