@@ -59,6 +59,7 @@ module.exports = (env, argv) => {
 			},
 			port: 443,
 			allowedHosts: 'all',
+			allowedOrigins: 'all',
 			compress: true,
 			headers: {
 				'Content-Security-Policy': "frame-ancestors 'none'",
