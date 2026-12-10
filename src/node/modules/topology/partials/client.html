@@ -1,10 +1,17 @@
 <li class="topology-edge-muted" data-traffic="smb:<%-client.address%> device:<%-client.address%>" data-traffic-relay data-client="<%-client.address%>"<%if (!client.isLocal) {%> data-client-remote<%}%> data-client-shares="<%-_.join(client.shares, ' ')%>">
 	<div class="topology-node">
 		<div class="topology-icon rounded-5 bg-gray-200 fg-gray-600"><i class="icon-laptop"></i></div>
-		<%if (_.isEmpty(client.usernames)) {%>
-			<small class="d-block text-truncate max-w-100 mt-2"><%-client.address%></small>
-		<%} else {%>
-			<div class="text-truncate max-w-100 mt-2"><%-_.join(client.usernames, ', ')%></div>
+		<div class="d-flex align-items-center justify-content-center gap-1 max-w-100 mt-2">
+			<%if (client.name) {%>
+				<span class="text-truncate" data-bs-toggle="tooltip" data-bs-original-title="<%-client.name%>"><%-_.head(_.split(client.name, '.'))%></span>
+			<%} else {%>
+				<small class="text-truncate"><%-client.address%></small>
+			<%}%>
+			<%if (!_.isEmpty(client.usernames)) {%>
+				<i class="icon-user icon-xs icon-width-auto fg-4 flex-shrink-0" data-bs-toggle="tooltip" data-bs-original-title="<%-_.escape(_.join(client.usernames, ', '))%>"></i>
+			<%}%>
+		</div>
+		<%if (client.name) {%>
 			<small class="d-block fg-4 text-truncate max-w-100"><%-client.address%></small>
 		<%}%>
 		<div class="topology-traffic max-w-100" data-traffic-label="smb:<%-client.address%> device:<%-client.address%>"></div>

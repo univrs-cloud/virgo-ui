@@ -274,21 +274,22 @@ function composeClients(clients, system, traffic, nodes) {
 	const networkInterface = _.find(system?.networkInterfaces, { default: true });
 	const network = _.find(networkInterface?.addrInfo, { family: 'inet' });
 	const sessions = groupClients(clients);
+	const trafficDevices = (_.isArray(traffic?.devices) ? traffic.devices : []);
 	const known = _.compact(_.concat(networkInterface?.gateway, _.map(nodes, 'address'), _.map(sessions, 'address')));
-	const active = _.filter((_.isArray(traffic?.devices) ? traffic.devices : []), (device) => { return device.rx > 0 || device.tx > 0; });
-	const devices = _.map(_.reject(active, (device) => { return _.includes(known, device.address); }), (device) => {
-		return { address: device.address, usernames: [], shares: [] };
+	const devices = _.map(_.reject(trafficDevices, (device) => { return _.includes(known, device.address); }), (device) => {
+		return { address: device.address, name: device.name || null, usernames: [], shares: [] };
 	});
 	return _.orderBy(
 		_.map(_.concat(sessions, devices), (client) => {
 			return {
 				address: client.address,
+				name: client.name || _.find(trafficDevices, { address: client.address })?.name || null,
 				usernames: client.usernames,
 				shares: client.shares,
 				isLocal: isInSubnet(client.address, network)
 			};
 		}),
-		[(client) => { return _.toLower(_.head(client.usernames)); }, (client) => { return addressNumber(client.address); }, 'address'],
+		[(client) => { return _.toLower(client.name); }, (client) => { return addressNumber(client.address); }, 'address'],
 		['asc', 'asc']
 	);
 }

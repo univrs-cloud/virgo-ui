@@ -997,7 +997,7 @@ $card-image-size: 30px;
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			padding: var(--topology-gap) map.get($spacers, 3) 0;
+			padding: var(--topology-gap) map.get($spacers, 5) 0;
 			pointer-events: none;
 		}
 		.topology-node,
@@ -1014,7 +1014,7 @@ $card-image-size: 30px;
 			position: absolute;
 			top: 0;
 			left: 100%;
-			padding: 0;
+			padding: 0 0 0 map.get($spacers, 5);
 			> li {
 				padding-top: 0;
 			}
