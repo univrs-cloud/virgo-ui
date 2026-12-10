@@ -14,7 +14,7 @@ const { subscribe } = createSubscription({
 	stores: [
 		{
 			store: Host,
-			propertyNames: ['system', 'discovery', 'peers']
+			propertyNames: ['system', 'discovery', 'peers', 'traffic']
 		},
 		{
 			store: Docker,
@@ -34,7 +34,7 @@ const { subscribe } = createSubscription({
 		return {
 			system: properties?.system,
 			configuration: properties?.configuration,
-			topology: composeTopology(properties?.configured, properties?.containers, properties?.shares, properties?.peers, properties?.discovery, properties?.clients, properties?.system)
+			topology: composeTopology(properties?.configured, properties?.containers, properties?.shares, properties?.peers, properties?.discovery, properties?.clients, properties?.system, properties?.traffic)
 		};
 	}
 });
@@ -43,7 +43,7 @@ const { subscribe: subscribeToTraffic } = createSubscription({
 	stores: [
 		{
 			store: Host,
-			propertyNames: ['stats']
+			propertyNames: ['stats', 'traffic']
 		},
 		{
 			store: Docker,
@@ -56,11 +56,11 @@ const { subscribe: subscribeToTraffic } = createSubscription({
 	],
 	attachStore: storeAttach.beforeCallbacks,
 	mapState: (properties) => {
-		return composeTraffic(_.last(properties?.stats), properties?.appsResourceMetrics, properties?.shares, properties?.clients);
+		return composeTraffic(_.last(properties?.stats), properties?.appsResourceMetrics, properties?.shares, properties?.clients, properties?.traffic);
 	}
 });
 
-function composeTraffic(sample, appsResourceMetrics, shares, clients) {
+function composeTraffic(sample, appsResourceMetrics, shares, clients, hostTraffic) {
 	const traffic = {};
 	if (_.isObject(sample)) {
 		traffic.node = { rx: sample.rx || 0, tx: sample.tx || 0 };
@@ -92,6 +92,13 @@ function composeTraffic(sample, appsResourceMetrics, shares, clients) {
 			add(`smbroute:${session.address}:${share}`, shareRx, shareTx);
 		});
 	});
+	if (_.isObject(hostTraffic)) {
+		traffic.internet = { rx: hostTraffic.internet?.rx || 0, tx: hostTraffic.internet?.tx || 0 };
+		_.each(hostTraffic.devices, (device) => {
+			const samba = traffic[`smb:${device.address}`] || { rx: 0, tx: 0 };
+			traffic[`device:${device.address}`] = { rx: Math.max(0, (device.rx || 0) - samba.rx), tx: Math.max(0, (device.tx || 0) - samba.tx) };
+		});
+	}
 	return traffic;
 }
 
@@ -262,11 +269,17 @@ function groupClients(clients) {
 	});
 }
 
-function composeClients(clients, system) {
+function composeClients(clients, system, traffic, nodes) {
 	const networkInterface = _.find(system?.networkInterfaces, { default: true });
 	const network = _.find(networkInterface?.addrInfo, { family: 'inet' });
+	const sessions = groupClients(clients);
+	const known = _.compact(_.concat(networkInterface?.gateway, _.map(nodes, 'address'), _.map(sessions, 'address')));
+	const active = _.filter((_.isArray(traffic?.devices) ? traffic.devices : []), (device) => { return device.rx > 0 || device.tx > 0; });
+	const devices = _.map(_.reject(active, (device) => { return _.includes(known, device.address); }), (device) => {
+		return { address: device.address, usernames: [], shares: [] };
+	});
 	return _.orderBy(
-		_.map(groupClients(clients), (client) => {
+		_.map(_.concat(sessions, devices), (client) => {
 			return {
 				address: client.address,
 				usernames: client.usernames,
@@ -274,12 +287,12 @@ function composeClients(clients, system) {
 				isLocal: isInSubnet(client.address, network)
 			};
 		}),
-		[(client) => { return _.toLower(_.head(client.usernames)); }, 'address'],
+		[(client) => { return _.toLower(_.head(client.usernames)); }, (client) => { return addressNumber(client.address); }, 'address'],
 		['asc', 'asc']
 	);
 }
 
-function composeTopology(configured, containers, shares, peers, discovery, clients, system) {
+function composeTopology(configured, containers, shares, peers, discovery, clients, system, traffic) {
 	if (!_.isArray(configured) || !_.isArray(containers)) {
 		return null;
 	}
@@ -291,6 +304,7 @@ function composeTopology(configured, containers, shares, peers, discovery, clien
 	const routed = (proxy ? _.filter(others, (stack) => { return !_.isEmpty(stack.routes); }) : []);
 	const unrouted = _.difference(others, routed);
 	const proxied = (proxy ? composeProxied(configured) : []);
+	const nodes = composeNodes(peers, discovery);
 	return {
 		proxy,
 		auth,
@@ -300,8 +314,8 @@ function composeTopology(configured, containers, shares, peers, discovery, clien
 		internal: _.filter(unrouted, (stack) => { return _.isEmpty(stack.ports) && !stack.isHostNetwork; }),
 		folders: composeShares(shares, false),
 		backupDisks: composeShares(shares, true),
-		nodes: composeNodes(peers, discovery),
-		clients: composeClients(clients, system)
+		nodes,
+		clients: composeClients(clients, system, traffic, nodes)
 	};
 }
 
@@ -326,14 +340,15 @@ const setTrafficShown = (isShown) => {
 	}
 };
 
-const watchResourceMetrics = (isWatching) => {
+const watchTraffic = (isWatching) => {
 	Docker.watchResourceMetrics(isWatching);
+	Host.watchTraffic(isWatching);
 };
 
 export {
 	subscribe,
 	subscribeToTraffic,
-	watchResourceMetrics,
+	watchTraffic,
 	getDefaultNetworkInterfaceSpeed,
 	isTrafficShown,
 	setTrafficShown

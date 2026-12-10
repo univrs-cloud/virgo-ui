@@ -61,7 +61,7 @@ let gesture = null;
 let hasFitted = false;
 let isViewChanged = false;
 let isVisible = false;
-let isWatchingResourceMetrics = false;
+let isWatchingTraffic = false;
 let unsubscribers = [];
 let lastState = null;
 let lastMarkup = null;
@@ -236,7 +236,8 @@ const drawEdges = () => {
 		_.map([...chains], ([item, hopPieces]) => {
 			return routeOf(item, hopPieces, { children: _.filter(item.querySelectorAll(':scope > ul > li'), (child) => { return chains.has(child); }) });
 		}),
-		clientRoutes(chains, linkByItem)
+		clientRoutes(chains, linkByItem),
+		internetRoutes(linkByItem)
 	);
 	applyFlows();
 	fillRoutes();
@@ -386,9 +387,20 @@ const clientLinks = (paths, links, linkByItem) => {
 			remotes.push(client);
 		}
 	});
-	if (router && linkByItem.has(router) && !_.isEmpty(remotes)) {
+	if (router && linkByItem.has(router)) {
 		linkByItem.get(router).items = remotes;
+		linkByItem.get(router).keys = 'internet';
 	}
+};
+
+const internetRoutes = (linkByItem) => {
+	const router = content.querySelector('li[data-router]');
+	const internet = content.querySelector('li[data-internet]');
+	if (!router || !internet || !linkByItem.has(router)) {
+		return [];
+	}
+
+	return [routeOf(internet, [linkByItem.get(router).pieces], { source: { key: 'internet', share: 1 } })];
 };
 
 const clientRoutes = (chains, linkByItem) => {
@@ -411,9 +423,12 @@ const clientRoutes = (chains, linkByItem) => {
 				targets.set(target, [...(targets.get(target) || []), `smbroute:${client.dataset.client}:${share}`]);
 			}
 		});
-		return _.map([...targets], ([target, keys]) => {
-			return routeOf(client, [...entry, ...chains.get(target)], { source: { key: keys.join(' '), share: 1 } });
-		});
+		return _.concat(
+			_.map([...targets], ([target, keys]) => {
+				return routeOf(client, [...entry, ...chains.get(target)], { source: { key: keys.join(' '), share: 1 } });
+			}),
+			routeOf(client, entry, { source: { key: `device:${client.dataset.client}`, share: 1 } })
+		);
 	});
 };
 
@@ -474,7 +489,7 @@ const trafficOf = (keys) => {
 const applyFlows = () => {
 	const cache = new Map();
 	const totals = _.map(flows, (flow) => {
-		const rates = _.map(flow.items, (item) => { return subtreeTraffic(item, cache); });
+		const rates = _.concat(_.map(flow.items, (item) => { return subtreeTraffic(item, cache); }), _.compact([trafficOf(flow.keys)]));
 		return { rx: _.sumBy(rates, 'rx'), tx: _.sumBy(rates, 'tx') };
 	});
 	const capacity = topologyService.getDefaultNetworkInterfaceSpeed();
@@ -767,18 +782,18 @@ const readGesture = () => {
 	};
 };
 
-const syncResourceMetrics = () => {
+const syncTraffic = () => {
 	const shouldWatch = (!module.classList.contains('d-none') && document.visibilityState === 'visible');
-	if (shouldWatch === isWatchingResourceMetrics) {
+	if (shouldWatch === isWatchingTraffic) {
 		return;
 	}
 
-	isWatchingResourceMetrics = shouldWatch;
-	topologyService.watchResourceMetrics(shouldWatch);
+	isWatchingTraffic = shouldWatch;
+	topologyService.watchTraffic(shouldWatch);
 };
 
 const syncVisibility = () => {
-	syncResourceMetrics();
+	syncTraffic();
 	const isShown = !module.classList.contains('d-none');
 	if (isShown === isVisible) {
 		return;
@@ -821,5 +836,5 @@ resizeObserver.observe(viewport);
 resizeObserver.observe(content);
 
 new MutationObserver(syncVisibility).observe(module, { attributes: true, attributeFilter: ['class'] });
-document.addEventListener('visibilitychange', syncResourceMetrics);
+document.addEventListener('visibilitychange', syncTraffic);
 syncVisibility();

@@ -49,6 +49,7 @@
 			<%if (domainName) {%>
 				<small class="d-block fg-4 text-truncate max-w-100"><%-domainName%></small>
 			<%}%>
+			<div class="topology-traffic max-w-100" data-traffic-label="internet"></div>
 			<%if (!_.isEmpty(localClients)) {%>
 				<ul class="topology-clients">
 					<%_.each(localClients, (client) => {%>
@@ -104,7 +105,7 @@
 						<%}%>
 					</li>
 					<%_.each(topology.nodes, (node) => {%>
-						<li class="<%=(node.isAdopted ? 'topology-edge-primary' : 'topology-edge-muted')%>">
+						<li class="<%=(node.isAdopted ? 'topology-edge-primary' : 'topology-edge-muted')%>"<%if (node.address) {%> data-traffic="device:<%-node.address%>" data-traffic-relay<%}%>>
 							<div class="topology-node">
 								<div class="topology-icon rounded-5 <%=(node.isAdopted ? 'bg-subtle-primary fg-primary' : 'bg-gray-200 fg-gray-600')%>"><i class="icon-server-nas"></i></div>
 								<div class="d-flex align-items-center justify-content-center gap-1 max-w-100 mt-2">
@@ -123,6 +124,9 @@
 										<u-badge size="sm" color="gray" tint="100" tip="Virtual IP" pill><i class="icon-ghost icon-fw me-1"></i><%-node.virtualIp%></u-badge>
 									<%}%>
 								</div>
+								<%if (node.address) {%>
+									<div class="topology-traffic max-w-100" data-traffic-label="device:<%-node.address%>"></div>
+								<%}%>
 							</div>
 						</li>
 					<%})%>

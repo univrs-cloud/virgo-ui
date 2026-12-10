@@ -19,6 +19,7 @@ class Host extends Store {
 			memory: null,
 			arc: null,
 			stats: null,
+			traffic: null,
 			discovery: null,
 			peers: null,
 			externalPeers: null,
@@ -39,6 +40,15 @@ class Host extends Store {
 		});
 		
 		this.setState(initialState, 'socket_connect');
+		this.trafficWatchers = 0;
+		this.isWatchingTraffic = false;
+		this.trafficTimer = null;
+
+		this.socket.on('connect', () => {
+			if (this.trafficWatchers > 0) {
+				this.socket.emit('host:traffic:watch', true);
+			}
+		});
 
 		this.socket.on('host:setupCompleted', (setupCompleted) => {
 			this.setState({ setupCompleted }, 'setup_completed');
@@ -133,6 +143,10 @@ class Host extends Store {
 
 			const since = sample.time - STATS_HISTORY_MS;
 			this.setState({ stats: [..._.filter(stats, (entry) => { return entry.time > since; }), sample] }, 'get_stats');
+		});
+
+		this.socket.on('host:traffic', (traffic) => {
+			this.setState({ traffic }, 'set_traffic');
 		});
 
 		this.socket.on('host:drives', (drives) => {
@@ -288,6 +302,20 @@ class Host extends Store {
 
 	performServiceAction(data) {
 		this.socket.emit(`host:system:service:${data.action}`, { unit: data.unit });
+	}
+
+	watchTraffic(isWatching) {
+		this.trafficWatchers = Math.max(this.trafficWatchers + (isWatching ? 1 : -1), 0);
+		clearTimeout(this.trafficTimer);
+		this.trafficTimer = setTimeout(() => {
+			const isNowWatching = (this.trafficWatchers > 0);
+			if (isNowWatching === this.isWatchingTraffic) {
+				return;
+			}
+
+			this.isWatchingTraffic = isNowWatching;
+			this.socket.emit('host:traffic:watch', isNowWatching);
+		});
 	}
 
 	getPeers() {
