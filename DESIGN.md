@@ -12,7 +12,6 @@ The fastest way to get a new screen right is to find the closest existing screen
 2. **Same job, same look.** Every list page, detail page, settings section and dialog follows one of the patterns below. Never invent a new layout for a job an existing pattern already does.
 3. **Stock before custom.** Use Bootstrap 6 classes, modifiers and the theme tokens first. Write SCSS only when no class can do it, as a scoped modifier class. Never use inline `style=""`, not even for a CSS variable. (Some older templates still have inline styles; do not copy them.)
 4. **Both themes, always.** Every color comes from a token that already adapts to light and dark. Never hardcode a hex value in a screen.
-5. **Smallest fix.** When something looks wrong, find the one cause and fix only that. Layout restructures are proposed first, not done.
 
 ## The shell
 
@@ -254,7 +253,6 @@ A placeholder is a single word or the format the field expects, shown only while
 - Section descriptions are one plain sentence from the user's point of view, written as what the thing is for.
 - No em or en dashes as punctuation anywhere. Use a comma, colon, period or parentheses.
 - Fixed wording: "Logged in as" (never "Signed in as"), "Sign out". The first run flow is "Setup", never "wizard". The product is "virgoOS". "Dashboard" means only the Dashboard page, never the whole interface.
-- Romanian copy is written to read naturally to a Romanian speaker, not translated word for word.
 
 ## Accessibility attributes
 
@@ -271,4 +269,3 @@ Add `aria-*` or `role` only when our CSS or JS, or a library we use, reads it (f
 - [ ] Labels above values, centered flex rows, icon names written in full.
 - [ ] Copy: sentence case, no dashes, tooltip periods right, fixed wording respected.
 - [ ] Destructive actions are red and confirmed; data loss needs an acknowledgment.
-- [ ] The user docs (virgo-docs) and their screenshots are updated if the screen changed.
