@@ -219,7 +219,7 @@
 							<%}%>
 							<%if (_.toLower(app.name) === 'traefik' && isIntegrationRunning) {%>
 								<%_.each([
-									{ tab: 'traefik-certificates', label: 'Certificates', icon: 'icon-shield-check', count: _.size(traefik?.certificates) },
+									{ tab: 'traefik-certificates', label: 'Certificates', icon: 'icon-certificate', count: _.size(traefik?.certificates) },
 									{ tab: 'traefik-blocked', label: 'Blocked IPs', icon: 'icon-ban', count: _.size(traefik?.bans) }
 								], (traefikTabItem) => {%>
 									<li class="nav-item">
