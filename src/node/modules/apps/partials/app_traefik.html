@@ -91,6 +91,9 @@
 							<%if (_.size(certificate.domains) > 1) {%>
 								<small class="d-block fg-4 text-truncate"><%-_.join(_.tail(certificate.domains), ', ')%></small>
 							<%}%>
+							<%if (certificate.error) {%>
+								<small class="d-block fg-orange-500">Let's Encrypt could not renew it: <%-certificate.error%></small>
+							<%}%>
 							<div class="d-flex flex-wrap gap-5 mt-2">
 								<div>
 									<small class="d-block fg-4">Issued</small>
