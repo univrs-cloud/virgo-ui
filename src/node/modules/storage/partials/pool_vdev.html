@@ -62,9 +62,9 @@
 			<%}%>
 			<div class="d-inline-flex align-items-center bg-2 rounded-3 ms-3 mt--1 mb--1 flex-shrink-0">
 				<%if (replaceTip) {%>
-					<u-button variant="secondary" size="sm" class="actions-button" text icon tip="<div class='text-start'><div class='fw-semibold'>Replace drive</div><%-replaceTip%></div>" disabled><i class="icon-arrow-right-left icon-fw fg-gray-500"></i></u-button>
+					<u-button variant="secondary" size="sm" class="actions-button" tip="<div class='text-start'><div class='fw-semibold'>Replace drive</div><%-replaceTip%></div>" text icon disabled><i class="icon-arrow-right-left icon-fw fg-gray-500"></i></u-button>
 				<%} else {%>
-					<u-button variant="secondary" size="sm" class="actions-button" text icon tip="Replace drive" data-bs-toggle="dialog" data-bs-target="#pool-drive-replace" data-replace="<%-vdev.name%>"><i class="icon-arrow-right-left icon-fw fg-body"></i></u-button>
+					<u-button variant="secondary" size="sm" class="actions-button" tip="Replace drive" data-bs-toggle="dialog" data-bs-target="#pool-drive-replace" data-replace="<%-vdev.name%>" text icon><i class="icon-arrow-right-left icon-fw fg-body"></i></u-button>
 				<%}%>
 			</div>
 		<%}%>

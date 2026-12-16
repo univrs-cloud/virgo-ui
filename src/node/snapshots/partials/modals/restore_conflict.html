@@ -25,8 +25,8 @@
 		</div>
 	</div>
 	<div class="dialog-footer">
-		<u-button variant="secondary" outline class="me-auto" data-bs-dismiss="dialog" <%=(state.busy ? 'disabled' : '')%>>Cancel</u-button>
-		<u-button variant="primary" outline class="restore-confirm" data-conflict="copy" <%=(state.busy ? 'disabled' : '')%>>
+		<u-button variant="secondary" class="me-auto" data-bs-dismiss="dialog" outline <%=(state.busy ? 'disabled' : '')%>>Cancel</u-button>
+		<u-button variant="primary" class="restore-confirm" data-conflict="copy" outline <%=(state.busy ? 'disabled' : '')%>>
 			<%if (state.busy === 'copy') {%>
 				<span class="spinner-border spinner-sm"></span>
 			<%}%>

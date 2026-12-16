@@ -43,7 +43,7 @@
 										<span class="fw-lighter fg-4 text-truncate order-2 md:order-0" style="flex-shrink: 999;" data-bs-toggle="tooltip" data-bs-original-title="<%-session.userAgent || 'No user agent recorded'%>"><%-session.userAgent || 'Unknown device'%></span>
 										<span class="ms-auto d-flex align-items-center gap-3 flex-shrink-0 order-1 md:order-0">
 											<%if (session.pending) {%>
-												<u-badge color="yellow" tint="100" pill tip="Signed in but hasn't passed the code challenge yet — it can't reach anything until it does.">Awaiting code</u-badge>
+												<u-badge color="yellow" tint="100" tip="Signed in but hasn't passed the code challenge yet — it can't reach anything until it does." pill>Awaiting code</u-badge>
 											<%}%>
 											<%if (session.current) {%>
 												<span class="current-session fg-primary d-flex align-items-center"><i></i><span class="d-none md:d-inline">Current session</span></span>

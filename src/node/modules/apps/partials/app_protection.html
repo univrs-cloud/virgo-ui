@@ -84,7 +84,7 @@
 						<%_.each(snapshotActions, ({ mode, label, icon, color, isAllowed }) => {%>
 							<%if (isAllowed && mode === 'enabled' && snapshotMode === 'disabled' && _.size(snapshotRules) > 1) {%>
 								<div class="dropdown">
-									<u-button variant="secondary" size="sm" class="actions-button" text icon tip="<%-label%>" data-bs-toggle="menu" data-bs-placement="bottom-end"><i class="<%=icon%> icon-fw <%=color%>"></i></u-button>
+									<u-button variant="secondary" size="sm" class="actions-button" tip="<%-label%>" data-bs-toggle="menu" data-bs-placement="bottom-end" text icon><i class="<%=icon%> icon-fw <%=color%>"></i></u-button>
 									<div class="menu">
 										<h6 class="menu-header text-uppercase">Enable with rule</h6>
 										<%_.each(snapshotRules, (rule) => {%>
@@ -95,7 +95,7 @@
 									</div>
 								</div>
 							<%} else {%>
-								<u-button variant="secondary" size="sm" class="actions-button" text icon tip="<%-label%>" data-snapshot-mode="<%-mode%>" <%=(isAllowed ? '' : 'disabled')%>><i class="<%=icon%> icon-fw <%=(isAllowed ? color : 'fg-gray-500')%>"></i></u-button>
+								<u-button variant="secondary" size="sm" class="actions-button" tip="<%-label%>" data-snapshot-mode="<%-mode%>" text icon <%=(isAllowed ? '' : 'disabled')%>><i class="<%=icon%> icon-fw <%=(isAllowed ? color : 'fg-gray-500')%>"></i></u-button>
 							<%}%>
 						<%})%>
 					</div>

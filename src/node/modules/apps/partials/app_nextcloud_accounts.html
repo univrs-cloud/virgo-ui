@@ -90,7 +90,7 @@
 					<%const isLastAdmin = (_.includes(adminGroup?.users, user.id) && _.size(adminGroup?.users) === 1);%>
 					<div class="d-inline-flex align-items-center flex-shrink-0 bg-2 rounded-3 ms-3">
 						<div class="d-inline-flex align-items-center px-1">
-							<u-button variant="secondary" size="sm" class="actions-button" text icon tip="Edit" data-bs-toggle="dialog" data-bs-target="#nextcloud-account-update" data-user="<%-user.id%>" <%=(isDisabled ? 'disabled' : '')%>><i class="icon-pencil icon-fw <%=(isDisabled ? 'fg-gray-500' : 'fg-body')%>"></i></u-button>
+							<u-button variant="secondary" size="sm" class="actions-button" tip="Edit" data-bs-toggle="dialog" data-bs-target="#nextcloud-account-update" data-user="<%-user.id%>" text icon <%=(isDisabled ? 'disabled' : '')%>><i class="icon-pencil icon-fw <%=(isDisabled ? 'fg-gray-500' : 'fg-body')%>"></i></u-button>
 						</div>
 						<div class="dropdown position-relative">
 							<span data-bs-toggle="menu" data-bs-placement="bottom-end" class="actions-toggle btn-icon btn-text theme-secondary btn-sm rounded-3 <%=(isDisabled ? 'disabled' : '')%>"><i class="icon-ellipsis-vertical icon-fw fg-secondary"></i></span>

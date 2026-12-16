@@ -30,9 +30,9 @@
 	<%if (inline) {%>
 		<div class="d-inline-flex align-items-center bg-2 rounded-3">
 			<div class="d-inline-flex align-items-center px-1">
-				<u-button variant="secondary" size="sm" class="actions-button" text icon tip="Refresh" data-action="sync"><i class="icon-refresh-cw icon-fw fg-body"></i></u-button>
-				<u-button variant="secondary" size="sm" class="actions-button" text icon tip="Start" data-action="start" <%=(canStart ? '' : 'disabled')%>><i class="icon-play icon-fw <%=(canStart ? 'fg-green-400' : 'fg-gray-500')%>"></i></u-button>
-				<u-button variant="secondary" size="sm" class="actions-button <%=(canRestart ? 'confirm' : '')%>" text icon tip="Restart" data-action="restart" <%=(canRestart ? '' : 'disabled')%>><i class="icon-rotate-ccw icon-fw <%=(canRestart ? 'fg-body' : 'fg-gray-500')%>"></i></u-button>
+				<u-button variant="secondary" size="sm" class="actions-button" tip="Refresh" data-action="sync" text icon><i class="icon-refresh-cw icon-fw fg-body"></i></u-button>
+				<u-button variant="secondary" size="sm" class="actions-button" tip="Start" data-action="start" text icon <%=(canStart ? '' : 'disabled')%>><i class="icon-play icon-fw <%=(canStart ? 'fg-green-400' : 'fg-gray-500')%>"></i></u-button>
+				<u-button variant="secondary" size="sm" class="actions-button <%=(canRestart ? 'confirm' : '')%>" tip="Restart" data-action="restart" text icon <%=(canRestart ? '' : 'disabled')%>><i class="icon-rotate-ccw icon-fw <%=(canRestart ? 'fg-body' : 'fg-gray-500')%>"></i></u-button>
 			</div>
 	<%}%>
 	<div class="<%=(inline ? 'dropdown position-relative' : 'dropdown')%>">

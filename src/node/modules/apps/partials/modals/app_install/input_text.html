@@ -1,4 +1,8 @@
 <u-input
+	name="<%-env.name%>"
+	value="<%-env?.default || ''%>"
+	label="<%-env.label%>"
+	tip="<%-env.description%>"
 	<%if (env.readonly) {%>
 		class="env-field"
 		readonly
@@ -8,10 +12,6 @@
 	<%} else {%>
 		class="env-field env-<%-_.toLower(env.name)%>"
 	<%}%>
-	name="<%-env.name%>"
-	value="<%-env?.default || ''%>"
-	label="<%-env.label%>"
-	tip="<%-env.description%>"
 >
 	<%if (prefix || isGated) {%>
 		<span slot="prefix" class="d-flex align-items-center">

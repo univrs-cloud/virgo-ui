@@ -380,9 +380,9 @@
 																	<div class="d-none md:d-block">
 																		<div class="d-inline-flex align-items-center bg-2 rounded-3">
 																			<div class="d-inline-flex align-items-center px-1">
-																				<u-button variant="secondary" size="sm" class="actions-button" text icon tip="<%-container.portConflictTip || 'Start'%>" data-action="start" <%=((!isStopped || isStartBlocked) ? 'disabled' : '')%>><i class="icon-play icon-fw <%=(isStopped && !isStartBlocked ? 'fg-green-400' : 'fg-gray-500')%>"></i></u-button>
-																				<u-button variant="secondary" size="sm" class="actions-button <%=(isRunning && !isRestartBlocked ? 'confirm' : '')%>" text icon tip="<%-container.portConflictTip || 'Restart'%>" data-action="restart" <%=((!isRunning || isRestartBlocked) ? 'disabled' : '')%>><i class="icon-rotate-ccw icon-fw <%=(isRunning && !isRestartBlocked ? 'fg-body' : 'fg-gray-500')%>"></i></u-button>
-																				<u-button variant="secondary" size="sm" class="actions-button <%=(canStop ? 'confirm' : '')%>" text icon tip="Stop" data-action="stop" <%=(canStop ? '' : 'disabled')%>><i class="icon-square icon-fw <%=(canStop ? 'fg-red-400' : 'fg-gray-500')%>"></i></u-button>
+																				<u-button variant="secondary" size="sm" class="actions-button" tip="<%-container.portConflictTip || 'Start'%>" data-action="start" text icon <%=((!isStopped || isStartBlocked) ? 'disabled' : '')%>><i class="icon-play icon-fw <%=(isStopped && !isStartBlocked ? 'fg-green-400' : 'fg-gray-500')%>"></i></u-button>
+																				<u-button variant="secondary" size="sm" class="actions-button <%=(isRunning && !isRestartBlocked ? 'confirm' : '')%>" tip="<%-container.portConflictTip || 'Restart'%>" data-action="restart" text icon <%=((!isRunning || isRestartBlocked) ? 'disabled' : '')%>><i class="icon-rotate-ccw icon-fw <%=(isRunning && !isRestartBlocked ? 'fg-body' : 'fg-gray-500')%>"></i></u-button>
+																				<u-button variant="secondary" size="sm" class="actions-button <%=(canStop ? 'confirm' : '')%>" tip="Stop" data-action="stop" text icon <%=(canStop ? '' : 'disabled')%>><i class="icon-square icon-fw <%=(canStop ? 'fg-red-400' : 'fg-gray-500')%>"></i></u-button>
 																			</div>
 																			<div class="dropdown position-relative">
 																				<span data-bs-toggle="menu" data-bs-placement="bottom-end" class="actions-toggle btn-icon btn-text theme-secondary btn-sm rounded-3 <%=(canStop ? '' : 'disabled')%>"><i class="icon-ellipsis-vertical icon-fw"></i></span>
@@ -400,7 +400,7 @@
 
 												<div class="col-12">
 													<div class="d-flex flex-wrap align-items-center gap-1">
-														<u-badge color="blue" tint="100" pill class="max-w-100" tip="<%-container.image%>"><i class="icon-layers icon-fw flex-shrink-0 me-1"></i><span class="d-flex min-w-0"><span class="text-truncate"><%-container.image.slice(0, container.image.lastIndexOf('/') + 1)%></span><span class="text-truncate flex-shrink-0 max-w-100"><%-container.image.slice(container.image.lastIndexOf('/') + 1)%></span></span></u-badge>
+														<u-badge color="blue" tint="100" class="max-w-100" tip="<%-container.image%>" pill><i class="icon-layers icon-fw flex-shrink-0 me-1"></i><span class="d-flex min-w-0"><span class="text-truncate"><%-container.image.slice(0, container.image.lastIndexOf('/') + 1)%></span><span class="text-truncate flex-shrink-0 max-w-100"><%-container.image.slice(container.image.lastIndexOf('/') + 1)%></span></span></u-badge>
 														<%if (!_.isEmpty(container.mounts)) {%>
 															<%const mountLines = _.map(_.sortBy(container.mounts, 'destination'), (mount) => {
 																const source = (mount.type === 'volume' ? mount.name : mount.source);

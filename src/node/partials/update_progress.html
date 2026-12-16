@@ -31,7 +31,7 @@
 							<span class="fg-4"><%=update.progress.percent%>%</span>
 						</div>
 						<u-progress>
-							<u-progress-bar color="<%=(update.progress.stage === 'download' ? 'cyan' : 'blue')%>" tint="300" width="<%=update.progress.percent%>" striped animated warning-threshold="101" danger-threshold="101"></u-progress-bar>
+							<u-progress-bar color="<%=(update.progress.stage === 'download' ? 'cyan' : 'blue')%>" tint="300" width="<%=update.progress.percent%>" warning-threshold="101" danger-threshold="101" striped animated></u-progress-bar>
 						</u-progress>
 					<%} else {%>
 						<div class="fs-lg lh-xs">Updating...</div>

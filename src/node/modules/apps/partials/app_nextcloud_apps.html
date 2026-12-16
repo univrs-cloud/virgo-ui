@@ -25,7 +25,7 @@
 				<span class="btn-icon btn-text theme-secondary btn-sm pe-none"><i class="icon-settings icon-fw icon-spin"></i></span>
 			<%} else {%>
 				<div class="d-flex align-items-center gap-3">
-					<u-button variant="secondary" size="sm" text icon tip="Check for new updates" data-nextcloud-action="check"><i class="icon-refresh-cw icon-fw"></i></u-button>
+					<u-button variant="secondary" size="sm" tip="Check for new updates" data-nextcloud-action="check" text icon><i class="icon-refresh-cw icon-fw"></i></u-button>
 					<%if (hasUpdates) {%>
 						<u-button variant="primary" size="sm" data-nextcloud-action="update" tip="<%-updateTip%>" <%=(app.hasUpdates ? 'disabled' : '')%>>Update all</u-button>
 					<%}%>

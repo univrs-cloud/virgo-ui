@@ -218,9 +218,9 @@
 				<button type="button" class="browse-clear btn-link d-inline-block btn-sm p-0 text-decoration-none min-h-0">Clear</button>
 			<%}%>
 		</div>
-		<u-button variant="secondary" outline data-bs-dismiss="dialog">Cancel</u-button>
+		<u-button variant="secondary" data-bs-dismiss="dialog" outline>Cancel</u-button>
 		<%if (canDownload) {%>
-			<u-button variant="primary" outline class="browse-download" <%=(_.isEmpty(state.selected) ? 'disabled' : '')%>>Download</u-button>
+			<u-button variant="primary" class="browse-download" outline <%=(_.isEmpty(state.selected) ? 'disabled' : '')%>>Download</u-button>
 		<%}%>
 		<u-button variant="primary" class="browse-restore" <%=(_.isEmpty(state.selected) ? 'disabled' : '')%>>Restore</u-button>
 	</div>
