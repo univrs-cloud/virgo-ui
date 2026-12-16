@@ -56,6 +56,7 @@ const render = async (state) => {
 	} else if (isAdmin && !_.isNull(state.update)) {
 		const updateView = await import('node/update');
 		updateView.enter({ startRouter: true });
+		await import('node/power');
 		await import('node/favicon');
 	} else if (state.update?.state === 'running') {
 		await import('node/maintenance');
