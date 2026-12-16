@@ -49,6 +49,10 @@ export class Input extends LitElement {
 	}
 
 	set value(value) {
+		if (value === this.#value) {
+			return;
+		}
+
 		const oldValue = this.#value;
 		this.#value = value;
 		this.requestUpdate('value', oldValue);
