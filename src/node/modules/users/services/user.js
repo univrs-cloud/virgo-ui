@@ -1,5 +1,6 @@
 import Job from 'stores/job';
 import Host from 'stores/host';
+import Share from 'stores/share';
 import User from 'stores/user';
 import { createSubscription, storeAttach } from 'libs/services/module_store_subscription';
 
@@ -14,6 +15,10 @@ const { subscribe } = createSubscription({
 			propertyNames: ['system']
 		},
 		{
+			store: Share,
+			propertyNames: ['shares']
+		},
+		{
 			store: User,
 			propertyNames: ['users', 'sessions', 'twoFactor']
 		}
@@ -24,7 +29,7 @@ const { subscribe } = createSubscription({
 	attachStore: storeAttach.beforeCallbacks,
 	mapState: (properties) => {
 		return {
-			users: normalizeUsers(properties?.users),
+			users: normalizeUsers(properties?.users, properties?.shares),
 			sessions: properties?.sessions || [],
 			twoFactor: properties?.twoFactor || null,
 			jobs: properties?.jobs || [],
@@ -37,12 +42,17 @@ function isUsersJob(job) {
 	return _.startsWith(job?.name, 'user');
 }
 
-function normalizeUsers(users) {
+function normalizeUsers(users, shares) {
 	if (_.isNull(users)) {
 		return null;
 	}
 
 	return _.map(users, (user) => {
+		user.shares = _.map(_.filter(shares, (share) => {
+			return _.some(share.validUsers, (validUser) => { return _.toLower(validUser) === _.toLower(user.username); });
+		}), (share) => {
+			return { comment: share.comment, isBackupDisk: share.isBackupDisk };
+		});
 		user.groups = _.sortBy(_.map(user.groups, (group) => {
 			if (typeof group === 'string') {
 				return group;
@@ -63,7 +73,7 @@ const getSystem = () => {
 };
 
 const getUsers = () => {
-	return normalizeUsers(User.getUsers());
+	return normalizeUsers(User.getUsers(), Share.getShares());
 };
 
 const getSessions = () => {

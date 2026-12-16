@@ -31,7 +31,11 @@
 					<a href="#" class="menu-item fg-danger confirm" data-action="lock"><i class="icon-lock icon-fw"></i>Lock</a>
 				<%}%>
 				<div class="menu-divider"></div>
-				<a href="#" class="menu-item fg-danger confirm" data-action="delete"><i class="icon-circle-x icon-fw"></i>Delete</a>
+				<%if (_.isEmpty(user.shares)) {%>
+					<a href="#" class="menu-item fg-danger confirm" data-action="delete"><i class="icon-circle-x icon-fw"></i>Delete</a>
+				<%} else {%>
+					<span class="d-block" tabindex="0" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-original-title="This user still has access to <%-_.join(_.map(user.shares, (share) => { return `${share.comment} (${(share.isBackupDisk ? 'backup disk' : 'folder')})`; }), ', ')%>. Remove that access before deleting."><button type="button" class="menu-item disabled"><i class="icon-circle-x icon-fw"></i>Delete</button></span>
+				<%}%>
 			<%}%>
 		</div>
 	</div>
