@@ -94,7 +94,7 @@ textarea {
 		border-top-left-radius: var(--btn-input-border-radius);
 		pointer-events: none;
 	}
-	> label:has(~ input.form-control:placeholder-shown:not(:focus)) {
+	> label:has(+ input.form-control:placeholder-shown:not(:focus)) {
 		// Optical correction for Inter's visible glyphs within the centered line box.
 		padding-top: calc(var(--form-floating-padding-y) + 0.5px);
 		padding-bottom: calc(var(--form-floating-padding-y) - 0.5px);
@@ -108,6 +108,13 @@ textarea {
 	}
 	> label:has(~ .form-control:not(:placeholder-shown)) {
 		opacity: 1;
+	}
+	> label:has(~ .tagify.tagify--empty:not(:focus-within)) {
+		height: 100%;
+		padding-top: calc(var(--form-floating-padding-y) + 0.5px);
+		padding-bottom: calc(var(--form-floating-padding-y) - 0.5px);
+		margin-top: 0;
+		transform: none;
 	}
 	.form-control {
 		&:focus::placeholder {
