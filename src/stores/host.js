@@ -28,6 +28,7 @@ class Host extends Store {
 			importable: null,
 			snapshots: null,
 			snapshotRules: null,
+			replications: null,
 			drives: null,
 			topologies: null,
 			services: null,
@@ -171,6 +172,10 @@ class Host extends Store {
 
 		this.socket.on('host:snapshotRules', (snapshotRules) => {
 			this.setState({ snapshotRules }, 'get_snapshot_rules');
+		});
+
+		this.socket.on('host:replications', (replications) => {
+			this.setState({ replications }, 'get_replications');
 		});
 
 		this.socket.on('host:ups', (ups) => {
@@ -380,6 +385,14 @@ class Host extends Store {
 
 	getSnapshotRules() {
 		return this.getStateProperty('snapshotRules');
+	}
+
+	getReplications() {
+		return this.getStateProperty('replications');
+	}
+
+	toggleReplication(data) {
+		return this.socket.timeout(10000).emitWithAck('host:replications:toggle', data);
 	}
 
 	createSnapshotRule(data) {

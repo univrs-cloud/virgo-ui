@@ -84,7 +84,7 @@ const expand = (event) => {
 	}
 
 	const row = event.target.closest('.item');
-	if (_.isNull(row)) {
+	if (_.isNull(row) || row.dataset.hasDataset === 'false') {
 		return;
 	}
 
@@ -179,17 +179,24 @@ const renderBackupDiskDetails = (name) => {
 		return;
 	}
 
+	if (backupDisk.hasDataset === false) {
+		page('/time-capsule');
+		return;
+	}
+
 	const jobs = filterJobsByBackupDisk(backupDiskService.getJobs(), backupDisk);
 	const users = userService.getUsers();
 	const accessOn = getShareAddress(backupDiskService.getSystem());
 	const networkMaxBytesPerSec = backupDiskService.getDefaultNetworkInterfaceSpeed();
 	const snapshotRules = backupDiskService.getSnapshotRules();
+	const replicationNodes = backupDiskService.getReplicationNodes();
+	const replicationByDataset = backupDiskService.getReplications();
 	const isVirtualIpHolder = Boolean(backupDiskService.getSystem()?.virtualIp?.holding);
 	const requestedTab = (backupDiskTabs[name] || 'overview');
 	const activeTab = ((requestedTab === 'backups' && _.isEmpty(backupDisk.backups)) || (requestedTab === 'protection' && !isVirtualIpHolder) ? 'overview' : requestedTab);
 	morphdom(
 		details,
-		`<div>${backupDiskDetailsTemplate({ backupDisk, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, isVirtualIpHolder, activeTab, backupDiskActionsTemplate, snapshotsImage, backupDiskSnapshotActionsTemplate, renderSnapshots, prettyBytes, moment })}</div>`,
+		`<div>${backupDiskDetailsTemplate({ backupDisk, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, replicationNodes, replicationByDataset, isVirtualIpHolder, activeTab, backupDiskActionsTemplate, snapshotsImage, backupDiskSnapshotActionsTemplate, renderSnapshots, prettyBytes, moment })}</div>`,
 		{ childrenOnly: true, onBeforeElUpdated: holdPendingSwitch(jobs) }
 	);
 };
@@ -282,5 +289,6 @@ backupDiskService.subscribe([render, renderCreateButton]);
 import('node/modules/time_capsule/backup_disk_create');
 import('node/modules/time_capsule/backup_disk_update');
 import('node/modules/time_capsule/backup_disk_toggle');
+import('node/modules/time_capsule/backup_disk_replication');
 import('node/modules/time_capsule/backup_disk_delete');
 import('node/modules/time_capsule/backup_disk_snapshots');

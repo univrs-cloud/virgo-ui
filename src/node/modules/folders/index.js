@@ -84,7 +84,7 @@ const expand = (event) => {
 	}
 
 	const row = event.target.closest('.item');
-	if (_.isNull(row)) {
+	if (_.isNull(row) || row.dataset.hasDataset === 'false') {
 		return;
 	}
 
@@ -179,17 +179,24 @@ const renderFolderDetails = (name) => {
 		return;
 	}
 
+	if (folder.hasDataset === false) {
+		page('/folders');
+		return;
+	}
+
 	const jobs = filterJobsByFolder(folderService.getJobs(), folder);
 	const users = userService.getUsers();
 	const accessOn = getShareAddress(folderService.getSystem());
 	const networkMaxBytesPerSec = folderService.getDefaultNetworkInterfaceSpeed();
 	const snapshotRules = folderService.getSnapshotRules();
+	const replicationNodes = folderService.getReplicationNodes();
+	const replicationByDataset = folderService.getReplications();
 	const isVirtualIpHolder = Boolean(folderService.getSystem()?.virtualIp?.holding);
 	const requestedTab = (folderTabs[name] || 'overview');
 	const activeTab = (!isVirtualIpHolder && requestedTab === 'protection' ? 'overview' : requestedTab);
 	morphdom(
 		details,
-		`<div>${folderDetailsTemplate({ folder, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, isVirtualIpHolder, activeTab, folderActionsTemplate, snapshotsImage, folderSnapshotActionsTemplate, renderSnapshots, prettyBytes })}</div>`,
+		`<div>${folderDetailsTemplate({ folder, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, replicationNodes, replicationByDataset, isVirtualIpHolder, activeTab, folderActionsTemplate, snapshotsImage, folderSnapshotActionsTemplate, renderSnapshots, prettyBytes, moment })}</div>`,
 		{ childrenOnly: true, onBeforeElUpdated: holdPendingSwitch(jobs) }
 	);
 };
@@ -282,5 +289,6 @@ folderService.subscribe([render, renderCreateButton]);
 import('node/modules/folders/folder_create');
 import('node/modules/folders/folder_update');
 import('node/modules/folders/folder_toggle');
+import('node/modules/folders/folder_replication');
 import('node/modules/folders/folder_delete');
 import('node/modules/folders/folder_snapshots');

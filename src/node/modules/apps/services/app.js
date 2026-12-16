@@ -20,7 +20,7 @@ const { subscribe } = createSubscription({
 		},
 		{
 			store: Host,
-			propertyNames: ['system', 'snapshots', 'snapshotRules']
+			propertyNames: ['system', 'snapshots', 'snapshotRules', 'discovery', 'peers', 'externalPeers', 'replications']
 		}
 	],
 	filters: {
@@ -216,7 +216,8 @@ function composeApps(configured, containers, appsResourceMetrics, imageUpdates, 
 			entity.isCustom = _.isObject(entity.custom);
 			const template = findTemplate(templates, entity.name);
 			entity.isEditable = isEditable(template, entity);
-			entity.isOnThisNode = (isVirtualIpHolder || _.toLower(template?.scope) === 'node');
+			entity.isNodeScoped = (_.toLower(template?.scope) === 'node');
+			entity.isOnThisNode = (isVirtualIpHolder || entity.isNodeScoped);
 			const requiredPorts = (entity.isCustom
 				? _.flatMap(entity.custom.services, 'ports')
 				: template?.ports);
@@ -244,11 +245,6 @@ function composeApps(configured, containers, appsResourceMetrics, imageUpdates, 
 			entity.resourceMetrics = _.find(appsResourceMetrics, { name: entity.name });
 			entity.snapshots = _.filter(_.values(snapshots), (snapshot) => {
 				return snapshot.dataset === entity.dataset;
-			});
-			entity.hasDatasetMounts = _.some(entity.projectContainers, (container) => {
-				return _.some(container.mounts, (mount) => {
-					return _.startsWith(_.toLower(mount.source), _.toLower(`/${entity.dataset}/`));
-				});
 			});
 			return entity;
 		});
@@ -334,6 +330,25 @@ const getTraefik = () => {
 
 const getSnapshotRules = () => {
 	return Host.getSnapshotRules();
+};
+
+const getReplications = () => {
+	return Host.getReplications();
+};
+
+const toggleReplication = (data) => {
+	return Host.toggleReplication(data);
+};
+
+const getReplicationNodes = () => {
+	return [
+		..._.map(Host.getPeers(), (peer) => {
+			return { id: peer.id, name: (peer.name || peer.address), isExternal: false, isOnline: _.some(Host.getDiscovery(), { id: peer.id }) };
+		}),
+		..._.map(_.filter(Host.getExternalPeers(), { role: 'recipient' }), (peer) => {
+			return { id: peer.id, name: (peer.name || peer.address), isExternal: true, isOnline: null };
+		})
+	];
 };
 
 const getDefaultNetworkInterface = () => {
@@ -443,6 +458,9 @@ export {
 	getMailserver,
 	getTraefik,
 	getSnapshotRules,
+	getReplicationNodes,
+	getReplications,
+	toggleReplication,
 	getDefaultNetworkInterface,
 	getDefaultNetworkInterfaceSpeed,
 	getNodeAddress,

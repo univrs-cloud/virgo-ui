@@ -335,6 +335,85 @@
 										</div>
 									<%}%>
 								</div>
+								<div class="list-group-item pt-5 pb-7">
+									<small class="d-block fg-4 text-uppercase">Replicate to</small>
+									<%if (snapshotMode === 'disabled') {%>
+										<small class="d-block fg-4">Turn on snapshots to replicate.</small>
+									<%}%>
+									<%if (_.isEmpty(replicationNodes)) {%>
+										<span class="d-block fg-4">Adopt a node on the Dashboard to replicate this backup disk.</span>
+									<%} else {%>
+										<div class="d-flex flex-column gap-5 mt-3">
+											<%_.each(replicationNodes, (node) => {%>
+												<%const replication = _.find(replicationByDataset?.[backupDisk.dataset], { nodeId: node.id });%>
+												<%const progress = (replication?.total ? _.round(replication.sent / replication.total * 100) : 0);%>
+												<div class="d-flex align-items-start gap-3">
+													<u-switch class="replication-switch flex-shrink-0" data-replication-node="<%-node.id%>" data-replication-dataset="<%-backupDisk.dataset%>" <%=(replication?.isEnabled ? 'checked' : '')%> <%=(snapshotMode === 'disabled' ? 'disabled' : '')%>></u-switch>
+													<div class="min-w-0 flex-fill">
+														<div class="d-flex align-items-center gap-2">
+															<span class="node-icon">
+																<i class="icon-server-nas icon-fw fg-gray-500"></i>
+																<%if (_.isNull(node.isOnline)) {%>
+																	<i class="icon-circle fg-3"></i>
+																<%} else {%>
+																	<span class="rounded-circle <%=(node.isOnline ? 'bg-success' : 'bg-danger')%>" data-bs-toggle="tooltip" data-bs-original-title="<%=(node.isOnline ? 'Online' : 'Offline')%>"></span>
+																<%}%>
+															</span>
+															<span><%-node.name%></span>
+															<i class="icon-info icon-xs icon-fw lh-1 fg-4" data-bs-toggle="tooltip" data-bs-original-title="<%=(node.isExternal ? 'Keeps replicated data you can restore from.' : 'Can take over if this node stops working.')%>"></i>
+															<%if (node.isExternal) {%>
+																<u-badge color="gray" tint="100">external</u-badge>
+															<%}%>
+														</div>
+														<%if (replication?.isEnabled || replication?.lastSucceededAt) {%>
+															<div class="d-flex flex-wrap align-items-center gap-3 mt-2 <%=(_.includes(['running', 'interrupted'], replication.state) ? 'w-50' : '')%>">
+																<%if (!replication.isEnabled) {%>
+																	<u-badge color="gray" tint="100" pill>Stopped</u-badge>
+																	<small>Turned off. The replicated data stays on <%-node.name%>.</small>
+																<%} else if (replication.state === 'paused') {%>
+																	<u-badge color="orange" tint="100" pill>Paused</u-badge>
+																	<small><%=(snapshotMode === 'disabled' ? 'Snapshots are off. Turn them on to replicate.' : 'Snapshotting is paused. Replication resumes when snapshotting is resumed.')%></small>
+																<%} else if (replication.state === 'running') {%>
+																	<u-badge color="blue" tint="100" pill>Replicating</u-badge>
+																	<small class="ms-auto" data-bs-toggle="tooltip" data-bs-original-title="<%=prettyBytes(replication.sent, { binary: true })%> / <%=prettyBytes(replication.total, { binary: true })%>"><span class="tooltip-hint"><%=progress%>%</span></small>
+																<%} else if (replication.state === 'interrupted') {%>
+																	<u-badge color="orange" tint="100" pill>Interrupted</u-badge>
+																	<small class="ms-auto" data-bs-toggle="tooltip" data-bs-original-title="<%=prettyBytes(replication.sent, { binary: true })%> / <%=prettyBytes(replication.total, { binary: true })%>"><span class="tooltip-hint"><%=progress%>%</span></small>
+																<%} else if (replication.state === 'failed') {%>
+																	<u-badge color="red" tint="100" pill>Failed</u-badge>
+																	<small><%-replication.error%> Tried <%=moment(replication.lastAttemptAt).fromNow()%>, trying again <%=moment(replication.nextAttemptAt).fromNow()%>.</small>
+																<%} else if (!replication.lastSucceededAt) {%>
+																	<u-badge color="gray" tint="100" pill>Waiting</u-badge>
+																	<small>The first replication starts with the next snapshot.</small>
+																<%} else if (replication.isBehind) {%>
+																	<u-badge color="orange" tint="100" pill>Behind</u-badge>
+																	<small>Snapshots are being taken, but none has reached <%-node.name%> in <%=moment(replication.lastSucceededAt).fromNow(true)%>.</small>
+																<%} else {%>
+																	<u-badge color="green" tint="100" pill>In sync</u-badge>
+																	<small>Replicated <%=moment(replication.lastSucceededAt).fromNow()%>.</small>
+																<%}%>
+															</div>
+															<%if (_.includes(['running', 'interrupted'], replication.state)) {%>
+																<u-progress shadow="false" class="d-block w-50 mt-2">
+																	<u-progress-bar color="<%=(replication.state === 'interrupted' ? 'orange' : 'blue')%>" width="<%=progress%>" striped="<%=(replication.state === 'running')%>" animated="<%=(replication.state === 'running')%>" warning-threshold="999" danger-threshold="999"></u-progress-bar>
+																</u-progress>
+																<%if (replication.state === 'interrupted') {%>
+																	<small class="d-block mt-2"><%-replication.error%> Resumes <%=moment(replication.nextAttemptAt).fromNow()%>, from where it stopped.</small>
+																<%}%>
+															<%}%>
+															<%if (replication.lastSucceededAt) {%>
+																<div class="d-flex flex-wrap gap-5 mt-3">
+																	<span class="d-flex flex-column"><small class="fg-4">Last replicated</small><small><%=moment(replication.lastSucceededAt).format('D MMM YYYY, HH:mm')%></small></span>
+																	<span class="d-flex flex-column"><small class="fg-4">Oldest snapshot</small><small><%=moment(replication.oldestSnapshotAt).format('D MMM YYYY')%></small></span>
+																</div>
+															<%}%>
+														<%}%>
+													</div>
+												</div>
+											<%})%>
+										</div>
+									<%}%>
+								</div>
 							</div>
 						</div>
 					<%}%>

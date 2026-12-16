@@ -14,7 +14,7 @@ const { subscribe } = createSubscription({
 		},
 		{
 			store: Host,
-			propertyNames: ['system', 'snapshots', 'snapshotRules']
+			propertyNames: ['system', 'snapshots', 'snapshotRules', 'discovery', 'peers', 'externalPeers', 'replications']
 		},
 		{
 			store: Share,
@@ -105,6 +105,25 @@ const getSnapshotRules = () => {
 	return Host.getSnapshotRules();
 };
 
+const getReplications = () => {
+	return Host.getReplications();
+};
+
+const toggleReplication = (data) => {
+	return Host.toggleReplication(data);
+};
+
+const getReplicationNodes = () => {
+	return [
+		..._.map(Host.getPeers(), (peer) => {
+			return { id: peer.id, name: (peer.name || peer.address), isExternal: false, isOnline: _.some(Host.getDiscovery(), { id: peer.id }) };
+		}),
+		..._.map(_.filter(Host.getExternalPeers(), { role: 'recipient' }), (peer) => {
+			return { id: peer.id, name: (peer.name || peer.address), isExternal: true, isOnline: null };
+		})
+	];
+};
+
 const getDefaultNetworkInterface = () => {
 	return _.find(Host.getSystem()?.networkInterfaces, { default: true });
 };
@@ -149,6 +168,9 @@ export {
 	getSystem,
 	getBackupDisks,
 	getSnapshotRules,
+	getReplicationNodes,
+	getReplications,
+	toggleReplication,
 	getDefaultNetworkInterface,
 	getDefaultNetworkInterfaceSpeed,
 	createBackupDisk,

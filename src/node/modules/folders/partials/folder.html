@@ -1,4 +1,4 @@
-<tr class="item cursor-pointer" data-id="<%-folder.name%>">
+<tr class="item <%=(folder.hasDataset === false ? '' : 'cursor-pointer')%>" data-id="<%-folder.name%>" data-has-dataset="<%=(folder.hasDataset !== false)%>">
 	<td class="d-none md:d-table-cell" style="width: 1px;">
 		<div class="row-image">
 			<span class="node-icon">
@@ -10,6 +10,9 @@
 	<td style="min-width: 210px; max-width: 0;">
 		<div class="d-flex align-items-center mb--1">
 			<div class="text-truncate"><%-folder.comment%></div>
+			<%if (folder.hasDataset === false) {%>
+				<u-badge color="gray" tint="100" class="ms-3" pill>Not replicated</u-badge>
+			<%}%>
 		</div>
 		<div class="d-flex">
 			<div class="text-truncate"><small class="fg-4"><%-folder.path%></small></div>

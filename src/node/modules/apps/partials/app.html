@@ -1,5 +1,5 @@
 <%const hasActiveContainers = _.some(app.projectContainers, (container) => _.includes(['running', 'restarting'], container.state));%>
-<tr class="item cursor-pointer" data-name="<%-app.name%>">
+<tr class="item <%=(app.hasDataset === false ? '' : 'cursor-pointer')%>" data-name="<%-app.name%>" data-has-dataset="<%=(app.hasDataset !== false)%>">
 	<td class="d-none md:d-table-cell" style="width: 1px;">
 		<div class="row-image <%=(hasActiveContainers ? '' : 'stopped')%>">
 			<%if (app.isUnmanaged) {%>
@@ -14,6 +14,9 @@
 	<td style="min-width: 210px; max-width: 0;">
 		<div class="d-flex align-items-center mb--1">
 			<div class="text-truncate"><%-app.title%></div>
+			<%if (app.hasDataset === false) {%>
+				<u-badge color="gray" tint="100" class="ms-3" pill>Not replicated</u-badge>
+			<%}%>
 			<%if (app.isUnmanaged) {%>
 				<u-badge color="gray" tint="100" class="ms-3" pill>Unmanaged</u-badge>
 			<%}%>

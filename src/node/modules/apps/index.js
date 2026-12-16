@@ -137,10 +137,13 @@ const expand = (event) => {
 		return;
 	}
 
-	event.preventDefault();
 	const row = event.target.closest('.item');
-	const name = row.dataset.name;
-	page(`/apps/${encodeURIComponent(name)}`);
+	if (!row || row.dataset.hasDataset === 'false') {
+		return;
+	}
+
+	event.preventDefault();
+	page(`/apps/${encodeURIComponent(row.dataset.name)}`);
 };
 
 const compress = (event) => {
@@ -486,6 +489,11 @@ const renderAppDetails = (name) => {
 		return;
 	}
 
+	if (app.hasDataset === false) {
+		page('/apps');
+		return;
+	}
+
 	const { jobs, appJobs, serviceJobs } = filterJobsByApp(appService.getJobs(), app);
 	const nextcloudJobs = _.filter(appService.getJobs(), (job) => { return _.startsWith(job.name, 'app:nextcloud:'); });
 	const nextcloudAppUpdates = appService.getNextcloudAppUpdates();
@@ -494,13 +502,15 @@ const renderAppDetails = (name) => {
 	const nextcloudAccounts = appService.getNextcloudAccounts();
 	const networkMaxBytesPerSec = appService.getDefaultNetworkInterfaceSpeed();
 	const snapshotRules = appService.getSnapshotRules();
+	const replicationNodes = appService.getReplicationNodes();
+	const replicationByDataset = appService.getReplications();
 	const integrationService = (_.toLower(app.name) === 'traefik' ? 'crowdsec' : _.toLower(app.name));
 	const isIntegrationRunning = app.isOnThisNode && _.some(app.projectContainers, (container) => { return _.toLower(container.labels?.comDockerComposeService) === integrationService && container.state === 'running'; });
 	const requestedTab = (appTabs[name] || 'services');
 	const activeTab = ((!isIntegrationRunning && (_.startsWith(requestedTab, 'mail-') || _.startsWith(requestedTab, 'nextcloud-') || _.startsWith(requestedTab, 'traefik-'))) || (!app.isOnThisNode && requestedTab === 'protection') ? 'services' : requestedTab);
 	morphdom(
 		details,
-		`<div>${appDetailsTemplate({ app, jobs, appJobs, serviceJobs, nextcloudJobs, nextcloudAppUpdates, nextcloudAccounts, mailserver, traefik, snapshotRules, appActionsTemplate, appProtectionTemplate, appRecoveryTemplate, appSnapshotActionsTemplate, appNextcloudAppsTemplate, appNextcloudAccountsTemplate, appMailserverTemplate, appTraefikTemplate, mailDnsRecordsTemplate, expandedChangelogs: [...expandedChangelogs], expandedDns: [...expandedDns], renderChangelog, renderSnapshots, networkMaxBytesPerSec, isIntegrationRunning, activeTab, prettyBytes, prettyMilliseconds, moment, banReason })}</div>`,
+		`<div>${appDetailsTemplate({ app, jobs, appJobs, serviceJobs, nextcloudJobs, nextcloudAppUpdates, nextcloudAccounts, mailserver, traefik, snapshotRules, replicationNodes, replicationByDataset, appActionsTemplate, appProtectionTemplate, appRecoveryTemplate, appSnapshotActionsTemplate, appNextcloudAppsTemplate, appNextcloudAccountsTemplate, appMailserverTemplate, appTraefikTemplate, mailDnsRecordsTemplate, expandedChangelogs: [...expandedChangelogs], expandedDns: [...expandedDns], renderChangelog, renderSnapshots, networkMaxBytesPerSec, isIntegrationRunning, activeTab, prettyBytes, prettyMilliseconds, moment, banReason })}</div>`,
 		{
 			childrenOnly: true,
 			onBeforeElUpdated: (fromEl, toEl) => {
@@ -669,6 +679,7 @@ syncResourceMetrics();
 import('node/modules/apps/logs');
 import('node/modules/apps/terminal');
 import('node/modules/apps/app_center');
+import('node/modules/apps/app_replication');
 import('node/modules/apps/app_install');
 import('node/modules/apps/app_custom');
 import('node/modules/apps/mailserver');
