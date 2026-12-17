@@ -160,6 +160,7 @@ function composeStacks(configured, containers) {
 				title: app?.title || project || _.trimStart(_.first(stackContainers[0].names), '/'),
 				icon: app?.icon || null,
 				isUnmanaged: !app,
+				isReplicated: Boolean(app?.replicaOf),
 				routes: getRoutes(stackContainers),
 				ports: getPorts(stackContainers),
 				isHostNetwork: _.some(stackContainers, isHostNetwork),
@@ -299,7 +300,9 @@ function composeTopology(configured, containers, shares, peers, discovery, clien
 		return null;
 	}
 
-	const stacks = composeStacks(configured, containers);
+	const isVirtualIpHolder = Boolean(system?.virtualIp?.holding);
+	const stacks = _.reject(composeStacks(configured, containers), (stack) => { return !isVirtualIpHolder && stack.isReplicated; });
+	const servedShares = _.reject(shares, (share) => { return !isVirtualIpHolder && Boolean(share.replicaOf); });
 	const proxy = _.find(stacks, (stack) => { return _.toLower(stack.name) === PROXY_STACK; }) || null;
 	const auth = (proxy ? _.find(stacks, (stack) => { return _.toLower(stack.name) === AUTH_STACK; }) || null : null);
 	const others = _.without(stacks, proxy, auth);
@@ -314,8 +317,8 @@ function composeTopology(configured, containers, shares, peers, discovery, clien
 		proxied,
 		published: _.filter(unrouted, (stack) => { return !_.isEmpty(stack.ports) || stack.isHostNetwork; }),
 		internal: _.filter(unrouted, (stack) => { return _.isEmpty(stack.ports) && !stack.isHostNetwork; }),
-		folders: composeShares(shares, false),
-		backupDisks: composeShares(shares, true),
+		folders: composeShares(servedShares, false),
+		backupDisks: composeShares(servedShares, true),
 		nodes,
 		clients: composeClients(clients, system, traffic, nodes)
 	};

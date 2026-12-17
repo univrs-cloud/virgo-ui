@@ -94,7 +94,7 @@
 									</h4>
 								</div>
 							</div>
-							<%if (folder.storage.snapshots > 0) {%>
+							<%if (folder.storage.snapshots > 0 || folder.isReplicated) {%>
 								<u-progress shadow="false">
 									<u-progress-bar width="<%=(folder.size > 0 ? folder.storage.dataset / folder.size * 100 : 0)%>" warning-threshold="999" danger-threshold="999" tip="Data: <%=prettyBytes(folder.storage.dataset, { binary: true })%>"></u-progress-bar>
 									<u-progress-bar color="indigo" tint="100" width="<%=(folder.size > 0 ? _.min([folder.storage.snapshots / folder.size * 100, 100 - (folder.storage.dataset / folder.size * 100)]) : 0)%>" warning-threshold="999" danger-threshold="999" tip="Snapshots: <%=prettyBytes(folder.storage.snapshots, { binary: true })%>"></u-progress-bar>

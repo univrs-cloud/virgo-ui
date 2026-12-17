@@ -20,7 +20,7 @@
 		</div>
 	</td>
 	<td class="text-nowrap d-none md:d-table-cell">
-		<%if (!folder.isNotReplicated) {%>
+		<%if (!folder.isNotReplicated && !folder.isReplicated) {%>
 			<%if (_.isEmpty(folder.clients)) {%>
 				<u-badge color="gray" tint="100" pill>
 					<i class="icon-user icon-xs"></i>
@@ -35,7 +35,7 @@
 		<%}%>
 	</td>
 	<td class="text-end text-nowrap d-none md:d-table-cell">
-		<%if (!folder.isNotReplicated) {%>
+		<%if (!folder.isNotReplicated && !folder.isReplicated) {%>
 			<small class="fw-light fg-emphasis-secondary d-flex">
 				<span class="d-inline-block text-start" style="width: 12px;">
 					<i class="icon-arrow-down icon-fw icon-2xs fg-blue-500"></i>
@@ -77,7 +77,7 @@
 				<%} else {%>
 					<i class="icon-circle-slash icon-width-auto fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="<%-(folder.snapshotDataset ? 'Snapshots disabled' : 'No snapshots are taken of this folder.')%>"></i>
 				<%}%>
-				<%if (folder.canChangeSnapshots && snapshotMode !== 'disabled') {%>
+				<%if ((folder.canChangeSnapshots && snapshotMode !== 'disabled') || folder.isReplicated) {%>
 					<small class="fw-light fg-emphasis-secondary ms-auto"><%=prettyBytes(folder.storage?.snapshots || 0, { binary: true })%></small>
 				<%}%>
 			</div>

@@ -96,7 +96,7 @@
 									</h4>
 								</div>
 							</div>
-							<%if (backupDisk.storage.snapshots > 0) {%>
+							<%if (backupDisk.storage.snapshots > 0 || backupDisk.isReplicated) {%>
 								<u-progress shadow="false">
 									<u-progress-bar width="<%=(backupDisk.size > 0 ? backupDisk.storage.dataset / backupDisk.size * 100 : 0)%>" warning-threshold="999" danger-threshold="999" tip="Data: <%=prettyBytes(backupDisk.storage.dataset, { binary: true })%>"></u-progress-bar>
 									<u-progress-bar color="indigo" tint="100" width="<%=(backupDisk.size > 0 ? _.min([backupDisk.storage.snapshots / backupDisk.size * 100, 100 - (backupDisk.storage.dataset / backupDisk.size * 100)]) : 0)%>" warning-threshold="999" danger-threshold="999" tip="Snapshots: <%=prettyBytes(backupDisk.storage.snapshots, { binary: true })%>"></u-progress-bar>
