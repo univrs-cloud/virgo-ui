@@ -4,6 +4,8 @@
 <div class="d-flex sm:d-none align-items-center pb-3">
 	<u-badge color="gray" tint="100" pill>Nodes</u-badge>
 </div>
+<%const problemPages = { app: '/apps/', folder: '/folders/', backupDisk: '/time-capsule/' }%>
+<%const problemIcons = { app: 'icon-grip', folder: 'icon-folder', backupDisk: 'icon-history' }%>
 <div class="node-list d-flex flex-wrap align-items-center gap-3 font-tabular-nums">
 	<div class="node card border-0 mb-0 d-grid sm:d-flex flex-row align-items-center column-gap-3 row-gap-1 px-4 py-2">
 		<div class="node-info d-contents sm:d-flex flex-wrap flex-grow-1 align-items-center column-gap-3 row-gap-1">
@@ -45,17 +47,35 @@
 					<%}%>
 				</div>
 			</div>
-			<div class="dropdown">
-				<span data-bs-toggle="menu" data-bs-placement="top-end sm:bottom-end" class="btn-icon btn-text theme-secondary btn-sm"><i class="icon-ellipsis-vertical icon-fw fg-secondary"></i></span>
-				<div class="menu w-max">
-					<%if (system?.virtualIp?.holding && seen) {%>
-						<a href="#" class="menu-item" data-action="handover" data-peer="<%-node.id%>"><i class="icon-arrow-left-right icon-fw"></i>Hand over virtual IP</a>
-						<div class="menu-divider"></div>
-					<%} else if (seen && seen.holdsVirtualIp && seen.virtualIp === system?.virtualIp?.address) {%>
-						<a href="#" class="menu-item" data-action="promote"><i class="icon-arrow-left-right icon-fw"></i>Take over virtual IP</a>
-						<div class="menu-divider"></div>
-					<%}%>
-					<a href="#" class="menu-item fg-danger" data-action="remove" data-peer="<%-node?.id%>"><i class="icon-circle-minus icon-fw"></i>Remove node</a>
+			<div class="node-actions d-flex align-items-center gap-3">
+				<%const problems = _.filter(replicationProblems, { nodeId: node?.id })%>
+				<%if (!_.isEmpty(problems)) {%>
+					<div class="dropdown d-flex">
+						<u-badge color="<%=(_.some(problems, 'isFailed') ? 'red' : 'orange')%>" tint="100" class="font-monospace cursor-pointer" data-bs-toggle="menu" data-bs-placement="bottom-end"><i class="icon-triangle-alert icon-fw me-1"></i><%=_.size(problems)%></u-badge>
+						<div class="menu w-max">
+							<h6 class="menu-header">Replication problems</h6>
+							<%_.each(problems, (problem) => {%>
+								<a href="<%=(problem.type ? `${problemPages[problem.type]}${encodeURIComponent(problem.name)}` : '#')%>" class="menu-item d-flex align-items-center gap-3 <%=(problem.type ? '' : 'disabled')%>">
+									<i class="<%=(problemIcons[problem.type] || 'icon-database')%> icon-fw"></i>
+									<span class="flex-grow-1"><%-problem.title%></span>
+									<small class="<%=(problem.isFailed ? 'fg-danger' : 'fg-warning')%>"><%=(problem.isFailed ? 'Failed' : 'Behind')%></small>
+								</a>
+							<%})%>
+						</div>
+					</div>
+				<%}%>
+				<div class="dropdown">
+					<span data-bs-toggle="menu" data-bs-placement="top-end sm:bottom-end" class="btn-icon btn-text theme-secondary btn-sm"><i class="icon-ellipsis-vertical icon-fw fg-secondary"></i></span>
+					<div class="menu w-max">
+						<%if (system?.virtualIp?.holding && seen) {%>
+							<a href="#" class="menu-item" data-action="handover" data-peer="<%-node.id%>"><i class="icon-arrow-left-right icon-fw"></i>Hand over virtual IP</a>
+							<div class="menu-divider"></div>
+						<%} else if (seen && seen.holdsVirtualIp && seen.virtualIp === system?.virtualIp?.address) {%>
+							<a href="#" class="menu-item" data-action="promote"><i class="icon-arrow-left-right icon-fw"></i>Take over virtual IP</a>
+							<div class="menu-divider"></div>
+						<%}%>
+						<a href="#" class="menu-item fg-danger" data-action="remove" data-peer="<%-node?.id%>"><i class="icon-circle-minus icon-fw"></i>Remove node</a>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -75,6 +95,22 @@
 				</div>
 			</div>
 			<div class="node-actions d-flex align-items-center gap-3">
+				<%const problems = _.filter(replicationProblems, { nodeId: node?.id })%>
+				<%if (!_.isEmpty(problems)) {%>
+					<div class="dropdown d-flex">
+						<u-badge color="<%=(_.some(problems, 'isFailed') ? 'red' : 'orange')%>" tint="100" class="font-monospace cursor-pointer" data-bs-toggle="menu" data-bs-placement="bottom-end"><i class="icon-triangle-alert icon-fw me-1"></i><%=_.size(problems)%></u-badge>
+						<div class="menu w-max">
+							<h6 class="menu-header">Replication problems</h6>
+							<%_.each(problems, (problem) => {%>
+								<a href="<%=(problem.type ? `${problemPages[problem.type]}${encodeURIComponent(problem.name)}` : '#')%>" class="menu-item d-flex align-items-center gap-3 <%=(problem.type ? '' : 'disabled')%>">
+									<i class="<%=(problemIcons[problem.type] || 'icon-database')%> icon-fw"></i>
+									<span class="flex-grow-1"><%-problem.title%></span>
+									<small class="<%=(problem.isFailed ? 'fg-danger' : 'fg-warning')%>"><%=(problem.isFailed ? 'Failed' : 'Behind')%></small>
+								</a>
+							<%})%>
+						</div>
+					</div>
+				<%}%>
 				<u-badge color="gray" tint="100">external</u-badge>
 				<div class="dropdown">
 					<span data-bs-toggle="menu" data-bs-placement="top-end sm:bottom-end" class="btn-icon btn-text theme-secondary btn-sm"><i class="icon-ellipsis-vertical icon-fw fg-secondary"></i></span>
