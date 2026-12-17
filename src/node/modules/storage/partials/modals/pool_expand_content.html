@@ -92,8 +92,8 @@
 		<u-progress-bar color="green" tint="400" width="<%=(100 - capacityWidth)%>" warning-threshold="999" danger-threshold="999" tip="Added: <%=prettyBytes(addedBytes, { binary: true })%>"></u-progress-bar>
 	</u-progress>
 	<div class="d-flex flex-wrap gap-5 mt-3">
-		<small class="fg-emphasis-secondary"><i class="icon-circle icon-2xs fg-blue-300 me-1 align-middle"></i>Capacity now: <%=prettyBytes(capacityBytes, { binary: true })%></small>
-		<small class="fg-emphasis-secondary"><i class="icon-circle icon-2xs fg-green-400 me-1 align-middle"></i>Added: <%=prettyBytes(addedBytes, { binary: true })%></small>
+		<small class="fg-emphasis-secondary"><i class="icon-circle-filled icon-2xs fg-blue-300 me-1 align-middle"></i>Capacity now: <%=prettyBytes(capacityBytes, { binary: true })%></small>
+		<small class="fg-emphasis-secondary"><i class="icon-circle-filled icon-2xs fg-green-400 me-1 align-middle"></i>Added: <%=prettyBytes(addedBytes, { binary: true })%></small>
 		<small class="fg-emphasis-secondary ms-auto">New capacity: <%=prettyBytes(totalBytes, { binary: true })%></small>
 	</div>
 </div>

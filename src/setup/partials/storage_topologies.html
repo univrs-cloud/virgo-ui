@@ -101,11 +101,11 @@
 					<%}%>
 				</u-progress>
 				<span class="d-flex flex-wrap gap-5 mt-3">
-					<small class="fg-emphasis-secondary"><i class="icon-circle icon-2xs fg-blue-500 me-1 align-middle"></i>Capacity: <%=prettyBytes(topology.usableBytes, { binary: true })%></small>
-					<small class="fg-emphasis-secondary"><i class="icon-circle icon-2xs fg-pink-400 me-1 align-middle"></i>Protection: <%=_.pluralize('drive', protectionDrives, true)%></small>
+					<small class="fg-emphasis-secondary"><i class="icon-circle-filled icon-2xs fg-blue-500 me-1 align-middle"></i>Capacity: <%=prettyBytes(topology.usableBytes, { binary: true })%></small>
+					<small class="fg-emphasis-secondary"><i class="icon-circle-filled icon-2xs fg-pink-400 me-1 align-middle"></i>Protection: <%=_.pluralize('drive', protectionDrives, true)%></small>
 					<%if (unusedPercent > 0) {%>
 						<small class="fg-emphasis-secondary">
-							<i class="icon-circle icon-2xs fg-gray-500 me-1 align-middle"></i>Unused: <%=prettyBytes(unusedBytes, { binary: true })%>
+							<i class="icon-circle-filled icon-2xs fg-gray-500 me-1 align-middle"></i>Unused: <%=prettyBytes(unusedBytes, { binary: true })%>
 							<%if (!_.isEmpty(unusedDrives)) {%>
 								<span class="fg-4">(<%=_.pluralize('drive', _.size(unusedDrives), true)%> left out of the pool)</span>
 							<%} else {%>

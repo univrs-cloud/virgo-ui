@@ -9,7 +9,7 @@
 					<span class="node-icon">
 						<i class="icon-server-nas icon-fw fg-gray-500"></i>
 						<%if (_.isNull(node.isOnline)) {%>
-							<i class="icon-circle fg-3"></i>
+							<i class="icon-circle-filled fg-3"></i>
 						<%} else {%>
 							<span class="rounded-circle <%=(node.isOnline ? 'bg-success' : 'bg-danger')%>" data-bs-toggle="tooltip" data-bs-original-title="<%=(node.isOnline ? 'Online' : 'Offline')%>"></span>
 						<%}%>

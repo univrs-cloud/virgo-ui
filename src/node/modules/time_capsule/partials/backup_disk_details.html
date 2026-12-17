@@ -118,75 +118,77 @@
 							<%}%>
 						</div>
 
-						<div class="list-group-item pt-5 pb-7">
-							<div class="d-flex align-items-center min-w-0 mb-3">
-								<i class="icon-user icon-fw fg-4 me-3"></i>
-								<div class="text-truncate min-w-0">Authorized users</div>
-							</div>
-							<%_.each((backupDisk.validUsers || [null]), (user) => {%>
-								<%const account = _.find(users, { username: user });%>
-								<div class="d-flex flex-wrap align-items-center gap-3 mt-3">
-									<div class="min-w-0">
-										<u-badge color="<%=(account?.isDisabled ? 'gray' : 'purple')%>" pill><%-(account?.fullname || user || 'Guest') + (account?.isDisabled ? ' (locked)' : '')%></u-badge>
-									</div>
-									<%if (!account?.isDisabled) {%>
-										<div class="border-start ps-3 flex-shrink-0">
-											<div class="d-flex align-items-center">
-												<a href="#" class="fg-body underline-0" data-action="copy-to-clipboard" data-bs-toggle="tooltip" data-bs-original-title="Click to copy the backup disk address. In Finder, press ⌘K and paste it to connect. This lets Time Machine use it for backups."><i class="icon-brand-apple icon-fw"></i></a>
-												<span class="copy d-none">smb://<%-(user ? `${user}@` : '')%><%-accessOn%>/<%-backupDisk.name%></span>
-											</div>
-										</div>
-									<%}%>
+						<%if (!backupDisk.isReplicated) {%>
+							<div class="list-group-item pt-5 pb-7">
+								<div class="d-flex align-items-center min-w-0 mb-3">
+									<i class="icon-user icon-fw fg-4 me-3"></i>
+									<div class="text-truncate min-w-0">Authorized users</div>
 								</div>
-							<%})%>
-						</div>
+								<%_.each((backupDisk.validUsers || [null]), (user) => {%>
+									<%const account = _.find(users, { username: user });%>
+									<div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+										<div class="min-w-0">
+											<u-badge color="<%=(account?.isDisabled ? 'gray' : 'purple')%>" pill><%-(account?.fullname || user || 'Guest') + (account?.isDisabled ? ' (locked)' : '')%></u-badge>
+										</div>
+										<%if (!account?.isDisabled) {%>
+											<div class="border-start ps-3 flex-shrink-0">
+												<div class="d-flex align-items-center">
+													<a href="#" class="fg-body underline-0" data-action="copy-to-clipboard" data-bs-toggle="tooltip" data-bs-original-title="Click to copy the backup disk address. In Finder, press ⌘K and paste it to connect. This lets Time Machine use it for backups."><i class="icon-brand-apple icon-fw"></i></a>
+													<span class="copy d-none">smb://<%-(user ? `${user}@` : '')%><%-accessOn%>/<%-backupDisk.name%></span>
+												</div>
+											</div>
+										<%}%>
+									</div>
+								<%})%>
+							</div>
 
-						<div class="list-group-item pt-5 pb-7">
-							<div class="d-flex align-items-center min-w-0 mb-3">
-								<i class="icon-monitor-pc icon-fw fg-4 me-3"></i>
-								<div class="text-truncate min-w-0">Clients</div>
-								<small class="fg-4 ms-3">(<%=_.size(backupDisk.clients)%>)</small>
-							</div>
-							<%if (_.isEmpty(backupDisk.clients)) {%>
-								<small class="fg-4">No clients connected.</small>
-							<%}%>
-							<%_.each(backupDisk.clients, (client, index) => {%>
-								<div class="row g-3 align-items-center <%=(index > 0 ? 'mt-3' : '')%>">
-									<div class="col-12">
-										<div class="d-flex align-items-center min-w-0">
-											<span class="position-relative d-inline-flex flex-shrink-0 me-3">
-												<i class="icon-laptop icon-fw fg-4"></i>
-												<i class="icon-circle icon-2xs icon-width-auto lh-1 position-absolute top-0 start-100 translate-middle fg-green-300"></i>
-											</span>
-											<span class="text-truncate min-w-0"><%-_.join(client.usernames, ', ')%></span>
-											<small class="fg-4 text-nowrap ms-3"><%-client.address%></small>
-										</div>
-									</div>
-									<div class="col-12 md:col-6 lg:col-4 2xl:col-12">
-										<div class="row g-3">
-											<div class="col-6">
-												<div class="d-flex align-items-center justify-content-between">
-													<small class="fg-4"><i class="icon-arrow-down icon-fw me-1 fg-blue-500"></i>RX</small>
-													<small class="fw-light"><%=_.prettyBitRate(client.rx)%></small>
-												</div>
-												<u-progress shadow="false" class="d-block">
-													<u-progress-bar width="<%=(networkMaxBytesPerSec > 0 ? _.min([(client.rx / networkMaxBytesPerSec) * 100, 100]) : 0)%>"></u-progress-bar>
-												</u-progress>
-											</div>
-											<div class="col-6">
-												<div class="d-flex align-items-center justify-content-between">
-													<small class="fg-4"><i class="icon-arrow-up icon-fw me-1 fg-purple-500"></i>TX</small>
-													<small class="fw-light"><%=_.prettyBitRate(client.tx)%></small>
-												</div>
-												<u-progress shadow="false" class="d-block">
-													<u-progress-bar width="<%=(networkMaxBytesPerSec > 0 ? _.min([(client.tx / networkMaxBytesPerSec) * 100, 100]) : 0)%>"></u-progress-bar>
-												</u-progress>
-											</div>
-										</div>
-									</div>
+							<div class="list-group-item pt-5 pb-7">
+								<div class="d-flex align-items-center min-w-0 mb-3">
+									<i class="icon-monitor-pc icon-fw fg-4 me-3"></i>
+									<div class="text-truncate min-w-0">Clients</div>
+									<small class="fg-4 ms-3">(<%=_.size(backupDisk.clients)%>)</small>
 								</div>
-							<%})%>
-						</div>
+								<%if (_.isEmpty(backupDisk.clients)) {%>
+									<small class="fg-4">No clients connected.</small>
+								<%}%>
+								<%_.each(backupDisk.clients, (client, index) => {%>
+									<div class="row g-3 align-items-center <%=(index > 0 ? 'mt-3' : '')%>">
+										<div class="col-12">
+											<div class="d-flex align-items-center min-w-0">
+												<span class="position-relative d-inline-flex flex-shrink-0 me-3">
+													<i class="icon-laptop icon-fw fg-4"></i>
+													<i class="icon-circle-filled icon-2xs icon-width-auto lh-1 position-absolute top-0 start-100 translate-middle fg-green-300"></i>
+												</span>
+												<span class="text-truncate min-w-0"><%-_.join(client.usernames, ', ')%></span>
+												<small class="fg-4 text-nowrap ms-3"><%-client.address%></small>
+											</div>
+										</div>
+										<div class="col-12 md:col-6 lg:col-4 2xl:col-12">
+											<div class="row g-3">
+												<div class="col-6">
+													<div class="d-flex align-items-center justify-content-between">
+														<small class="fg-4"><i class="icon-arrow-down icon-fw me-1 fg-blue-500"></i>RX</small>
+														<small class="fw-light"><%=_.prettyBitRate(client.rx)%></small>
+													</div>
+													<u-progress shadow="false" class="d-block">
+														<u-progress-bar width="<%=(networkMaxBytesPerSec > 0 ? _.min([(client.rx / networkMaxBytesPerSec) * 100, 100]) : 0)%>"></u-progress-bar>
+													</u-progress>
+												</div>
+												<div class="col-6">
+													<div class="d-flex align-items-center justify-content-between">
+														<small class="fg-4"><i class="icon-arrow-up icon-fw me-1 fg-purple-500"></i>TX</small>
+														<small class="fw-light"><%=_.prettyBitRate(client.tx)%></small>
+													</div>
+													<u-progress shadow="false" class="d-block">
+														<u-progress-bar width="<%=(networkMaxBytesPerSec > 0 ? _.min([(client.tx / networkMaxBytesPerSec) * 100, 100]) : 0)%>"></u-progress-bar>
+													</u-progress>
+												</div>
+											</div>
+										</div>
+									</div>
+								<%})%>
+							</div>
+						<%}%>
 					</div>
 				</div>
 				<div class="detail-main">

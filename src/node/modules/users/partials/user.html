@@ -50,20 +50,20 @@
 			<span class="fg-4">—</span>
 		<%} else if (_.isEmpty(sessions)) {%>
 			<u-badge color="gray" tint="100" pill>
-				<i class="icon-circle icon-2xs"></i>
+				<i class="icon-circle-filled icon-2xs"></i>
 				<small>0</small>
 			</u-badge>
 		<%} else {%>
 			<a href="#user-sessions" class="d-inline-flex align-items-center gap-1 text-decoration-none" data-bs-toggle="dialog">
 				<%if (_.some(sessions, 'isConnected')) {%>
 					<u-badge color="gray" tint="100" pill>
-						<i class="icon-circle icon-2xs fg-green-500"></i>
+						<i class="icon-circle-filled icon-2xs fg-green-500"></i>
 						<small><%-_.size(_.filter(sessions, 'isConnected'))%></small>
 					</u-badge>
 				<%}%>
 				<%if (!_.every(sessions, 'isConnected')) {%>
 					<u-badge color="gray" tint="100" pill>
-						<i class="icon-circle icon-2xs"></i>
+						<i class="icon-circle-filled icon-2xs"></i>
 						<small><%-_.size(_.reject(sessions, 'isConnected'))%></small>
 					</u-badge>
 				<%}%>
@@ -72,7 +72,7 @@
 	</td>
 	<td class="text-nowrap d-none md:d-table-cell">
 		<%if (user.isReplicated) {%>
-			<u-badge color="gray" tint="100" tip="Can log in only after this node takes over the virtual IP." pill>replicated</u-badge>
+			<i class="icon-repeat icon-fw fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="Replicated. Can log in only after this node takes over the virtual IP."></i>
 		<%} else if (user.isDisabled) {%>
 			<u-badge color="red" pill>locked</u-badge>
 		<%} else {%>

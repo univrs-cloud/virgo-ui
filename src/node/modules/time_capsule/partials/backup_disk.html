@@ -21,58 +21,69 @@
 	<td style="min-width: 210px; max-width: 0;">
 		<div class="d-flex align-items-center mb--1">
 			<div class="text-truncate"><%-backupDisk.comment%></div>
-			<%if (backupDisk.isNotReplicated) {%>
-				<u-badge color="gray" tint="100" class="ms-3" pill>Not replicated</u-badge>
-			<%}%>
 		</div>
 		<div class="d-flex">
 			<div class="text-truncate"><small class="fg-4"><%-backupDisk.path%></small></div>
 		</div>
 	</td>
 	<td class="text-nowrap d-none md:d-table-cell">
-		<%if (_.isEmpty(backupDisk.clients)) {%>
-			<u-badge color="gray" tint="100" pill>
-				<i class="icon-user icon-xs"></i>
-				<small>0</small>
-			</u-badge>
-		<%} else {%>
-			<u-badge color="gray" tint="100" tip="<%-_.map(backupDisk.clients, (client) => { return _.escape(`${_.join(client.usernames, ', ')} (${client.address})`); }).join('<br>')%>" pill>
-				<i class="icon-user icon-xs fg-green-500"></i>
-				<small><%-_.size(backupDisk.clients)%></small>
-			</u-badge>
+		<%if (!backupDisk.isNotReplicated) {%>
+			<%if (_.isEmpty(backupDisk.clients)) {%>
+				<u-badge color="gray" tint="100" pill>
+					<i class="icon-user icon-xs"></i>
+					<small>0</small>
+				</u-badge>
+			<%} else {%>
+				<u-badge color="gray" tint="100" tip="<%-_.map(backupDisk.clients, (client) => { return _.escape(`${_.join(client.usernames, ', ')} (${client.address})`); }).join('<br>')%>" pill>
+					<i class="icon-user icon-xs fg-green-500"></i>
+					<small><%-_.size(backupDisk.clients)%></small>
+				</u-badge>
+			<%}%>
 		<%}%>
 	</td>
 	<td class="text-end text-nowrap d-none md:d-table-cell">
-		<small class="fw-light fg-emphasis-secondary d-flex">
-			<span class="d-inline-block text-start" style="width: 12px;">
-				<i class="icon-arrow-down icon-fw icon-2xs fg-blue-500"></i>
-			</span>
-			<span class="ms-auto"><%=_.prettyBitRate(backupDisk.network.rx)%></span>
-		</small>
-		<small class="fw-light fg-emphasis-secondary d-flex">
-			<span class="d-inline-block text-start" style="width: 12px;">
-				<i class="icon-arrow-up icon-fw icon-2xs fg-purple-500"></i>
-			</span>
-			<span class="ms-auto"><%=_.prettyBitRate(backupDisk.network.tx)%></span>
-		</small>
+		<%if (!backupDisk.isNotReplicated) {%>
+			<small class="fw-light fg-emphasis-secondary d-flex">
+				<span class="d-inline-block text-start" style="width: 12px;">
+					<i class="icon-arrow-down icon-fw icon-2xs fg-blue-500"></i>
+				</span>
+				<span class="ms-auto"><%=_.prettyBitRate(backupDisk.network.rx)%></span>
+			</small>
+			<small class="fw-light fg-emphasis-secondary d-flex">
+				<span class="d-inline-block text-start" style="width: 12px;">
+					<i class="icon-arrow-up icon-fw icon-2xs fg-purple-500"></i>
+				</span>
+				<span class="ms-auto"><%=_.prettyBitRate(backupDisk.network.tx)%></span>
+			</small>
+		<%}%>
 	</td>
 	<td class="text-end text-nowrap d-none md:d-table-cell">
-		<small class="fw-light fg-emphasis-secondary"><%=prettyBytes(backupDisk.size || 0, { binary: true })%></small>
+		<%if (!backupDisk.isNotReplicated) {%>
+			<small class="fw-light fg-emphasis-secondary"><%=prettyBytes(backupDisk.size || 0, { binary: true })%></small>
+		<%}%>
 	</td>
 	<td class="text-end text-nowrap d-none md:d-table-cell">
-		<small class="fw-light fg-emphasis-secondary tooltip-hint" data-bs-toggle="tooltip" data-bs-original-title="<%=prettyBytes(backupDisk.alloc || 0, { binary: true })%>"><%=backupDisk.cap.toFixed(2)%>%</small>
-		<u-progress shadow="false">
-			<u-progress-bar width="<%=backupDisk.cap%>"></u-progress-bar>
-		</u-progress>
+		<%if (!backupDisk.isNotReplicated) {%>
+			<small class="fw-light fg-emphasis-secondary tooltip-hint" data-bs-toggle="tooltip" data-bs-original-title="<%=prettyBytes(backupDisk.alloc || 0, { binary: true })%>"><%=backupDisk.cap.toFixed(2)%>%</small>
+			<u-progress shadow="false">
+				<u-progress-bar width="<%=backupDisk.cap%>"></u-progress-bar>
+			</u-progress>
+		<%}%>
 	</td>
 	<td class="text-end text-nowrap d-none md:d-table-cell">
-		<small class="fw-light fg-emphasis-secondary tooltip-hint" data-bs-toggle="tooltip" data-bs-original-title="<%=snapshotTooltip%>"><%=_.sumBy(backupDisk.backups, (m) => { return _.size(m.snapshots || []); })%></small>
+		<%if (!backupDisk.isNotReplicated) {%>
+			<small class="fw-light fg-emphasis-secondary tooltip-hint" data-bs-toggle="tooltip" data-bs-original-title="<%=snapshotTooltip%>"><%=_.sumBy(backupDisk.backups, (m) => { return _.size(m.snapshots || []); })%></small>
+		<%}%>
 	</td>
 	<td class="text-center">
-		<%if (backupDisk.isReplicated) {%>
-			<u-badge color="gray" tint="100" pill>replicated</u-badge>
+		<%if (backupDisk.isNotReplicated) {%>
+			<i class="icon-repeat-off icon-fw fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="Not replicated"></i>
 		<%} else {%>
-			<u-switch class="share-switch d-inline-block align-middle" <%=(backupDisk.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) && isVirtualIpHolder ? '' : 'disabled')%>></u-switch>
+			<%if (backupDisk.isReplicated) {%>
+				<i class="icon-repeat icon-fw fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="Replicated"></i>
+			<%} else {%>
+				<u-switch class="share-switch d-inline-block align-middle" <%=(backupDisk.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) && isVirtualIpHolder ? '' : 'disabled')%>></u-switch>
+			<%}%>
 		<%}%>
 	</td>
 	<td class="text-center px-0">

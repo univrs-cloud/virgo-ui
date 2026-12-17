@@ -17,6 +17,7 @@ const render = (state) => {
 	const adopted = state.peers;
 	const externalPeers = state.externalPeers;
 	const discovered = state.discovery;
+	const jobs = state.jobs || [];
 	morphdom(
 		container,
 		`<div>${peerTemplate({
@@ -24,6 +25,7 @@ const render = (state) => {
 			adopted,
 			externalPeers,
 			discovered,
+			jobs,
 			available: _.reject(discovered, (node) => { return _.some(adopted, { id: node.id }); }),
 			isVirtualIpConfigured: (!_.isEmpty(system?.virtualIp) || _.some(discovered, (node) => { return Boolean(node?.virtualIp); }))
 		})}</div>`,

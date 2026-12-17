@@ -14,73 +14,84 @@
 	<td style="min-width: 210px; max-width: 0;">
 		<div class="d-flex align-items-center mb--1">
 			<div class="text-truncate"><%-folder.comment%></div>
-			<%if (folder.isNotReplicated) {%>
-				<u-badge color="gray" tint="100" class="ms-3" pill>Not replicated</u-badge>
-			<%}%>
 		</div>
 		<div class="d-flex">
 			<div class="text-truncate"><small class="fg-4"><%-folder.path%></small></div>
 		</div>
 	</td>
 	<td class="text-nowrap d-none md:d-table-cell">
-		<%if (_.isEmpty(folder.clients)) {%>
-			<u-badge color="gray" tint="100" pill>
-				<i class="icon-user icon-xs"></i>
-				<small>0</small>
-			</u-badge>
-		<%} else {%>
-			<u-badge color="gray" tint="100" tip="<%-_.map(folder.clients, (client) => { return _.escape(`${_.join(client.usernames, ', ')} (${client.address})`); }).join('<br>')%>" pill>
-				<i class="icon-user icon-xs fg-green-500"></i>
-				<small><%-_.size(folder.clients)%></small>
-			</u-badge>
+		<%if (!folder.isNotReplicated) {%>
+			<%if (_.isEmpty(folder.clients)) {%>
+				<u-badge color="gray" tint="100" pill>
+					<i class="icon-user icon-xs"></i>
+					<small>0</small>
+				</u-badge>
+			<%} else {%>
+				<u-badge color="gray" tint="100" tip="<%-_.map(folder.clients, (client) => { return _.escape(`${_.join(client.usernames, ', ')} (${client.address})`); }).join('<br>')%>" pill>
+					<i class="icon-user icon-xs fg-green-500"></i>
+					<small><%-_.size(folder.clients)%></small>
+				</u-badge>
+			<%}%>
 		<%}%>
 	</td>
 	<td class="text-end text-nowrap d-none md:d-table-cell">
-		<small class="fw-light fg-emphasis-secondary d-flex">
-			<span class="d-inline-block text-start" style="width: 12px;">
-				<i class="icon-arrow-down icon-fw icon-2xs fg-blue-500"></i>
-			</span>
-			<span class="ms-auto"><%=_.prettyBitRate(folder.network.rx)%></span>
-		</small>
-		<small class="fw-light fg-emphasis-secondary d-flex">
-			<span class="d-inline-block text-start" style="width: 12px;">
-				<i class="icon-arrow-up icon-fw icon-2xs fg-purple-500"></i>
-			</span>
-			<span class="ms-auto"><%=_.prettyBitRate(folder.network.tx)%></span>
-		</small>
+		<%if (!folder.isNotReplicated) {%>
+			<small class="fw-light fg-emphasis-secondary d-flex">
+				<span class="d-inline-block text-start" style="width: 12px;">
+					<i class="icon-arrow-down icon-fw icon-2xs fg-blue-500"></i>
+				</span>
+				<span class="ms-auto"><%=_.prettyBitRate(folder.network.rx)%></span>
+			</small>
+			<small class="fw-light fg-emphasis-secondary d-flex">
+				<span class="d-inline-block text-start" style="width: 12px;">
+					<i class="icon-arrow-up icon-fw icon-2xs fg-purple-500"></i>
+				</span>
+				<span class="ms-auto"><%=_.prettyBitRate(folder.network.tx)%></span>
+			</small>
+		<%}%>
 	</td>
 	<td class="text-end text-nowrap d-none md:d-table-cell">
-		<small class="fw-light fg-emphasis-secondary"><%=prettyBytes(folder.size || 0, { binary: true })%></small>
+		<%if (!folder.isNotReplicated) {%>
+			<small class="fw-light fg-emphasis-secondary"><%=prettyBytes(folder.size || 0, { binary: true })%></small>
+		<%}%>
 	</td>
 	<td class="text-end text-nowrap d-none md:d-table-cell">
-		<small class="fw-light fg-emphasis-secondary tooltip-hint" data-bs-toggle="tooltip" data-bs-original-title="<%=prettyBytes(folder.alloc || 0, { binary: true })%>"><%=folder.cap.toFixed(2)%>%</small>
-		<u-progress shadow="false">
-			<u-progress-bar width="<%=folder.cap%>"></u-progress-bar>
-		</u-progress>
+		<%if (!folder.isNotReplicated) {%>
+			<small class="fw-light fg-emphasis-secondary tooltip-hint" data-bs-toggle="tooltip" data-bs-original-title="<%=prettyBytes(folder.alloc || 0, { binary: true })%>"><%=folder.cap.toFixed(2)%>%</small>
+			<u-progress shadow="false">
+				<u-progress-bar width="<%=folder.cap%>"></u-progress-bar>
+			</u-progress>
+		<%}%>
 	</td>
 	<td class="text-end text-nowrap d-none md:d-table-cell">
-		<%
-			const snapshotMode = _.toLower(folder.snapshotPolicy?.mode || 'disabled');
-			const snapshotSource = (folder.snapshotSource ? ` with ${folder.snapshotSource}` : '');
-		%>
-		<div class="d-flex align-items-center gap-3">
-			<%if (snapshotMode === 'enabled') {%>
-				<i class="icon-circle-play icon-width-auto fg-green-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots enabled<%-snapshotSource%>"></i>
-			<%} else if (snapshotMode === 'paused') {%>
-				<i class="icon-circle-pause icon-width-auto fg-orange-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots paused<%-snapshotSource%>"></i>
-			<%} else {%>
-				<i class="icon-circle-slash icon-width-auto fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="<%-(folder.snapshotDataset ? 'Snapshots disabled' : 'No snapshots are taken of this folder.')%>"></i>
-			<%}%>
-			<%if (folder.canChangeSnapshots && snapshotMode !== 'disabled') {%>
-				<small class="fw-light fg-emphasis-secondary ms-auto"><%=prettyBytes(folder.storage?.snapshots || 0, { binary: true })%></small>
-			<%}%>
-		</div>
+		<%if (!folder.isNotReplicated) {%>
+			<%
+				const snapshotMode = _.toLower(folder.snapshotPolicy?.mode || 'disabled');
+				const snapshotSource = (folder.snapshotSource ? ` with ${folder.snapshotSource}` : '');
+			%>
+			<div class="d-flex align-items-center gap-3">
+				<%if (snapshotMode === 'enabled') {%>
+					<i class="icon-circle-play icon-width-auto fg-green-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots enabled<%-snapshotSource%>"></i>
+				<%} else if (snapshotMode === 'paused') {%>
+					<i class="icon-circle-pause icon-width-auto fg-orange-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots paused<%-snapshotSource%>"></i>
+				<%} else {%>
+					<i class="icon-circle-slash icon-width-auto fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="<%-(folder.snapshotDataset ? 'Snapshots disabled' : 'No snapshots are taken of this folder.')%>"></i>
+				<%}%>
+				<%if (folder.canChangeSnapshots && snapshotMode !== 'disabled') {%>
+					<small class="fw-light fg-emphasis-secondary ms-auto"><%=prettyBytes(folder.storage?.snapshots || 0, { binary: true })%></small>
+				<%}%>
+			</div>
+		<%}%>
 	</td>
 	<td class="text-center">
-		<%if (folder.isReplicated) {%>
-			<u-badge color="gray" tint="100" pill>replicated</u-badge>
+		<%if (folder.isNotReplicated) {%>
+			<i class="icon-repeat-off icon-fw fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="Not replicated"></i>
 		<%} else {%>
-			<u-switch class="share-switch d-inline-block align-middle" <%=(folder.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) && isVirtualIpHolder ? '' : 'disabled')%>></u-switch>
+			<%if (folder.isReplicated) {%>
+				<i class="icon-repeat icon-fw fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="Replicated"></i>
+			<%} else {%>
+				<u-switch class="share-switch d-inline-block align-middle" <%=(folder.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) && isVirtualIpHolder ? '' : 'disabled')%>></u-switch>
+			<%}%>
 		<%}%>
 	</td>
 	<td class="text-center px-0">

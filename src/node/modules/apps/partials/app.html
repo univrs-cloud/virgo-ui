@@ -14,9 +14,6 @@
 	<td style="min-width: 210px; max-width: 0;">
 		<div class="d-flex align-items-center mb--1">
 			<div class="text-truncate"><%-app.title%></div>
-			<%if (app.isNotReplicated) {%>
-				<u-badge color="gray" tint="100" class="ms-3" pill>Not replicated</u-badge>
-			<%}%>
 			<%if (app.isUnmanaged) {%>
 				<u-badge color="gray" tint="100" class="ms-3" pill>Unmanaged</u-badge>
 			<%}%>
@@ -40,95 +37,109 @@
 					</a>
 				<%})%>
 			</div>
-		<%} else {%>
+		<%} else if (!app.isNotReplicated) {%>
 			&mdash;
 		<%}%>
 	</td>
 	<td class="text-end text-nowrap d-none md:d-table-cell">
-		<%if (!hasActiveContainers) {%>
-			<small class="fw-light fg-4">&mdash;</small>
-		<%} else if (!app.resourceMetrics) {%>
-			<i class="icon-loader-circle icon-fw icon-spin"></i>
-		<%} else {%>
-			<small class="fw-light fg-emphasis-secondary"><%=app.resourceMetrics?.cpu?.percent.toFixed(2)%>%</small>
-			<u-progress shadow="false">
-				<u-progress-bar width="<%=app.resourceMetrics?.cpu?.percent%>"></u-progress-bar>
-			</u-progress>
+		<%if (!app.isNotReplicated) {%>
+			<%if (!hasActiveContainers) {%>
+				<small class="fw-light fg-4">&mdash;</small>
+			<%} else if (!app.resourceMetrics) {%>
+				<i class="icon-loader-circle icon-fw icon-spin"></i>
+			<%} else {%>
+				<small class="fw-light fg-emphasis-secondary"><%=app.resourceMetrics?.cpu?.percent.toFixed(2)%>%</small>
+				<u-progress shadow="false">
+					<u-progress-bar width="<%=app.resourceMetrics?.cpu?.percent%>"></u-progress-bar>
+				</u-progress>
+			<%}%>
 		<%}%>
 	</td>
 	<td class="text-end text-nowrap d-none md:d-table-cell">
-		<%if (!hasActiveContainers) {%>
-			<small class="fw-light fg-4">&mdash;</small>
-		<%} else if (!app.resourceMetrics) {%>
-			<i class="icon-loader-circle icon-fw icon-spin"></i>
-		<%} else {%>
-			<small class="fw-light fg-emphasis-secondary tooltip-hint" data-bs-toggle="tooltip" data-bs-original-title="<%=prettyBytes(app.resourceMetrics?.memory?.usage || 0, { binary: true })%>"><%=app.resourceMetrics?.memory?.percent.toFixed(2)%>%</small>
-			<u-progress shadow="false">
-				<u-progress-bar width="<%=app.resourceMetrics?.memory?.percent%>"></u-progress-bar>
-			</u-progress>
+		<%if (!app.isNotReplicated) {%>
+			<%if (!hasActiveContainers) {%>
+				<small class="fw-light fg-4">&mdash;</small>
+			<%} else if (!app.resourceMetrics) {%>
+				<i class="icon-loader-circle icon-fw icon-spin"></i>
+			<%} else {%>
+				<small class="fw-light fg-emphasis-secondary tooltip-hint" data-bs-toggle="tooltip" data-bs-original-title="<%=prettyBytes(app.resourceMetrics?.memory?.usage || 0, { binary: true })%>"><%=app.resourceMetrics?.memory?.percent.toFixed(2)%>%</small>
+				<u-progress shadow="false">
+					<u-progress-bar width="<%=app.resourceMetrics?.memory?.percent%>"></u-progress-bar>
+				</u-progress>
+			<%}%>
 		<%}%>
 	</td>
 	<td class="text-end text-nowrap d-none md:d-table-cell">
-		<%if (!hasActiveContainers) {%>
-			<small class="fw-light fg-4">&mdash;</small>
-		<%} else if (!app.resourceMetrics) {%>
-			<i class="icon-loader-circle icon-fw icon-spin"></i>
-		<%} else {%>
-			<small class="fw-light fg-emphasis-secondary d-flex">
-				<span class="d-inline-block text-start" style="width: 12px;">
-					<i class="icon-arrow-down icon-fw icon-2xs fg-blue-500"></i>
-				</span>
-				<span class="ms-auto"><%=_.prettyBitRate(app.resourceMetrics?.network?.rx || 0)%></span>
-			</small>
-			<small class="fw-light fg-emphasis-secondary d-flex">
-				<span class="d-inline-block text-start" style="width: 12px;">
-					<i class="icon-arrow-up icon-fw icon-2xs fg-purple-500"></i>
-				</span>
-				<span class="ms-auto"><%=_.prettyBitRate(app.resourceMetrics?.network?.tx || 0)%></span>
-			</small>
+		<%if (!app.isNotReplicated) {%>
+			<%if (!hasActiveContainers) {%>
+				<small class="fw-light fg-4">&mdash;</small>
+			<%} else if (!app.resourceMetrics) {%>
+				<i class="icon-loader-circle icon-fw icon-spin"></i>
+			<%} else {%>
+				<small class="fw-light fg-emphasis-secondary d-flex">
+					<span class="d-inline-block text-start" style="width: 12px;">
+						<i class="icon-arrow-down icon-fw icon-2xs fg-blue-500"></i>
+					</span>
+					<span class="ms-auto"><%=_.prettyBitRate(app.resourceMetrics?.network?.rx || 0)%></span>
+				</small>
+				<small class="fw-light fg-emphasis-secondary d-flex">
+					<span class="d-inline-block text-start" style="width: 12px;">
+						<i class="icon-arrow-up icon-fw icon-2xs fg-purple-500"></i>
+					</span>
+					<span class="ms-auto"><%=_.prettyBitRate(app.resourceMetrics?.network?.tx || 0)%></span>
+				</small>
+			<%}%>
 		<%}%>
 	</td>
 	<td class="text-end text-nowrap d-none md:d-table-cell">
-		<%if (!app.resourceMetrics) {%>
-			<i class="icon-loader-circle icon-fw icon-spin"></i>
-		<%} else {%>
-			<small class="fw-light fg-emphasis-secondary"><%=prettyBytes(app.resourceMetrics?.storage?.dataset || 0, { binary: true })%></small>
+		<%if (!app.isNotReplicated) {%>
+			<%if (!app.resourceMetrics) {%>
+				<i class="icon-loader-circle icon-fw icon-spin"></i>
+			<%} else {%>
+				<small class="fw-light fg-emphasis-secondary"><%=prettyBytes(app.resourceMetrics?.storage?.dataset || 0, { binary: true })%></small>
+			<%}%>
 		<%}%>
 	</td>
 	<td class="text-nowrap d-none md:d-table-cell">
-		<div class="d-flex align-items-center w-100">
-			<div class="w-100 text-end">
-				<%if (!app.resourceMetrics) {%>
-					<i class="icon-loader-circle icon-fw icon-spin"></i>
-				<%} else {%>
-					<%const snapshotMode = _.toLower(app.snapshotPolicy?.mode);%>
-					<div class="d-flex align-items-center gap-3">
-						<%if (snapshotMode === 'enabled') {%>
-							<i class="icon-circle-play icon-width-auto fg-green-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots enabled"></i>
-						<%} else if (snapshotMode === 'paused') {%>
-							<i class="icon-circle-pause icon-width-auto fg-orange-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots paused"></i>
-						<%} else if (snapshotMode === 'disabled') {%>
-							<i class="icon-circle-slash icon-width-auto fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots disabled"></i>
-						<%}%>
-						<%if (snapshotMode !== 'disabled') {%>
-							<small class="fw-light fg-emphasis-secondary ms-auto"><%=prettyBytes(app.resourceMetrics?.storage?.snapshots || 0, { binary: true })%></small>
-						<%}%>
-					</div>
-				<%}%>
+		<%if (!app.isNotReplicated) {%>
+			<div class="d-flex align-items-center w-100">
+				<div class="w-100 text-end">
+					<%if (!app.resourceMetrics) {%>
+						<i class="icon-loader-circle icon-fw icon-spin"></i>
+					<%} else {%>
+						<%const snapshotMode = _.toLower(app.snapshotPolicy?.mode);%>
+						<div class="d-flex align-items-center gap-3">
+							<%if (snapshotMode === 'enabled') {%>
+								<i class="icon-circle-play icon-width-auto fg-green-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots enabled"></i>
+							<%} else if (snapshotMode === 'paused') {%>
+								<i class="icon-circle-pause icon-width-auto fg-orange-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots paused"></i>
+							<%} else if (snapshotMode === 'disabled') {%>
+								<i class="icon-circle-slash icon-width-auto fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots disabled"></i>
+							<%}%>
+							<%if (snapshotMode !== 'disabled') {%>
+								<small class="fw-light fg-emphasis-secondary ms-auto"><%=prettyBytes(app.resourceMetrics?.storage?.snapshots || 0, { binary: true })%></small>
+							<%}%>
+						</div>
+					<%}%>
+				</div>
 			</div>
-		</div>
+		<%}%>
 	</td>
 	<td class="text-center text-nowrap d-none md:d-table-cell">
-		<%let color =''%>
-		<%if (app.state === 'success') color = 'green'%>
-		<%if (app.state === 'warning') color = 'yellow'%>
-		<%if (_.includes(['danger', undefined], app.state)) color = 'red'%>
-		<%if (app.isReplicated) {%>
-			<u-badge color="gray" tint="100" pill>replicated</u-badge>
+		<%if (app.isNotReplicated) {%>
+			<i class="icon-repeat-off icon-fw fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="Not replicated"></i>
 		<%} else {%>
-			<u-badge color="<%=color%>" class="font-tabular-nums" pill>
-				<%=_.size(_.filter(app.projectContainers, { state: 'running' }))%> / <%=_.size(app.projectContainers)%>
-			</u-badge>
+			<%let color =''%>
+			<%if (app.state === 'success') color = 'green'%>
+			<%if (app.state === 'warning') color = 'yellow'%>
+			<%if (_.includes(['danger', undefined], app.state)) color = 'red'%>
+			<%if (app.isReplicated) {%>
+				<i class="icon-repeat icon-fw fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="Replicated"></i>
+			<%} else {%>
+				<u-badge color="<%=color%>" class="font-tabular-nums" pill>
+					<%=_.size(_.filter(app.projectContainers, { state: 'running' }))%> / <%=_.size(app.projectContainers)%>
+				</u-badge>
+			<%}%>
 		<%}%>
 	</td>
 	<td class="text-center px-0">

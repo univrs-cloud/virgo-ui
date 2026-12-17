@@ -66,7 +66,7 @@
 				<div class="d-contents sm:d-flex align-items-center gap-3">
 					<span class="node-icon">
 						<i class="icon-server-nas icon-fw fg-gray-500"></i>
-						<i class="icon-circle fg-3"></i>
+						<i class="icon-circle-filled fg-3"></i>
 					</span>
 					<span class="fg-emphasis-secondary"><%-node?.name || 'unknown'%></span>
 				</div>
@@ -106,7 +106,7 @@
 					<%}%>
 				</div>
 			</div>
-			<u-button color="blue" size="sm" data-action="adopt" data-peer="<%-node?.id%>" <%=(!isVirtualIpConfigured ? 'tip="To adopt another node a <u>virtual IP</u> must be configured.<br>It can be configured on <strong>System > Network > Interface</strong>." disabled' : (!system?.virtualIp?.holding ? 'tip="Only the virtual IP holder can adopt another node." disabled' : (!node?.setupCompleted ? `tip="${_.escape(node?.name || 'That node')} has not finished its own setup yet." disabled` : (_.toLower(node?.version) !== _.toLower(system?.api?.version) ? `tip="${_.escape(node?.name || 'That node')} runs ${(node?.version ? `version ${_.escape(node.version)}` : 'an older version')}, this node runs version ${_.escape(system?.api?.version)}.<br>Update both to the same version to adopt." disabled` : ''))))%>>Adopt</u-button>
+			<u-button color="blue" size="sm" data-action="adopt" data-peer="<%-node?.id%>" <%=(_.some(jobs, (job) => { return job.data?.config?.peerId === node?.id; }) ? 'disabled' : (!isVirtualIpConfigured ? 'tip="To adopt another node a <u>virtual IP</u> must be configured.<br>It can be configured on <strong>System > Network > Interface</strong>." disabled' : (!system?.virtualIp?.holding ? 'tip="Only the virtual IP holder can adopt another node." disabled' : (!node?.setupCompleted ? `tip="${_.escape(node?.name || 'That node')} has not finished its own setup yet." disabled` : (_.toLower(node?.version) !== _.toLower(system?.api?.version) ? `tip="${_.escape(node?.name || 'That node')} runs ${(node?.version ? `version ${_.escape(node.version)}` : 'an older version')}, this node runs version ${_.escape(system?.api?.version)}.<br>Update both to the same version to adopt." disabled` : '')))))%>>Adopt</u-button>
 		</div>
 	<%})%>
 	<%if (system?.virtualIp?.holding) {%>

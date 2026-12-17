@@ -56,7 +56,7 @@
 	}
 }
 
-.icon-circle::before {
+.icon-circle-filled::before {
 	content: "";
 	width: calc(0.5rem / #{v.$glyph-scale});
 	height: calc(0.5rem / #{v.$glyph-scale});
