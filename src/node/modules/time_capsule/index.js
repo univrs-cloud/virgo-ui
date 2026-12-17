@@ -148,14 +148,25 @@ const filterJobsByBackupDisk = (jobs, backupDisk) => {
 	return _.filter(jobs, (job) => { return job.data?.config?.comment === backupDisk.comment || job.data?.config?.name === backupDisk.name; });
 };
 
+const findSwitchJob = (jobs, element) => {
+	if (element.classList.contains('replication-switch')) {
+		return _.find(jobs, { name: 'host:replications:toggle', data: { config: { dataset: element.dataset.replicationDataset, nodeId: element.dataset.replicationNode } } });
+	}
+
+	return _.find(jobs, { name: 'share:toggle', data: { config: { name: element.closest('.item').dataset.id } } });
+};
+
 const holdPendingSwitch = (jobs) => {
 	return (fromEl, toEl) => {
-		if (!fromEl.classList.contains('share-switch') || !fromEl.dataset.pending) {
+		if (!fromEl.matches('.share-switch, .replication-switch') || !fromEl.dataset.pending) {
 			return;
 		}
 
-		const name = fromEl.closest('.item').dataset.id;
-		const job = _.find(jobs, (job) => { return job.name === 'share:toggle' && job.data?.config?.name === name; });
+		if (toEl.dataset.replicationDataset !== fromEl.dataset.replicationDataset || toEl.dataset.replicationNode !== fromEl.dataset.replicationNode) {
+			return;
+		}
+
+		const job = findSwitchJob(jobs, fromEl);
 		if (job?.progress?.state === 'failed') {
 			delete fromEl.dataset.pending;
 			fromEl.checked = !fromEl.checked;
@@ -195,14 +206,15 @@ const renderBackupDiskDetails = (name) => {
 	const snapshotRules = backupDiskService.getSnapshotRules();
 	const replicationNodes = backupDiskService.getReplicationNodes();
 	const replicationByDataset = backupDiskService.getReplications();
+	const replicationJobs = backupDiskService.getReplicationJobs();
 	const receivedReplication = _.find(backupDiskService.getReceivedReplications(), { dataset: backupDisk.dataset, sourceId: backupDisk.replicaOf });
 	const isVirtualIpHolder = Boolean(backupDiskService.getSystem()?.virtualIp?.holding);
 	const requestedTab = (backupDiskTabs[name] || 'overview');
 	const activeTab = ((requestedTab === 'backups' && _.isEmpty(backupDisk.backups)) || (requestedTab === 'protection' && !isVirtualIpHolder) ? 'overview' : requestedTab);
 	morphdom(
 		details,
-		`<div>${backupDiskDetailsTemplate({ backupDisk, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, replicationNodes, replicationByDataset, receivedReplication, system: backupDiskService.getSystem(), isVirtualIpHolder, activeTab, backupDiskActionsTemplate, snapshotsImage, backupDiskSnapshotActionsTemplate, replicationNodesTemplate, receivedReplicationTemplate, renderSnapshots, prettyBytes, moment })}</div>`,
-		{ childrenOnly: true, onBeforeElUpdated: holdPendingSwitch(jobs) }
+		`<div>${backupDiskDetailsTemplate({ backupDisk, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, replicationNodes, replicationByDataset, replicationJobs, receivedReplication, system: backupDiskService.getSystem(), isVirtualIpHolder, activeTab, backupDiskActionsTemplate, snapshotsImage, backupDiskSnapshotActionsTemplate, replicationNodesTemplate, receivedReplicationTemplate, renderSnapshots, prettyBytes, moment })}</div>`,
+		{ childrenOnly: true, onBeforeElUpdated: holdPendingSwitch(_.concat(jobs, replicationJobs)) }
 	);
 };
 

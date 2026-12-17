@@ -148,14 +148,25 @@ const filterJobsByFolder = (jobs, folder) => {
 	return _.filter(jobs, (job) => { return job.data?.config?.comment === folder.comment || job.data?.config?.name === folder.name; });
 };
 
+const findSwitchJob = (jobs, element) => {
+	if (element.classList.contains('replication-switch')) {
+		return _.find(jobs, { name: 'host:replications:toggle', data: { config: { dataset: element.dataset.replicationDataset, nodeId: element.dataset.replicationNode } } });
+	}
+
+	return _.find(jobs, { name: 'share:toggle', data: { config: { name: element.closest('.item').dataset.id } } });
+};
+
 const holdPendingSwitch = (jobs) => {
 	return (fromEl, toEl) => {
-		if (!fromEl.classList.contains('share-switch') || !fromEl.dataset.pending) {
+		if (!fromEl.matches('.share-switch, .replication-switch') || !fromEl.dataset.pending) {
 			return;
 		}
 
-		const name = fromEl.closest('.item').dataset.id;
-		const job = _.find(jobs, (job) => { return job.name === 'share:toggle' && job.data?.config?.name === name; });
+		if (toEl.dataset.replicationDataset !== fromEl.dataset.replicationDataset || toEl.dataset.replicationNode !== fromEl.dataset.replicationNode) {
+			return;
+		}
+
+		const job = findSwitchJob(jobs, fromEl);
 		if (job?.progress?.state === 'failed') {
 			delete fromEl.dataset.pending;
 			fromEl.checked = !fromEl.checked;
@@ -195,14 +206,15 @@ const renderFolderDetails = (name) => {
 	const snapshotRules = folderService.getSnapshotRules();
 	const replicationNodes = folderService.getReplicationNodes();
 	const replicationByDataset = folderService.getReplications();
+	const replicationJobs = folderService.getReplicationJobs();
 	const receivedReplication = _.find(folderService.getReceivedReplications(), { dataset: folder.dataset, sourceId: folder.replicaOf });
 	const isVirtualIpHolder = Boolean(folderService.getSystem()?.virtualIp?.holding);
 	const requestedTab = (folderTabs[name] || 'overview');
 	const activeTab = (!isVirtualIpHolder && requestedTab === 'protection' ? 'overview' : requestedTab);
 	morphdom(
 		details,
-		`<div>${folderDetailsTemplate({ folder, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, replicationNodes, replicationByDataset, receivedReplication, system: folderService.getSystem(), isVirtualIpHolder, activeTab, folderActionsTemplate, snapshotsImage, folderSnapshotActionsTemplate, replicationNodesTemplate, receivedReplicationTemplate, renderSnapshots, prettyBytes, moment })}</div>`,
-		{ childrenOnly: true, onBeforeElUpdated: holdPendingSwitch(jobs) }
+		`<div>${folderDetailsTemplate({ folder, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, replicationNodes, replicationByDataset, replicationJobs, receivedReplication, system: folderService.getSystem(), isVirtualIpHolder, activeTab, folderActionsTemplate, snapshotsImage, folderSnapshotActionsTemplate, replicationNodesTemplate, receivedReplicationTemplate, renderSnapshots, prettyBytes, moment })}</div>`,
+		{ childrenOnly: true, onBeforeElUpdated: holdPendingSwitch(_.concat(jobs, replicationJobs)) }
 	);
 };
 

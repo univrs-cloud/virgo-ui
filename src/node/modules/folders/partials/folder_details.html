@@ -309,7 +309,7 @@
 										<%} else if (_.isEmpty(replicationNodes)) {%>
 											<span class="d-block fg-4">Adopt a node on the Dashboard to replicate this folder.</span>
 										<%} else {%>
-											<%=replicationNodesTemplate({ replicationNodes, replications: replicationByDataset?.[folder.dataset], dataset: folder.dataset, snapshotMode, prettyBytes, moment })%>
+											<%=replicationNodesTemplate({ replicationNodes, replications: replicationByDataset?.[folder.dataset], replicationJobs, dataset: folder.dataset, snapshotMode, prettyBytes, moment })%>
 										<%}%>
 									</div>
 								</div>

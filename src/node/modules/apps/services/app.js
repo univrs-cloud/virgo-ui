@@ -25,13 +25,13 @@ const { subscribe } = createSubscription({
 		}
 	],
 	filters: {
-		jobs: isAppsJob
+		jobs: (job) => { return isAppsJob(job) || isReplicationJob(job); }
 	},
 	attachStore: storeAttach.beforeCallbacks,
 	mapState: (properties) => {
 		return {
 			apps: composeAllApps(properties?.configured, properties?.containers, properties?.appsResourceMetrics, properties?.imageUpdates, properties?.nextcloud?.appUpdates, properties?.snapshots, properties?.templates, Boolean(properties?.system?.virtualIp?.holding)),
-			jobs: properties?.jobs || [],
+			jobs: _.filter(properties?.jobs, isAppsJob),
 			nextcloudAppUpdates: properties?.nextcloud?.appUpdates,
 			mailserver: sortMailserver(properties?.mailserver),
 			traefik: sortTraefik(properties?.traefik, properties?.configured),
@@ -87,6 +87,10 @@ function sortNextcloudAccounts(nextcloudAccounts) {
 
 function isAppsJob(job) {
 	return _.startsWith(job?.name, 'app');
+}
+
+function isReplicationJob(job) {
+	return job?.name === 'host:replications:toggle';
 }
 
 function isGated(field) {
@@ -311,6 +315,10 @@ const getJobs = () => {
 	return _.filter(Job.getJobs() || [], isAppsJob);
 };
 
+const getReplicationJobs = () => {
+	return _.filter(Job.getJobs() || [], isReplicationJob);
+};
+
 const getApps = () => {
 	return composeAllApps(Docker.getConfigured(), Docker.getContainers(), Docker.getAppsResourceMetrics(), Docker.getImageUpdates(), Docker.getNextcloud()?.appUpdates, Host.getSnapshots(), Docker.getTemplates(), Boolean(Host.getSystem()?.virtualIp?.holding));
 };
@@ -348,7 +356,7 @@ const getReceivedReplications = () => {
 };
 
 const toggleReplication = (data) => {
-	return Host.toggleReplication(data);
+	Host.toggleReplication(data);
 };
 
 const getReplicationNodes = () => {
@@ -457,6 +465,7 @@ export {
 	watchResourceMetrics,
 	getSocket,
 	getJobs,
+	getReplicationJobs,
 	getApps,
 	getNextcloudAppUpdates,
 	getNextcloudAccounts,

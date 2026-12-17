@@ -3,7 +3,7 @@
 		<%const replication = _.find(replications, { nodeId: node.id });%>
 		<%const progress = (replication?.total ? _.round(replication.sent / replication.total * 100) : 0);%>
 		<div class="d-flex align-items-start gap-3">
-			<u-switch class="replication-switch flex-shrink-0" data-replication-node="<%-node.id%>" data-replication-dataset="<%-dataset%>" <%=(replication?.isEnabled ? 'checked' : '')%> <%=(snapshotMode === 'disabled' ? 'disabled' : '')%>></u-switch>
+			<u-switch class="replication-switch flex-shrink-0" data-replication-node="<%-node.id%>" data-replication-dataset="<%-dataset%>" <%=(replication?.isEnabled ? 'checked' : '')%> <%=(snapshotMode === 'disabled' || _.some(replicationJobs, { data: { config: { dataset, nodeId: node.id } } }) ? 'disabled' : '')%>></u-switch>
 			<div class="min-w-0 flex-fill">
 				<div class="d-flex align-items-center gap-2">
 					<span class="node-icon">

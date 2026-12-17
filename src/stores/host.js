@@ -412,7 +412,7 @@ class Host extends Store {
 	}
 
 	toggleReplication(data) {
-		return this.socket.timeout(10000).emitWithAck('host:replications:toggle', data);
+		this.socket.emit('host:replications:toggle', data);
 	}
 
 	createSnapshotRule(data) {

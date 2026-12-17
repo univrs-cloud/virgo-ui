@@ -483,6 +483,34 @@ const filterJobsByApp = (jobs, app) => {
 	return { jobs: _.concat(appJobs, serviceJobs), appJobs, serviceJobs };
 };
 
+const holdPendingSwitch = (jobs) => {
+	return (fromEl, toEl) => {
+		if (!fromEl.classList.contains('replication-switch') || !fromEl.dataset.pending) {
+			return;
+		}
+
+		if (toEl.dataset.replicationDataset !== fromEl.dataset.replicationDataset || toEl.dataset.replicationNode !== fromEl.dataset.replicationNode) {
+			return;
+		}
+
+		const job = _.find(jobs, { name: 'host:replications:toggle', data: { config: { dataset: fromEl.dataset.replicationDataset, nodeId: fromEl.dataset.replicationNode } } });
+		if (job?.progress?.state === 'failed') {
+			delete fromEl.dataset.pending;
+			fromEl.checked = !fromEl.checked;
+			fromEl.disabled = false;
+			return false;
+		}
+
+		if (!job && toEl.hasAttribute('checked') === fromEl.checked) {
+			delete fromEl.dataset.pending;
+			return;
+		}
+
+		fromEl.disabled = toEl.hasAttribute('disabled');
+		return false;
+	};
+};
+
 const renderAppDetails = (name) => {
 	if (!name) {
 		return;
@@ -508,6 +536,8 @@ const renderAppDetails = (name) => {
 	const snapshotRules = appService.getSnapshotRules();
 	const replicationNodes = appService.getReplicationNodes();
 	const replicationByDataset = appService.getReplications();
+	const replicationJobs = appService.getReplicationJobs();
+	const holdReplicationSwitch = holdPendingSwitch(replicationJobs);
 	const receivedReplication = _.find(appService.getReceivedReplications(), { dataset: app.dataset, sourceId: app.replicaOf });
 	const integrationService = (_.toLower(app.name) === 'traefik' ? 'crowdsec' : _.toLower(app.name));
 	const isIntegrationRunning = app.isOnThisNode && _.some(app.projectContainers, (container) => { return _.toLower(container.labels?.comDockerComposeService) === integrationService && container.state === 'running'; });
@@ -516,13 +546,15 @@ const renderAppDetails = (name) => {
 	const activeTab = (app.isReplicated && reachableTab === 'services' ? 'recovery' : reachableTab);
 	morphdom(
 		details,
-		`<div>${appDetailsTemplate({ app, jobs, appJobs, serviceJobs, nextcloudJobs, nextcloudAppUpdates, nextcloudAccounts, mailserver, traefik, snapshotRules, replicationNodes, replicationByDataset, receivedReplication, system: appService.getSystem(), appActionsTemplate, appProtectionTemplate, appRecoveryTemplate, appSnapshotActionsTemplate, appNextcloudAppsTemplate, appNextcloudAccountsTemplate, appMailserverTemplate, appTraefikTemplate, mailDnsRecordsTemplate, replicationNodesTemplate, receivedReplicationTemplate, expandedChangelogs: [...expandedChangelogs], expandedDns: [...expandedDns], renderChangelog, renderSnapshots, networkMaxBytesPerSec, isIntegrationRunning, activeTab, prettyBytes, prettyMilliseconds, moment, banReason })}</div>`,
+		`<div>${appDetailsTemplate({ app, jobs, appJobs, serviceJobs, nextcloudJobs, nextcloudAppUpdates, nextcloudAccounts, mailserver, traefik, snapshotRules, replicationNodes, replicationByDataset, replicationJobs, receivedReplication, system: appService.getSystem(), appActionsTemplate, appProtectionTemplate, appRecoveryTemplate, appSnapshotActionsTemplate, appNextcloudAppsTemplate, appNextcloudAccountsTemplate, appMailserverTemplate, appTraefikTemplate, mailDnsRecordsTemplate, replicationNodesTemplate, receivedReplicationTemplate, expandedChangelogs: [...expandedChangelogs], expandedDns: [...expandedDns], renderChangelog, renderSnapshots, networkMaxBytesPerSec, isIntegrationRunning, activeTab, prettyBytes, prettyMilliseconds, moment, banReason })}</div>`,
 		{
 			childrenOnly: true,
 			onBeforeElUpdated: (fromEl, toEl) => {
 				if (fromEl.classList.contains('logs-container') || fromEl.classList.contains('terminal-container')) {
 					return false;
 				}
+
+				return holdReplicationSwitch(fromEl, toEl);
 			}
 		}
 	);

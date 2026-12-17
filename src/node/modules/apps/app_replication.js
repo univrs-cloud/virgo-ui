@@ -2,27 +2,19 @@ import * as appService from 'node/modules/apps/services/app';
 
 const module = document.querySelector('#apps');
 
-const toggleReplication = async (event) => {
+const toggleReplication = (event) => {
 	if (!event.target.classList.contains('replication-switch')) {
 		return;
 	}
 
 	event.detail.target.blur();
+	event.target.dataset.pending = 'true';
 	const data = {
 		dataset: event.target.dataset.replicationDataset,
 		nodeId: event.target.dataset.replicationNode,
 		isEnabled: event.target.checked
 	};
-	try {
-		const result = await appService.toggleReplication(data);
-		if (result?.status !== 'succeeded') {
-			event.target.checked = !data.isEnabled;
-			notifier.add({ title: result?.message || 'Could not change replication.', type: 'error', duration: 0 });
-		}
-	} catch (error) {
-		event.target.checked = !data.isEnabled;
-		notifier.add({ title: 'Could not change replication.', type: 'error', duration: 0 });
-	}
+	appService.toggleReplication(data);
 };
 
 module.addEventListener('switch-changed', toggleReplication);

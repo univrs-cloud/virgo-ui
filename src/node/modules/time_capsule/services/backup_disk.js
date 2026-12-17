@@ -27,7 +27,7 @@ const { subscribe } = createSubscription({
 		}
 	],
 	filters: {
-		jobs: isBackupDisksJob
+		jobs: (job) => { return isBackupDisksJob(job) || isReplicationJob(job); }
 	},
 	attachStore: storeAttach.beforeCallbacks,
 	mapState: (properties) => {
@@ -36,7 +36,7 @@ const { subscribe } = createSubscription({
 		return {
 			backupDisks,
 			networkInterface,
-			jobs: properties?.jobs || [],
+			jobs: _.filter(properties?.jobs, isBackupDisksJob),
 			isVirtualIpHolder: Boolean(properties?.system?.virtualIp?.holding)
 		};
 	}
@@ -44,6 +44,10 @@ const { subscribe } = createSubscription({
 
 function isBackupDisksJob(job) {
 	return _.startsWith(job?.name, 'share');
+}
+
+function isReplicationJob(job) {
+	return job?.name === 'host:replications:toggle';
 }
 
 function composeBackupDisks(shares, clients, snapshots, isVirtualIpHolder) {
@@ -96,6 +100,10 @@ const getJobs = () => {
 	return _.filter(Job.getJobs() || [], isBackupDisksJob);
 };
 
+const getReplicationJobs = () => {
+	return _.filter(Job.getJobs() || [], isReplicationJob);
+};
+
 const getSystem = () => {
 	return Host.getSystem();
 };
@@ -117,7 +125,7 @@ const getReceivedReplications = () => {
 };
 
 const toggleReplication = (data) => {
-	return Host.toggleReplication(data);
+	Host.toggleReplication(data);
 };
 
 const getReplicationNodes = () => {
@@ -165,6 +173,7 @@ const rollbackBackupDisk = (data) => {
 export {
 	subscribe,
 	getJobs,
+	getReplicationJobs,
 	getSystem,
 	getBackupDisks,
 	getSnapshotRules,

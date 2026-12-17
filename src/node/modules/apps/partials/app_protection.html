@@ -110,7 +110,7 @@
 			<%} else if (_.isEmpty(replicationNodes)) {%>
 				<span class="d-block fg-4">Adopt a node on the Dashboard to replicate this app.</span>
 			<%} else {%>
-				<%=replicationNodesTemplate({ replicationNodes, replications: replicationByDataset?.[app.dataset], dataset: app.dataset, snapshotMode, prettyBytes, moment })%>
+				<%=replicationNodesTemplate({ replicationNodes, replications: replicationByDataset?.[app.dataset], replicationJobs, dataset: app.dataset, snapshotMode, prettyBytes, moment })%>
 			<%}%>
 		</div>
 	<%}%>

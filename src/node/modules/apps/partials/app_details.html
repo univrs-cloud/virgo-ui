@@ -550,7 +550,7 @@
 							</div>
 						</div>
 						<div class="<%=(activeTab === 'protection' ? '' : 'd-none')%>">
-							<%=appProtectionTemplate({ app, appJobs, snapshotRules, replicationNodes, replicationByDataset, replicationNodesTemplate, prettyBytes, moment })%>
+							<%=appProtectionTemplate({ app, appJobs, snapshotRules, replicationNodes, replicationByDataset, replicationJobs, replicationNodesTemplate, prettyBytes, moment })%>
 						</div>
 						<div class="<%=(activeTab === 'recovery' ? '' : 'd-none')%>">
 							<%=appRecoveryTemplate({ app, appJobs, appSnapshotActionsTemplate, renderSnapshots })%>
