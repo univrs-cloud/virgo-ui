@@ -3,21 +3,18 @@
 		const snapshotTierOrder = ['frequently', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'update'];
 		const snapshotTierColors = { frequently: 'blue-200', hourly: 'blue-300', daily: 'blue-500', weekly: 'indigo-300', monthly: 'indigo-500', yearly: 'indigo-700', update: 'orange-500' };
 		const snapshotNow = moment();
-		const snapshotEntries = _.filter(_.map(snapshots, (snapshot) => {
-			const segments = snapshot.snapshotName.split('_');
-			const isUpdate = (_.toLower(_.first(segments)) === 'update');
-			const stamp = (isUpdate ? _.tail(segments) : segments.slice(1, -1));
-			const createdMoment = moment.utc(stamp.join(' '), 'YYYY-MM-DD HH:mm:ss', true).local();
+		const snapshotEntries = _.filter(_.map(_.filter(snapshots, 'createdAt'), (snapshot) => {
+			const createdMoment = moment(snapshot.createdAt);
 			return {
 				name: snapshot.snapshotName,
-				key: stamp.join('_'),
-				tier: (isUpdate ? 'update' : _.toLower(_.last(segments))),
+				key: moment.utc(snapshot.createdAt).format('YYYY-MM-DD_HH:mm:ss'),
+				tier: snapshot.tier,
 				createdMoment,
 				age: Math.max(snapshotNow.diff(createdMoment, 'hours', true), 0),
 				size: snapshot.properties?.used?.value || 0,
 				hasImageDigests: !_.isEmpty(_.attempt(JSON.parse, snapshot.properties?.['univrs:images']?.value))
 			};
-		}), (entry) => { return entry.createdMoment.isValid() && _.includes(snapshotTierOrder, entry.tier); });
+		}), (entry) => { return _.includes(snapshotTierOrder, entry.tier); });
 		const snapshotPoints = _.orderBy(_.map(_.groupBy(snapshotEntries, 'key'), (entries, key) => {
 			return {
 				key,

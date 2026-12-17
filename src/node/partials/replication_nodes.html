@@ -49,7 +49,7 @@
 						<%}%>
 					</div>
 					<%if (_.includes(['running', 'interrupted'], replication.state)) {%>
-						<u-progress shadow="false" class="d-block w-50 mt-2">
+						<u-progress shadow="false" class="d-block w-100 md:w-50 mt-2">
 							<u-progress-bar color="<%=(replication.state === 'interrupted' ? 'orange' : 'blue')%>" width="<%=progress%>" striped="<%=(replication.state === 'running')%>" animated="<%=(replication.state === 'running')%>" warning-threshold="999" danger-threshold="999"></u-progress-bar>
 						</u-progress>
 						<%if (replication.state === 'interrupted') {%>

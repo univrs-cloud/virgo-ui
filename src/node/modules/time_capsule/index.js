@@ -6,6 +6,7 @@ import backupDiskActionsPartial from 'node/modules/time_capsule/partials/backup_
 import backupDiskDetailsPartial from 'node/modules/time_capsule/partials/backup_disk_details.html';
 import backupDiskSnapshotActionsPartial from 'node/modules/time_capsule/partials/backup_disk_snapshot_actions.html';
 import replicationNodesPartial from 'node/partials/replication_nodes.html';
+import receivedReplicationPartial from 'node/partials/received_replication.html';
 import backupDisksImage from 'assets/img/illustrations/backup-disks.svg';
 import noResultsImage from 'assets/img/illustrations/no-results.svg';
 import snapshotsImage from 'assets/img/illustrations/snapshots.svg';
@@ -21,6 +22,7 @@ const backupDiskActionsTemplate = _.template(backupDiskActionsPartial);
 const backupDiskDetailsTemplate = _.template(backupDiskDetailsPartial);
 const backupDiskSnapshotActionsTemplate = _.template(backupDiskSnapshotActionsPartial);
 const replicationNodesTemplate = _.template(replicationNodesPartial);
+const receivedReplicationTemplate = _.template(receivedReplicationPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ backupDisksImage, noResultsImage }));
 const module = document.querySelector('#time-capsule');
 const loading = module.querySelector('.loading');
@@ -193,12 +195,13 @@ const renderBackupDiskDetails = (name) => {
 	const snapshotRules = backupDiskService.getSnapshotRules();
 	const replicationNodes = backupDiskService.getReplicationNodes();
 	const replicationByDataset = backupDiskService.getReplications();
+	const receivedReplication = _.find(backupDiskService.getReceivedReplications(), { dataset: backupDisk.dataset, sourceId: backupDisk.replicaOf });
 	const isVirtualIpHolder = Boolean(backupDiskService.getSystem()?.virtualIp?.holding);
 	const requestedTab = (backupDiskTabs[name] || 'overview');
 	const activeTab = ((requestedTab === 'backups' && _.isEmpty(backupDisk.backups)) || (requestedTab === 'protection' && !isVirtualIpHolder) ? 'overview' : requestedTab);
 	morphdom(
 		details,
-		`<div>${backupDiskDetailsTemplate({ backupDisk, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, replicationNodes, replicationByDataset, isVirtualIpHolder, activeTab, backupDiskActionsTemplate, snapshotsImage, backupDiskSnapshotActionsTemplate, replicationNodesTemplate, renderSnapshots, prettyBytes, moment })}</div>`,
+		`<div>${backupDiskDetailsTemplate({ backupDisk, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, replicationNodes, replicationByDataset, receivedReplication, system: backupDiskService.getSystem(), isVirtualIpHolder, activeTab, backupDiskActionsTemplate, snapshotsImage, backupDiskSnapshotActionsTemplate, replicationNodesTemplate, receivedReplicationTemplate, renderSnapshots, prettyBytes, moment })}</div>`,
 		{ childrenOnly: true, onBeforeElUpdated: holdPendingSwitch(jobs) }
 	);
 };

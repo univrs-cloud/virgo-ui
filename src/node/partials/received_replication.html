@@ -1,0 +1,42 @@
+<%if (receivedReplication) {%>
+	<div class="col-6">
+		<small class="fg-4 d-block text-truncate">Replication</small>
+		<%if (receivedReplication.isDisconnected) {%>
+			<u-badge color="orange" tint="100" tip="No word from the source node since <%=moment(receivedReplication.receivedAt).fromNow()%>." pill>Disconnected</u-badge>
+		<%} else if (!receivedReplication.isEnabled) {%>
+			<u-badge color="gray" tint="100" tip="Turned off on the source node." pill>Stopped</u-badge>
+		<%} else if (receivedReplication.state === 'paused') {%>
+			<u-badge color="orange" tint="100" tip="Snapshotting is paused on the source node." pill>Paused</u-badge>
+		<%} else if (receivedReplication.state === 'running') {%>
+			<u-badge color="blue" tint="100" pill>Replicating</u-badge>
+		<%} else if (receivedReplication.state === 'interrupted') {%>
+			<u-badge color="orange" tint="100" tip="<%-receivedReplication.error%>" pill>Interrupted</u-badge>
+		<%} else if (receivedReplication.state === 'failed') {%>
+			<u-badge color="red" tint="100" tip="<%-receivedReplication.error%>" pill>Failed</u-badge>
+		<%} else if (!receivedReplication.lastSucceededAt) {%>
+			<u-badge color="gray" tint="100" tip="The first replication starts with the next snapshot." pill>Waiting</u-badge>
+		<%} else if (receivedReplication.isBehind) {%>
+			<u-badge color="orange" tint="100" tip="Last replicated <%=moment(receivedReplication.lastSucceededAt).fromNow()%>." pill>Behind</u-badge>
+		<%} else {%>
+			<u-badge color="green" tint="100" tip="Replicated <%=moment(receivedReplication.lastSucceededAt).fromNow()%>." pill>In sync</u-badge>
+		<%}%>
+	</div>
+<%}%>
+<%if (receivedReplication?.lastSucceededAt) {%>
+	<div class="col-6">
+		<small class="fg-4 d-block text-truncate">Last replicated</small>
+		<span><%=moment(receivedReplication.lastSucceededAt).format('D MMM YYYY, HH:mm')%></span>
+	</div>
+<%}%>
+<%if (!_.isEmpty(snapshots)) {%>
+	<div class="col-6">
+		<small class="fg-4 d-block text-truncate">Oldest snapshot</small>
+		<span><%=moment(_.min(_.map(snapshots, 'createdAt'))).format('D MMM YYYY')%></span>
+	</div>
+<%}%>
+<%if (_.some(replicationNodes, { id: replicaOf })) {%>
+	<div class="col-12">
+		<small class="fg-4 d-block text-truncate">Source</small>
+		<span><%-_.toLower(_.compact([_.find(replicationNodes, { id: replicaOf }).name, ..._.tail(_.split(system?.osInfo?.fqdn, '.'))]).join('.'))%></span>
+	</div>
+<%}%>

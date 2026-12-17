@@ -67,6 +67,17 @@
 			<div class="position-relative detail-split">
 				<div class="detail-facts table-scroll overflow-y-scroll pe-5 mx-0 me--5 <%=(activeTab === 'overview' ? '' : 'detail-pane-off')%>">
 					<div class="list-group list-group-flush">
+						<%if (backupDisk.isReplicated) {%>
+							<div class="list-group-item pt-5 pb-7">
+								<div class="row g-5">
+									<div class="col-6">
+										<small class="fg-4 d-block text-truncate">State</small>
+										<u-badge color="gray" tint="100" pill>Replicated</u-badge>
+									</div>
+									<%=receivedReplicationTemplate({ receivedReplication, snapshots: backupDisk.snapshots, replicaOf: backupDisk.replicaOf, replicationNodes, system, moment })%>
+								</div>
+							</div>
+						<%}%>
 						<div class="list-group-item pt-5 pb-7">
 							<div class="d-flex align-items-center min-w-0 mb-3">
 								<i class="icon-chart-pie icon-fw fg-4 me-3"></i>
@@ -86,7 +97,7 @@
 									<h4 class="m-0"><%=prettyBytes(backupDisk.free || 0, { binary: true })%></h4>
 								</div>
 								<div class="col-6 md:col-3 2xl:col-6">
-									<small class="fg-4 d-block text-truncate"><i class="icon-minimize-2 icon-fw me-1"></i>Space saved</small>
+									<small class="fg-4 d-block text-truncate"><i class="icon-arrows-to-axis-dashed-horizontal icon-fw me-1"></i>Space saved</small>
 									<h4 class="m-0">
 										<%if (backupDisk.storage.compressratio > 0) {%>
 											<%=prettyBytes(backupDisk.storage.savedbycompression, { binary: true })%> <small class="fs-md fw-light fg-4">(<%=backupDisk.storage.compressratio.toFixed(2)%>x compression)</small>

@@ -60,7 +60,7 @@
 								<div class="col-6">
 									<small class="fg-4 d-block text-truncate">State</small>
 									<%if (app.isReplicated) {%>
-										<u-badge color="gray" tint="100" pill>replicated</u-badge>
+										<u-badge color="gray" tint="100" pill>Replicated</u-badge>
 									<%} else {%>
 										<div class="d-flex align-items-center gap-3">
 											<u-badge color="<%=(({ success: 'green', warning: 'yellow' })[app.state] || 'red')%>" class="font-tabular-nums" pill>
@@ -70,6 +70,9 @@
 										</div>
 									<%}%>
 								</div>
+								<%if (app.isReplicated) {%>
+									<%=receivedReplicationTemplate({ receivedReplication, snapshots: app.snapshots, replicaOf: app.replicaOf, replicationNodes, system, moment })%>
+								<%}%>
 								<%if (!app.isUnmanaged && !app.isReplicated) {%>
 									<div class="col-6">
 										<small class="fg-4 d-block text-truncate">Updates</small>
@@ -87,7 +90,7 @@
 						<div class="list-group-item pt-5 pb-7">
 							<div class="d-flex align-items-center min-w-0 mb-3">
 								<i class="icon-gauge icon-fw fg-4 me-3"></i>
-								<div class="text-truncate min-w-0"><%=(app.isReplicated ? 'Storage' : 'Resource usage')%></div>
+								<div class="text-truncate min-w-0">Resource usage</div>
 							</div>
 							<%if (!app.resourceMetrics) {%>
 								<i class="icon-loader-circle icon-fw icon-spin"></i>
@@ -132,7 +135,7 @@
 									</div>
 									<%}%>
 									<div class="<%=(app.isReplicated ? 'col-12' : 'col-12 pt-3')%>">
-										<%if (!app.isUnmanaged && _.toLower(app.snapshotPolicy?.mode) !== 'disabled') {%>
+										<%if ((!app.isUnmanaged && _.toLower(app.snapshotPolicy?.mode) !== 'disabled') || app.isReplicated) {%>
 											<u-progress shadow="false">
 												<u-progress-bar width="<%=((app.resourceMetrics.storage?.dataset || 0) + (app.resourceMetrics.storage?.snapshots || 0) > 0 ? (app.resourceMetrics.storage?.dataset || 0) / ((app.resourceMetrics.storage?.dataset || 0) + (app.resourceMetrics.storage?.snapshots || 0)) * 100 : 0)%>" warning-threshold="999" danger-threshold="999" tip="Data: <%=prettyBytes(app.resourceMetrics.storage?.dataset || 0, { binary: true })%>"></u-progress-bar>
 												<u-progress-bar color="indigo" tint="100" width="<%=((app.resourceMetrics.storage?.dataset || 0) + (app.resourceMetrics.storage?.snapshots || 0) > 0 ? (app.resourceMetrics.storage?.snapshots || 0) / ((app.resourceMetrics.storage?.dataset || 0) + (app.resourceMetrics.storage?.snapshots || 0)) * 100 : 0)%>" warning-threshold="999" danger-threshold="999" tip="Snapshots: <%=prettyBytes(app.resourceMetrics.storage?.snapshots || 0, { binary: true })%>"></u-progress-bar>
@@ -143,7 +146,7 @@
 												<small class="fg-4 d-block text-truncate"><i class="icon-database icon-fw me-1 fg-blue-300"></i>Data</small>
 												<span class="fw-light"><%=prettyBytes(app.resourceMetrics.storage?.dataset || 0, { binary: true })%></span>
 											</div>
-											<%if (!app.isUnmanaged && _.toLower(app.snapshotPolicy?.mode) !== 'disabled') {%>
+											<%if ((!app.isUnmanaged && _.toLower(app.snapshotPolicy?.mode) !== 'disabled') || app.isReplicated) {%>
 												<div class="col-6">
 													<small class="fg-4 d-block text-truncate"><i class="icon-history icon-fw me-1 fg-indigo-100"></i>Snapshots</small>
 													<span class="fw-light"><%=prettyBytes(app.resourceMetrics.storage?.snapshots || 0, { binary: true })%></span>
@@ -179,7 +182,7 @@
 									</li>
 								<%}%>
 								<li class="nav-item">
-									<button type="button" class="nav-link px-4 <%=(activeTab === 'recovery' ? 'active border-primary fw-normal' : '')%>" data-app-tab="recovery">
+									<button type="button" class="nav-link <%=(app.isReplicated ? 'detail-default-tab' : '')%> px-4 <%=(activeTab === 'recovery' ? 'active border-primary fw-normal' : '')%>" data-app-tab="recovery">
 										<i class="icon-history icon-fw"></i>
 										Recovery
 										<%if (!_.isEmpty(app.snapshots)) {%>

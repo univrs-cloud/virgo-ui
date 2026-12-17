@@ -16,15 +16,9 @@
 	const daysText = (_.size(rule.schedule.days) === 7 ? 'Every day' : (_.map(runs, (run) => { return (_.size(run) > 2 ? `${dayNames[_.first(run)]} to ${dayNames[_.last(run)]}` : _.map(run, (day) => { return dayNames[day]; }).join(', ')); }).join(', ') || 'None'));
 	const hoursText = (rule.schedule.from === 0 && rule.schedule.to === 24 ? 'All day' : `${pad(rule.schedule.from)} to ${pad(rule.schedule.to)}`);
 	const spanText = (kind) => { return `${rule.keep[kind].amount} ${(rule.keep[kind].amount === 1 ? _.trimEnd(rule.keep[kind].unit, 's') : rule.keep[kind].unit)}`; };
-	const createdOf = (snapshot) => {
-		const segments = String(snapshot.snapshotName ?? '').split('_');
-		const isUpdate = (_.toLower(_.first(segments)) === 'update');
-		const stamp = (isUpdate ? _.tail(segments) : segments.slice(1, -1));
-		return moment.utc(stamp.join(' '), 'YYYY-MM-DD HH:mm:ss', true).local();
-	};
 	const members = _.orderBy(_.map(rule.members, (member) => {
-		const moments = _.filter(_.map(member.snapshots, createdOf), (created) => { return created.isValid(); });
-		return { ...member, count: _.size(member.snapshots), latest: (_.isEmpty(moments) ? null : moment.max(moments)) };
+		const latestAt = _.max(_.map(member.snapshots, 'createdAt'));
+		return { ...member, count: _.size(member.snapshots), latest: (latestAt ? moment(latestAt) : null) };
 	}), [(member) => { return _.toLower(member.title); }], ['asc']);
 	const enabledCount = _.size(_.filter(members, { mode: 'enabled' }));
 	const pausedCount = _.size(_.filter(members, { mode: 'paused' }));

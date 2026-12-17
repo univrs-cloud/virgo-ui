@@ -1,6 +1,17 @@
 import Store from 'stores/store';
 
 const STATS_HISTORY_MS = 60 * 60 * 1000;
+const SNAPSHOT_STAMP_PATTERN = /^\d{4}-\d{2}-\d{2}_\d{2}:\d{2}:\d{2}$/;
+
+const parseSnapshotName = (snapshotName) => {
+	const segments = _.split(snapshotName, '_');
+	const isUpdate = (_.toLower(_.first(segments)) === 'update');
+	const stamp = (isUpdate ? _.tail(segments) : segments.slice(1, -1)).join('_');
+	return {
+		tier: (isUpdate ? 'update' : _.toLower(_.last(segments))),
+		createdAt: (SNAPSHOT_STAMP_PATTERN.test(stamp) ? Date.parse(`${_.replace(stamp, '_', 'T')}Z`) : null)
+	};
+};
 
 class Host extends Store {
 	constructor() {
@@ -29,6 +40,7 @@ class Host extends Store {
 			snapshots: null,
 			snapshotRules: null,
 			replications: null,
+			receivedReplications: null,
 			drives: null,
 			topologies: null,
 			services: null,
@@ -167,7 +179,7 @@ class Host extends Store {
 		});
 
 		this.socket.on('host:storage:snapshots', (snapshots) => {
-			this.setState({ snapshots }, 'get_snapshots');
+			this.setState({ snapshots: (_.isObject(snapshots) ? _.mapValues(snapshots, (snapshot) => { return { ...snapshot, ...parseSnapshotName(snapshot.snapshotName) }; }) : snapshots) }, 'get_snapshots');
 		});
 
 		this.socket.on('host:snapshotRules', (snapshotRules) => {
@@ -176,6 +188,10 @@ class Host extends Store {
 
 		this.socket.on('host:replications', (replications) => {
 			this.setState({ replications }, 'get_replications');
+		});
+
+		this.socket.on('host:replications:received', (receivedReplications) => {
+			this.setState({ receivedReplications }, 'get_received_replications');
 		});
 
 		this.socket.on('host:ups', (ups) => {
@@ -389,6 +405,10 @@ class Host extends Store {
 
 	getReplications() {
 		return this.getStateProperty('replications');
+	}
+
+	getReceivedReplications() {
+		return this.getStateProperty('receivedReplications');
 	}
 
 	toggleReplication(data) {

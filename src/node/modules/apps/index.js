@@ -15,6 +15,7 @@ import appNextcloudAccountsPartial from 'node/modules/apps/partials/app_nextclou
 import appMailDnsRecordsPartial from 'node/modules/apps/partials/app_mail_dns_records.html';
 import filtersPartial from 'node/modules/apps/partials/filters.html';
 import replicationNodesPartial from 'node/partials/replication_nodes.html';
+import receivedReplicationPartial from 'node/partials/received_replication.html';
 import appsImage from 'assets/img/illustrations/apps.svg';
 import noResultsImage from 'assets/img/illustrations/no-results.svg';
 import * as appService from 'node/modules/apps/services/app';
@@ -36,6 +37,7 @@ const appNextcloudAccountsTemplate = _.template(appNextcloudAccountsPartial);
 const mailDnsRecordsTemplate = _.template(appMailDnsRecordsPartial);
 const filtersTemplate = _.template(filtersPartial);
 const replicationNodesTemplate = _.template(replicationNodesPartial);
+const receivedReplicationTemplate = _.template(receivedReplicationPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ appsImage, noResultsImage }));
 const module = document.querySelector('#apps');
 const loading = module.querySelector('.loading');
@@ -98,7 +100,7 @@ const filterApps = (event) => {
 
 	const { filterKey, value } = option.dataset;
 	if (option.dataset.action === 'reset-filters') {
-		filterValues = { category: [], status: '', updates: '', snapshots: '' };
+		filterValues = { category: [], status: '', updates: '', snapshots: '', replication: '' };
 	} else if (filterKey === 'category') {
 		const others = _.reject(filterValues.category, (category) => { return _.toLower(category) === _.toLower(value); });
 		filterValues = { ...filterValues, category: (others.length === filterValues.category.length ? [...others, value] : others) };
@@ -506,6 +508,7 @@ const renderAppDetails = (name) => {
 	const snapshotRules = appService.getSnapshotRules();
 	const replicationNodes = appService.getReplicationNodes();
 	const replicationByDataset = appService.getReplications();
+	const receivedReplication = _.find(appService.getReceivedReplications(), { dataset: app.dataset, sourceId: app.replicaOf });
 	const integrationService = (_.toLower(app.name) === 'traefik' ? 'crowdsec' : _.toLower(app.name));
 	const isIntegrationRunning = app.isOnThisNode && _.some(app.projectContainers, (container) => { return _.toLower(container.labels?.comDockerComposeService) === integrationService && container.state === 'running'; });
 	const requestedTab = (appTabs[name] || 'services');
@@ -513,7 +516,7 @@ const renderAppDetails = (name) => {
 	const activeTab = (app.isReplicated && reachableTab === 'services' ? 'recovery' : reachableTab);
 	morphdom(
 		details,
-		`<div>${appDetailsTemplate({ app, jobs, appJobs, serviceJobs, nextcloudJobs, nextcloudAppUpdates, nextcloudAccounts, mailserver, traefik, snapshotRules, replicationNodes, replicationByDataset, appActionsTemplate, appProtectionTemplate, appRecoveryTemplate, appSnapshotActionsTemplate, appNextcloudAppsTemplate, appNextcloudAccountsTemplate, appMailserverTemplate, appTraefikTemplate, mailDnsRecordsTemplate, replicationNodesTemplate, expandedChangelogs: [...expandedChangelogs], expandedDns: [...expandedDns], renderChangelog, renderSnapshots, networkMaxBytesPerSec, isIntegrationRunning, activeTab, prettyBytes, prettyMilliseconds, moment, banReason })}</div>`,
+		`<div>${appDetailsTemplate({ app, jobs, appJobs, serviceJobs, nextcloudJobs, nextcloudAppUpdates, nextcloudAccounts, mailserver, traefik, snapshotRules, replicationNodes, replicationByDataset, receivedReplication, system: appService.getSystem(), appActionsTemplate, appProtectionTemplate, appRecoveryTemplate, appSnapshotActionsTemplate, appNextcloudAppsTemplate, appNextcloudAccountsTemplate, appMailserverTemplate, appTraefikTemplate, mailDnsRecordsTemplate, replicationNodesTemplate, receivedReplicationTemplate, expandedChangelogs: [...expandedChangelogs], expandedDns: [...expandedDns], renderChangelog, renderSnapshots, networkMaxBytesPerSec, isIntegrationRunning, activeTab, prettyBytes, prettyMilliseconds, moment, banReason })}</div>`,
 		{
 			childrenOnly: true,
 			onBeforeElUpdated: (fromEl, toEl) => {
@@ -556,18 +559,26 @@ const render = (state) => {
 	}
 	
 	const statusStates = { running: 'success', partial: 'warning', stopped: 'danger' };
+	const replications = appService.getReplications();
+	const replicationOf = (app) => {
+		if (app.isNodeScoped) {
+			return null;
+		}
+		return (app.isReplicated || _.some(replications?.[app.dataset], { isEnabled: true }) ? 'replicated' : 'not-replicated');
+	};
 	const categories = _.sortBy(_.uniqBy([..._.compact(_.map(state.apps, 'category')), ...filterValues.category], _.toLower), _.toLower);
 	const present = {
 		status: _.uniq(_.map(state.apps, (app) => { return _.invert(statusStates)[app.state]; })),
 		updates: _.uniq(_.map(state.apps, (app) => { return (app.hasUpdates || app.hasNextcloudAppUpdates ? 'available' : 'current'); })),
-		snapshots: _.uniq(_.map(state.apps, (app) => { return _.toLower(app.snapshotPolicy?.mode); }))
+		snapshots: _.uniq(_.map(state.apps, (app) => { return _.toLower(app.snapshotPolicy?.mode); })),
+		replication: _.uniq(_.compact(_.map(state.apps, replicationOf)))
 	};
 	morphdom(
 		filterMenu,
 		`<div>${filtersTemplate({ categories, present, filters: filterValues })}</div>`,
 		{ childrenOnly: true }
 	);
-	const activeFilters = filterValues.category.length + _.size(_.compact([filterValues.status, filterValues.updates, filterValues.snapshots]));
+	const activeFilters = filterValues.category.length + _.size(_.compact([filterValues.status, filterValues.updates, filterValues.snapshots, filterValues.replication]));
 	filterCount.textContent = activeFilters || '';
 
 	apps = state.apps;
@@ -583,6 +594,9 @@ const render = (state) => {
 			return false;
 		}
 		if (filterValues.snapshots && _.toLower(app.snapshotPolicy?.mode) !== _.toLower(filterValues.snapshots)) {
+			return false;
+		}
+		if (filterValues.replication && replicationOf(app) !== filterValues.replication) {
 			return false;
 		}
 		return true;

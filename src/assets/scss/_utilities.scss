@@ -36,6 +36,12 @@ $utilities: (
 		class: lh,
 		values: (xs: var(--line-height-xs))
 	),
+	"width-responsive": (
+		responsive: true,
+		property: width,
+		class: w,
+		values: (50: 50%)
+	),
 	"size": (
 		property: width height,
 		class: size,

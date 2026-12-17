@@ -21,7 +21,7 @@ const { subscribe } = createSubscription({
 		},
 		{
 			store: Host,
-			propertyNames: ['system', 'snapshots', 'snapshotRules', 'discovery', 'peers', 'externalPeers', 'replications']
+			propertyNames: ['system', 'snapshots', 'snapshotRules', 'discovery', 'peers', 'externalPeers', 'replications', 'receivedReplications']
 		}
 	],
 	filters: {
@@ -339,6 +339,14 @@ const getReplications = () => {
 	return Host.getReplications();
 };
 
+const getSystem = () => {
+	return Host.getSystem();
+};
+
+const getReceivedReplications = () => {
+	return Host.getReceivedReplications();
+};
+
 const toggleReplication = (data) => {
 	return Host.toggleReplication(data);
 };
@@ -427,7 +435,8 @@ const getFilters = () => {
 		category: _.filter(_.castArray(stored?.category ?? []), _.isString),
 		status: (_.isString(stored?.status) ? stored.status : ''),
 		updates: (_.isString(stored?.updates) ? stored.updates : ''),
-		snapshots: (_.isString(stored?.snapshots) ? stored.snapshots : '')
+		snapshots: (_.isString(stored?.snapshots) ? stored.snapshots : ''),
+		replication: (_.isString(stored?.replication) ? stored.replication : '')
 	};
 };
 
@@ -454,8 +463,10 @@ export {
 	getMailserver,
 	getTraefik,
 	getSnapshotRules,
+	getSystem,
 	getReplicationNodes,
 	getReplications,
+	getReceivedReplications,
 	toggleReplication,
 	getDefaultNetworkInterface,
 	getDefaultNetworkInterfaceSpeed,

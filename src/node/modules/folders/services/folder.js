@@ -16,7 +16,7 @@ const { subscribe } = createSubscription({
 		},
 		{
 			store: Host,
-			propertyNames: ['system', 'snapshots', 'snapshotRules', 'discovery', 'peers', 'externalPeers', 'replications']
+			propertyNames: ['system', 'snapshots', 'snapshotRules', 'discovery', 'peers', 'externalPeers', 'replications', 'receivedReplications']
 		},
 		{
 			store: Docker,
@@ -136,6 +136,10 @@ const getReplications = () => {
 	return Host.getReplications();
 };
 
+const getReceivedReplications = () => {
+	return Host.getReceivedReplications();
+};
+
 const toggleReplication = (data) => {
 	return Host.toggleReplication(data);
 };
@@ -197,6 +201,7 @@ export {
 	getSnapshotRules,
 	getReplicationNodes,
 	getReplications,
+	getReceivedReplications,
 	toggleReplication,
 	getDefaultNetworkInterface,
 	getDefaultNetworkInterfaceSpeed,

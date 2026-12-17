@@ -6,6 +6,7 @@ import folderActionsPartial from 'node/modules/folders/partials/folder_actions.h
 import folderDetailsPartial from 'node/modules/folders/partials/folder_details.html';
 import folderSnapshotActionsPartial from 'node/modules/folders/partials/folder_snapshot_actions.html';
 import replicationNodesPartial from 'node/partials/replication_nodes.html';
+import receivedReplicationPartial from 'node/partials/received_replication.html';
 import foldersImage from 'assets/img/illustrations/folders.svg';
 import noResultsImage from 'assets/img/illustrations/no-results.svg';
 import snapshotsImage from 'assets/img/illustrations/snapshots.svg';
@@ -21,6 +22,7 @@ const folderActionsTemplate = _.template(folderActionsPartial);
 const folderDetailsTemplate = _.template(folderDetailsPartial);
 const folderSnapshotActionsTemplate = _.template(folderSnapshotActionsPartial);
 const replicationNodesTemplate = _.template(replicationNodesPartial);
+const receivedReplicationTemplate = _.template(receivedReplicationPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ foldersImage, noResultsImage }));
 const module = document.querySelector('#folders');
 const loading = module.querySelector('.loading');
@@ -193,12 +195,13 @@ const renderFolderDetails = (name) => {
 	const snapshotRules = folderService.getSnapshotRules();
 	const replicationNodes = folderService.getReplicationNodes();
 	const replicationByDataset = folderService.getReplications();
+	const receivedReplication = _.find(folderService.getReceivedReplications(), { dataset: folder.dataset, sourceId: folder.replicaOf });
 	const isVirtualIpHolder = Boolean(folderService.getSystem()?.virtualIp?.holding);
 	const requestedTab = (folderTabs[name] || 'overview');
 	const activeTab = (!isVirtualIpHolder && requestedTab === 'protection' ? 'overview' : requestedTab);
 	morphdom(
 		details,
-		`<div>${folderDetailsTemplate({ folder, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, replicationNodes, replicationByDataset, isVirtualIpHolder, activeTab, folderActionsTemplate, snapshotsImage, folderSnapshotActionsTemplate, replicationNodesTemplate, renderSnapshots, prettyBytes, moment })}</div>`,
+		`<div>${folderDetailsTemplate({ folder, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, replicationNodes, replicationByDataset, receivedReplication, system: folderService.getSystem(), isVirtualIpHolder, activeTab, folderActionsTemplate, snapshotsImage, folderSnapshotActionsTemplate, replicationNodesTemplate, receivedReplicationTemplate, renderSnapshots, prettyBytes, moment })}</div>`,
 		{ childrenOnly: true, onBeforeElUpdated: holdPendingSwitch(jobs) }
 	);
 };
