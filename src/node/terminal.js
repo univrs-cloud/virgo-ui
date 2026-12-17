@@ -125,8 +125,10 @@ const handleClick = (event) => {
 		getDrawer().hide();
 	} else if (event.target.closest('.maximize-terminal')) {
 		setMaximized(true);
+		terminal?.focus();
 	} else if (event.target.closest('.restore-terminal')) {
 		setMaximized(false);
+		terminal?.focus();
 	} else if (event.target.closest('.close-terminal')) {
 		close();
 	} else {
