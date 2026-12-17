@@ -1,9 +1,13 @@
-<tr class="item cursor-pointer" data-uid="<%-user.uid%>">
+<tr class="item <%=(user.isReplicated ? '' : 'cursor-pointer')%>" data-uid="<%-user.uid%>" data-is-replicated="<%=Boolean(user.isReplicated)%>">
 	<td style="min-width: 210px; max-width: 0;">
 		<div class="d-flex align-items-center gap-5">
 			<span class="node-icon flex-shrink-0 d-none md:d-flex">
 				<span class="avatar avatar-sm avatar-subtle theme-primary"><%-_.join(_.map(_.take(_.words(user.fullname || user.username), 2), _.head), '')%></span>
-				<span class="rounded-circle <%=(user.isDisabled ? 'bg-danger' : 'bg-success')%>" data-bs-toggle="tooltip" data-bs-original-title="<%=(user.isDisabled ? 'Locked' : 'Unlocked')%>"></span>
+				<%if (user.isReplicated) {%>
+					<span class="rounded-circle bg-gray-500" data-bs-toggle="tooltip" data-bs-original-title="Replicated"></span>
+				<%} else {%>
+					<span class="rounded-circle <%=(user.isDisabled ? 'bg-danger' : 'bg-success')%>" data-bs-toggle="tooltip" data-bs-original-title="<%=(user.isDisabled ? 'Locked' : 'Unlocked')%>"></span>
+				<%}%>
 			</span>
 			<div class="min-w-0">
 				<div class="d-flex align-items-center mb--1">
@@ -35,10 +39,16 @@
 		<%})%>
 	</td>
 	<td class="text-center text-nowrap d-none md:d-table-cell">
-		<%=(_.includes(user.shell, 'nologin') ? '<i class="icon-x fg-gray-300"></i>' : '<i class="icon-check fg-gray-300"></i>')%>
+		<%if (user.isReplicated) {%>
+			<span class="fg-4">—</span>
+		<%} else {%>
+			<%=(_.includes(user.shell, 'nologin') ? '<i class="icon-x fg-gray-300"></i>' : '<i class="icon-check fg-gray-300"></i>')%>
+		<%}%>
 	</td>
 	<td class="text-nowrap">
-		<%if (_.isEmpty(sessions)) {%>
+		<%if (user.isReplicated) {%>
+			<span class="fg-4">—</span>
+		<%} else if (_.isEmpty(sessions)) {%>
 			<u-badge color="gray" tint="100" pill>
 				<i class="icon-circle icon-2xs"></i>
 				<small>0</small>
@@ -61,7 +71,9 @@
 		<%}%>
 	</td>
 	<td class="text-nowrap d-none md:d-table-cell">
-		<%if (user.isDisabled) {%>
+		<%if (user.isReplicated) {%>
+			<u-badge color="gray" tint="100" tip="Can log in only after this node takes over the virtual IP." pill>replicated</u-badge>
+		<%} else if (user.isDisabled) {%>
 			<u-badge color="red" pill>locked</u-badge>
 		<%} else {%>
 			<u-badge color="green" pill>unlocked</u-badge>
@@ -75,6 +87,6 @@
 		<%}%>
 	</td>
 	<td class="text-end pe-0">
-		<i class="icon-chevron-right icon-fw fg-4"></i>
+		<i class="icon-chevron-right icon-fw fg-4 <%=(user.isReplicated ? 'invisible' : '')%>"></i>
 	</td>
 </tr>

@@ -5,19 +5,23 @@
 	const newestStr = (moments.length ? moment.max(moments).format('YYYY-MM-DD HH:mm') : '—');
 	const snapshotTooltip = (moments.length ? `Latest: ${newestStr}<br>Oldest: ${oldestStr}` : '');
 %>
-<tr class="item <%=(backupDisk.hasDataset === false ? '' : 'cursor-pointer')%>" data-id="<%-backupDisk.name%>" data-has-dataset="<%=(backupDisk.hasDataset !== false)%>">
+<tr class="item <%=(backupDisk.isNotReplicated ? '' : 'cursor-pointer')%>" data-id="<%-backupDisk.name%>" data-is-not-replicated="<%=Boolean(backupDisk.isNotReplicated)%>">
 	<td class="d-none md:d-table-cell" style="width: 1px;">
 		<div class="row-image">
 			<span class="node-icon">
 				<i class="icon-package icon-fw fg-emphasis-secondary"></i>
-				<span class="rounded-circle <%=(backupDisk.isEnabled ? 'bg-success' : 'bg-gray-500')%>" data-bs-toggle="tooltip" data-bs-original-title="<%=(backupDisk.isEnabled ? 'Enabled' : 'Disabled')%>"></span>
+				<%if (backupDisk.isReplicated) {%>
+					<span class="rounded-circle bg-gray-500" data-bs-toggle="tooltip" data-bs-original-title="Replicated"></span>
+				<%} else {%>
+					<span class="rounded-circle <%=(backupDisk.isEnabled ? 'bg-success' : 'bg-gray-500')%>" data-bs-toggle="tooltip" data-bs-original-title="<%=(backupDisk.isEnabled ? 'Enabled' : 'Disabled')%>"></span>
+				<%}%>
 			</span>
 		</div>
 	</td>
 	<td style="min-width: 210px; max-width: 0;">
 		<div class="d-flex align-items-center mb--1">
 			<div class="text-truncate"><%-backupDisk.comment%></div>
-			<%if (backupDisk.hasDataset === false) {%>
+			<%if (backupDisk.isNotReplicated) {%>
 				<u-badge color="gray" tint="100" class="ms-3" pill>Not replicated</u-badge>
 			<%}%>
 		</div>
@@ -65,12 +69,16 @@
 		<small class="fw-light fg-emphasis-secondary tooltip-hint" data-bs-toggle="tooltip" data-bs-original-title="<%=snapshotTooltip%>"><%=_.sumBy(backupDisk.backups, (m) => { return _.size(m.snapshots || []); })%></small>
 	</td>
 	<td class="text-center">
-		<u-switch class="share-switch d-inline-block align-middle" <%=(backupDisk.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) && isVirtualIpHolder ? '' : 'disabled')%>></u-switch>
+		<%if (backupDisk.isReplicated) {%>
+			<u-badge color="gray" tint="100" pill>replicated</u-badge>
+		<%} else {%>
+			<u-switch class="share-switch d-inline-block align-middle" <%=(backupDisk.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) && isVirtualIpHolder ? '' : 'disabled')%>></u-switch>
+		<%}%>
 	</td>
 	<td class="text-center px-0">
 		<%=backupDiskActionsTemplate({ backupDisk, jobs, isVirtualIpHolder, inline: false })%>
 	</td>
 	<td class="text-end pe-0">
-		<i class="icon-chevron-right icon-fw fg-4"></i>
+		<i class="icon-chevron-right icon-fw fg-4 <%=(backupDisk.isNotReplicated ? 'invisible' : '')%>"></i>
 	</td>
 </tr>

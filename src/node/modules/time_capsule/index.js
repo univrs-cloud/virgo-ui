@@ -5,6 +5,7 @@ import backupDiskPartial from 'node/modules/time_capsule/partials/backup_disk.ht
 import backupDiskActionsPartial from 'node/modules/time_capsule/partials/backup_disk_actions.html';
 import backupDiskDetailsPartial from 'node/modules/time_capsule/partials/backup_disk_details.html';
 import backupDiskSnapshotActionsPartial from 'node/modules/time_capsule/partials/backup_disk_snapshot_actions.html';
+import replicationNodesPartial from 'node/partials/replication_nodes.html';
 import backupDisksImage from 'assets/img/illustrations/backup-disks.svg';
 import noResultsImage from 'assets/img/illustrations/no-results.svg';
 import snapshotsImage from 'assets/img/illustrations/snapshots.svg';
@@ -19,6 +20,7 @@ const backupDiskTemplate = _.template(backupDiskPartial);
 const backupDiskActionsTemplate = _.template(backupDiskActionsPartial);
 const backupDiskDetailsTemplate = _.template(backupDiskDetailsPartial);
 const backupDiskSnapshotActionsTemplate = _.template(backupDiskSnapshotActionsPartial);
+const replicationNodesTemplate = _.template(replicationNodesPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ backupDisksImage, noResultsImage }));
 const module = document.querySelector('#time-capsule');
 const loading = module.querySelector('.loading');
@@ -84,7 +86,7 @@ const expand = (event) => {
 	}
 
 	const row = event.target.closest('.item');
-	if (_.isNull(row) || row.dataset.hasDataset === 'false') {
+	if (_.isNull(row) || row.dataset.isNotReplicated === 'true') {
 		return;
 	}
 
@@ -179,7 +181,7 @@ const renderBackupDiskDetails = (name) => {
 		return;
 	}
 
-	if (backupDisk.hasDataset === false) {
+	if (backupDisk.isNotReplicated) {
 		page('/time-capsule');
 		return;
 	}
@@ -196,7 +198,7 @@ const renderBackupDiskDetails = (name) => {
 	const activeTab = ((requestedTab === 'backups' && _.isEmpty(backupDisk.backups)) || (requestedTab === 'protection' && !isVirtualIpHolder) ? 'overview' : requestedTab);
 	morphdom(
 		details,
-		`<div>${backupDiskDetailsTemplate({ backupDisk, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, replicationNodes, replicationByDataset, isVirtualIpHolder, activeTab, backupDiskActionsTemplate, snapshotsImage, backupDiskSnapshotActionsTemplate, renderSnapshots, prettyBytes, moment })}</div>`,
+		`<div>${backupDiskDetailsTemplate({ backupDisk, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, replicationNodes, replicationByDataset, isVirtualIpHolder, activeTab, backupDiskActionsTemplate, snapshotsImage, backupDiskSnapshotActionsTemplate, replicationNodesTemplate, renderSnapshots, prettyBytes, moment })}</div>`,
 		{ childrenOnly: true, onBeforeElUpdated: holdPendingSwitch(jobs) }
 	);
 };

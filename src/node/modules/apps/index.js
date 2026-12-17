@@ -14,6 +14,7 @@ import appTraefikPartial from 'node/modules/apps/partials/app_traefik.html';
 import appNextcloudAccountsPartial from 'node/modules/apps/partials/app_nextcloud_accounts.html';
 import appMailDnsRecordsPartial from 'node/modules/apps/partials/app_mail_dns_records.html';
 import filtersPartial from 'node/modules/apps/partials/filters.html';
+import replicationNodesPartial from 'node/partials/replication_nodes.html';
 import appsImage from 'assets/img/illustrations/apps.svg';
 import noResultsImage from 'assets/img/illustrations/no-results.svg';
 import * as appService from 'node/modules/apps/services/app';
@@ -34,6 +35,7 @@ const appTraefikTemplate = _.template(appTraefikPartial);
 const appNextcloudAccountsTemplate = _.template(appNextcloudAccountsPartial);
 const mailDnsRecordsTemplate = _.template(appMailDnsRecordsPartial);
 const filtersTemplate = _.template(filtersPartial);
+const replicationNodesTemplate = _.template(replicationNodesPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ appsImage, noResultsImage }));
 const module = document.querySelector('#apps');
 const loading = module.querySelector('.loading');
@@ -138,7 +140,7 @@ const expand = (event) => {
 	}
 
 	const row = event.target.closest('.item');
-	if (!row || row.dataset.hasDataset === 'false') {
+	if (!row || row.dataset.isNotReplicated === 'true') {
 		return;
 	}
 
@@ -489,7 +491,7 @@ const renderAppDetails = (name) => {
 		return;
 	}
 
-	if (app.hasDataset === false) {
+	if (app.isNotReplicated) {
 		page('/apps');
 		return;
 	}
@@ -507,10 +509,11 @@ const renderAppDetails = (name) => {
 	const integrationService = (_.toLower(app.name) === 'traefik' ? 'crowdsec' : _.toLower(app.name));
 	const isIntegrationRunning = app.isOnThisNode && _.some(app.projectContainers, (container) => { return _.toLower(container.labels?.comDockerComposeService) === integrationService && container.state === 'running'; });
 	const requestedTab = (appTabs[name] || 'services');
-	const activeTab = ((!isIntegrationRunning && (_.startsWith(requestedTab, 'mail-') || _.startsWith(requestedTab, 'nextcloud-') || _.startsWith(requestedTab, 'traefik-'))) || (!app.isOnThisNode && requestedTab === 'protection') ? 'services' : requestedTab);
+	const reachableTab = ((!isIntegrationRunning && (_.startsWith(requestedTab, 'mail-') || _.startsWith(requestedTab, 'nextcloud-') || _.startsWith(requestedTab, 'traefik-'))) || (!app.isOnThisNode && requestedTab === 'protection') ? 'services' : requestedTab);
+	const activeTab = (app.isReplicated && reachableTab === 'services' ? 'recovery' : reachableTab);
 	morphdom(
 		details,
-		`<div>${appDetailsTemplate({ app, jobs, appJobs, serviceJobs, nextcloudJobs, nextcloudAppUpdates, nextcloudAccounts, mailserver, traefik, snapshotRules, replicationNodes, replicationByDataset, appActionsTemplate, appProtectionTemplate, appRecoveryTemplate, appSnapshotActionsTemplate, appNextcloudAppsTemplate, appNextcloudAccountsTemplate, appMailserverTemplate, appTraefikTemplate, mailDnsRecordsTemplate, expandedChangelogs: [...expandedChangelogs], expandedDns: [...expandedDns], renderChangelog, renderSnapshots, networkMaxBytesPerSec, isIntegrationRunning, activeTab, prettyBytes, prettyMilliseconds, moment, banReason })}</div>`,
+		`<div>${appDetailsTemplate({ app, jobs, appJobs, serviceJobs, nextcloudJobs, nextcloudAppUpdates, nextcloudAccounts, mailserver, traefik, snapshotRules, replicationNodes, replicationByDataset, appActionsTemplate, appProtectionTemplate, appRecoveryTemplate, appSnapshotActionsTemplate, appNextcloudAppsTemplate, appNextcloudAccountsTemplate, appMailserverTemplate, appTraefikTemplate, mailDnsRecordsTemplate, replicationNodesTemplate, expandedChangelogs: [...expandedChangelogs], expandedDns: [...expandedDns], renderChangelog, renderSnapshots, networkMaxBytesPerSec, isIntegrationRunning, activeTab, prettyBytes, prettyMilliseconds, moment, banReason })}</div>`,
 		{
 			childrenOnly: true,
 			onBeforeElUpdated: (fromEl, toEl) => {

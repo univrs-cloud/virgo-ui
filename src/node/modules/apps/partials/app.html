@@ -1,5 +1,5 @@
 <%const hasActiveContainers = _.some(app.projectContainers, (container) => _.includes(['running', 'restarting'], container.state));%>
-<tr class="item <%=(app.hasDataset === false ? '' : 'cursor-pointer')%>" data-name="<%-app.name%>" data-has-dataset="<%=(app.hasDataset !== false)%>">
+<tr class="item <%=(app.isNotReplicated ? '' : 'cursor-pointer')%>" data-name="<%-app.name%>" data-is-not-replicated="<%=Boolean(app.isNotReplicated)%>">
 	<td class="d-none md:d-table-cell" style="width: 1px;">
 		<div class="row-image <%=(hasActiveContainers ? '' : 'stopped')%>">
 			<%if (app.isUnmanaged) {%>
@@ -14,7 +14,7 @@
 	<td style="min-width: 210px; max-width: 0;">
 		<div class="d-flex align-items-center mb--1">
 			<div class="text-truncate"><%-app.title%></div>
-			<%if (app.hasDataset === false) {%>
+			<%if (app.isNotReplicated) {%>
 				<u-badge color="gray" tint="100" class="ms-3" pill>Not replicated</u-badge>
 			<%}%>
 			<%if (app.isUnmanaged) {%>
@@ -123,14 +123,18 @@
 		<%if (app.state === 'success') color = 'green'%>
 		<%if (app.state === 'warning') color = 'yellow'%>
 		<%if (_.includes(['danger', undefined], app.state)) color = 'red'%>
-		<u-badge color="<%=color%>" class="font-tabular-nums" pill>
-			<%=_.size(_.filter(app.projectContainers, { state: 'running' }))%> / <%=_.size(app.projectContainers)%>
-		</u-badge>
+		<%if (app.isReplicated) {%>
+			<u-badge color="gray" tint="100" pill>replicated</u-badge>
+		<%} else {%>
+			<u-badge color="<%=color%>" class="font-tabular-nums" pill>
+				<%=_.size(_.filter(app.projectContainers, { state: 'running' }))%> / <%=_.size(app.projectContainers)%>
+			</u-badge>
+		<%}%>
 	</td>
 	<td class="text-center px-0">
 		<%=appActionsTemplate({ app, jobs, inline: false })%>
 	</td>
 	<td class="text-end pe-0">
-		<i class="icon-chevron-right icon-fw fg-4"></i>
+		<i class="icon-chevron-right icon-fw fg-4 <%=(app.isNotReplicated ? 'invisible' : '')%>"></i>
 	</td>
 </tr>

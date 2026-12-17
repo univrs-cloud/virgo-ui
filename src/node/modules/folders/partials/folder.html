@@ -1,16 +1,20 @@
-<tr class="item <%=(folder.hasDataset === false ? '' : 'cursor-pointer')%>" data-id="<%-folder.name%>" data-has-dataset="<%=(folder.hasDataset !== false)%>">
+<tr class="item <%=(folder.isNotReplicated ? '' : 'cursor-pointer')%>" data-id="<%-folder.name%>" data-is-not-replicated="<%=Boolean(folder.isNotReplicated)%>">
 	<td class="d-none md:d-table-cell" style="width: 1px;">
 		<div class="row-image">
 			<span class="node-icon">
 				<i class="<%=(folder.validUsers ? 'icon-folder-lock' : 'icon-folder')%> icon-fw fg-emphasis-secondary"></i>
-				<span class="rounded-circle <%=(folder.isEnabled ? 'bg-success' : 'bg-gray-500')%>" data-bs-toggle="tooltip" data-bs-original-title="<%=(folder.isEnabled ? 'Enabled' : 'Disabled')%>"></span>
+				<%if (folder.isReplicated) {%>
+					<span class="rounded-circle bg-gray-500" data-bs-toggle="tooltip" data-bs-original-title="Replicated"></span>
+				<%} else {%>
+					<span class="rounded-circle <%=(folder.isEnabled ? 'bg-success' : 'bg-gray-500')%>" data-bs-toggle="tooltip" data-bs-original-title="<%=(folder.isEnabled ? 'Enabled' : 'Disabled')%>"></span>
+				<%}%>
 			</span>
 		</div>
 	</td>
 	<td style="min-width: 210px; max-width: 0;">
 		<div class="d-flex align-items-center mb--1">
 			<div class="text-truncate"><%-folder.comment%></div>
-			<%if (folder.hasDataset === false) {%>
+			<%if (folder.isNotReplicated) {%>
 				<u-badge color="gray" tint="100" class="ms-3" pill>Not replicated</u-badge>
 			<%}%>
 		</div>
@@ -73,12 +77,16 @@
 		</div>
 	</td>
 	<td class="text-center">
-		<u-switch class="share-switch d-inline-block align-middle" <%=(folder.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) && isVirtualIpHolder ? '' : 'disabled')%>></u-switch>
+		<%if (folder.isReplicated) {%>
+			<u-badge color="gray" tint="100" pill>replicated</u-badge>
+		<%} else {%>
+			<u-switch class="share-switch d-inline-block align-middle" <%=(folder.isEnabled ? 'checked' : '')%> <%=(_.isEmpty(jobs) && isVirtualIpHolder ? '' : 'disabled')%>></u-switch>
+		<%}%>
 	</td>
 	<td class="text-center px-0">
 		<%=folderActionsTemplate({ folder, jobs, isVirtualIpHolder, inline: false })%>
 	</td>
 	<td class="text-end pe-0">
-		<i class="icon-chevron-right icon-fw fg-4"></i>
+		<i class="icon-chevron-right icon-fw fg-4 <%=(folder.isNotReplicated ? 'invisible' : '')%>"></i>
 	</td>
 </tr>

@@ -3,6 +3,7 @@ import Host from 'stores/host';
 import Share from 'stores/share';
 import User from 'stores/user';
 import { createSubscription, storeAttach } from 'libs/services/module_store_subscription';
+import { composeReplicationNodes } from 'utils/replication_nodes';
 
 const DEFAULT_NETWORK_INTERFACE_SPEED_BPS = 1_000_000_000;
 
@@ -30,7 +31,7 @@ const { subscribe } = createSubscription({
 	},
 	attachStore: storeAttach.beforeCallbacks,
 	mapState: (properties) => {
-		const backupDisks = composeBackupDisks(properties?.shares, properties?.clients, properties?.snapshots);
+		const backupDisks = composeBackupDisks(properties?.shares, properties?.clients, properties?.snapshots, Boolean(properties?.system?.virtualIp?.holding));
 		const networkInterface = _.find(properties?.system?.networkInterfaces, { default: true });
 		return {
 			backupDisks,
@@ -45,7 +46,7 @@ function isBackupDisksJob(job) {
 	return _.startsWith(job?.name, 'share');
 }
 
-function composeBackupDisks(shares, clients, snapshots) {
+function composeBackupDisks(shares, clients, snapshots, isVirtualIpHolder) {
 	const backupDisks = filterBackupDisks(shares);
 	if (_.isNull(backupDisks)) {
 		return null;
@@ -55,6 +56,8 @@ function composeBackupDisks(shares, clients, snapshots) {
 		const backupDiskClients = getBackupDiskClients(backupDisk, clients);
 		return {
 			...backupDisk,
+			isReplicated: (!isVirtualIpHolder && Boolean(backupDisk.replicaOf)),
+			isNotReplicated: (backupDisk.hasDataset === false || (!isVirtualIpHolder && backupDisk.replicaOf === null)),
 			clients: backupDiskClients,
 			snapshots: _.filter(_.values(snapshots), (snapshot) => { return Boolean(backupDisk.snapshotPolicy) && _.toLower(snapshot.dataset) === _.toLower(backupDisk.dataset); }),
 			network: { rx: _.sumBy(backupDiskClients, 'rx'), tx: _.sumBy(backupDiskClients, 'tx') }
@@ -98,7 +101,7 @@ const getSystem = () => {
 };
 
 const getBackupDisks = () => {
-	return composeBackupDisks(Share.getShares(), Share.getClients(), Host.getSnapshots());
+	return composeBackupDisks(Share.getShares(), Share.getClients(), Host.getSnapshots(), Boolean(Host.getSystem()?.virtualIp?.holding));
 };
 
 const getSnapshotRules = () => {
@@ -114,14 +117,7 @@ const toggleReplication = (data) => {
 };
 
 const getReplicationNodes = () => {
-	return [
-		..._.map(Host.getPeers(), (peer) => {
-			return { id: peer.id, name: (peer.name || peer.address), isExternal: false, isOnline: _.some(Host.getDiscovery(), { id: peer.id }) };
-		}),
-		..._.map(_.filter(Host.getExternalPeers(), { role: 'recipient' }), (peer) => {
-			return { id: peer.id, name: (peer.name || peer.address), isExternal: true, isOnline: null };
-		})
-	];
+	return composeReplicationNodes(Host.getPeers(), Host.getExternalPeers(), Host.getDiscovery());
 };
 
 const getDefaultNetworkInterface = () => {

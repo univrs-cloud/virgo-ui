@@ -4,6 +4,7 @@ import Host from 'stores/host';
 import Share from 'stores/share';
 import User from 'stores/user';
 import { createSubscription, storeAttach } from 'libs/services/module_store_subscription';
+import { composeReplicationNodes } from 'utils/replication_nodes';
 
 const DEFAULT_NETWORK_INTERFACE_SPEED_BPS = 1_000_000_000;
 
@@ -35,7 +36,7 @@ const { subscribe } = createSubscription({
 	},
 	attachStore: storeAttach.beforeCallbacks,
 	mapState: (properties) => {
-		const folders = composeFolders(properties?.shares, properties?.clients, properties?.snapshots, properties?.configured);
+		const folders = composeFolders(properties?.shares, properties?.clients, properties?.snapshots, properties?.configured, Boolean(properties?.system?.virtualIp?.holding));
 		const networkInterface = _.find(properties?.system?.networkInterfaces, { default: true });
 		return {
 			folders,
@@ -50,7 +51,7 @@ function isFoldersJob(job) {
 	return _.startsWith(job?.name, 'share');
 }
 
-function composeFolders(shares, clients, snapshots, configured) {
+function composeFolders(shares, clients, snapshots, configured, isVirtualIpHolder) {
 	const folders = filterFolders(shares);
 	if (_.isNull(folders)) {
 		return null;
@@ -63,6 +64,8 @@ function composeFolders(shares, clients, snapshots, configured) {
 			...folder,
 			...snapshotSource,
 			isCustom: !folder.path?.startsWith('/messier/folders/'),
+			isReplicated: (!isVirtualIpHolder && Boolean(folder.replicaOf)),
+			isNotReplicated: (folder.hasDataset === false || (!isVirtualIpHolder && folder.replicaOf === null)),
 			clients: folderClients,
 			snapshots: _.filter(_.values(snapshots), (snapshot) => { return Boolean(snapshotSource.snapshotDataset) && _.toLower(snapshot.dataset) === _.toLower(snapshotSource.snapshotDataset); }),
 			network: { rx: _.sumBy(folderClients, 'rx'), tx: _.sumBy(folderClients, 'tx') }
@@ -122,7 +125,7 @@ const getSystem = () => {
 };
 
 const getFolders = () => {
-	return composeFolders(Share.getShares(), Share.getClients(), Host.getSnapshots(), Docker.getConfigured());
+	return composeFolders(Share.getShares(), Share.getClients(), Host.getSnapshots(), Docker.getConfigured(), Boolean(Host.getSystem()?.virtualIp?.holding));
 };
 
 const getSnapshotRules = () => {
@@ -138,14 +141,7 @@ const toggleReplication = (data) => {
 };
 
 const getReplicationNodes = () => {
-	return [
-		..._.map(Host.getPeers(), (peer) => {
-			return { id: peer.id, name: (peer.name || peer.address), isExternal: false, isOnline: _.some(Host.getDiscovery(), { id: peer.id }) };
-		}),
-		..._.map(_.filter(Host.getExternalPeers(), { role: 'recipient' }), (peer) => {
-			return { id: peer.id, name: (peer.name || peer.address), isExternal: true, isOnline: null };
-		})
-	];
+	return composeReplicationNodes(Host.getPeers(), Host.getExternalPeers(), Host.getDiscovery());
 };
 
 const getDefaultNetworkInterface = () => {

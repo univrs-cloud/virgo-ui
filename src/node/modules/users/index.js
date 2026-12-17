@@ -50,7 +50,7 @@ const expand = (event) => {
 	}
 
 	const row = event.target.closest('.item');
-	if (_.isNull(row)) {
+	if (_.isNull(row) || row.dataset.isReplicated === 'true') {
 		return;
 	}
 
@@ -85,6 +85,11 @@ const renderUserDetails = (uid) => {
 
 	const user = _.find(userService.getUsers(), { uid: Number(uid) });
 	if (!user) {
+		return;
+	}
+
+	if (user.isReplicated) {
+		page('/users');
 		return;
 	}
 

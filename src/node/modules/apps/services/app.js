@@ -3,6 +3,7 @@ import Docker from 'stores/docker';
 import Host from 'stores/host';
 import { createSubscription, storeAttach } from 'libs/services/module_store_subscription';
 import { getPortConflictTip } from 'node/modules/apps/services/port_conflicts';
+import { composeReplicationNodes } from 'utils/replication_nodes';
 
 const DEFAULT_NETWORK_INTERFACE_SPEED_BPS = 1_000_000_000;
 const FLEET_ZONE = 'univrs.cloud';
@@ -218,6 +219,8 @@ function composeApps(configured, containers, appsResourceMetrics, imageUpdates, 
 			entity.isEditable = isEditable(template, entity);
 			entity.isNodeScoped = (_.toLower(template?.scope) === 'node');
 			entity.isOnThisNode = (isVirtualIpHolder || entity.isNodeScoped);
+			entity.isReplicated = (!isVirtualIpHolder && !entity.isNodeScoped && Boolean(entity.replicaOf));
+			entity.isNotReplicated = (entity.hasDataset === false || (!isVirtualIpHolder && !entity.isNodeScoped && entity.replicaOf === null));
 			const requiredPorts = (entity.isCustom
 				? _.flatMap(entity.custom.services, 'ports')
 				: template?.ports);
@@ -341,14 +344,7 @@ const toggleReplication = (data) => {
 };
 
 const getReplicationNodes = () => {
-	return [
-		..._.map(Host.getPeers(), (peer) => {
-			return { id: peer.id, name: (peer.name || peer.address), isExternal: false, isOnline: _.some(Host.getDiscovery(), { id: peer.id }) };
-		}),
-		..._.map(_.filter(Host.getExternalPeers(), { role: 'recipient' }), (peer) => {
-			return { id: peer.id, name: (peer.name || peer.address), isExternal: true, isOnline: null };
-		})
-	];
+	return composeReplicationNodes(Host.getPeers(), Host.getExternalPeers(), Host.getDiscovery());
 };
 
 const getDefaultNetworkInterface = () => {

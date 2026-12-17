@@ -59,14 +59,18 @@
 							<div class="row g-5">
 								<div class="col-6">
 									<small class="fg-4 d-block text-truncate">State</small>
-									<div class="d-flex align-items-center gap-3">
-										<u-badge color="<%=(({ success: 'green', warning: 'yellow' })[app.state] || 'red')%>" class="font-tabular-nums" pill>
-											<%=_.size(_.filter(app.projectContainers, { state: 'running' }))%> / <%=_.size(app.projectContainers)%>
-										</u-badge>
-										<span>running</span>
-									</div>
+									<%if (app.isReplicated) {%>
+										<u-badge color="gray" tint="100" pill>replicated</u-badge>
+									<%} else {%>
+										<div class="d-flex align-items-center gap-3">
+											<u-badge color="<%=(({ success: 'green', warning: 'yellow' })[app.state] || 'red')%>" class="font-tabular-nums" pill>
+												<%=_.size(_.filter(app.projectContainers, { state: 'running' }))%> / <%=_.size(app.projectContainers)%>
+											</u-badge>
+											<span>running</span>
+										</div>
+									<%}%>
 								</div>
-								<%if (!app.isUnmanaged) {%>
+								<%if (!app.isUnmanaged && !app.isReplicated) {%>
 									<div class="col-6">
 										<small class="fg-4 d-block text-truncate">Updates</small>
 										<%if (app.hasUpdates) {%>
@@ -83,12 +87,13 @@
 						<div class="list-group-item pt-5 pb-7">
 							<div class="d-flex align-items-center min-w-0 mb-3">
 								<i class="icon-gauge icon-fw fg-4 me-3"></i>
-								<div class="text-truncate min-w-0">Resource usage</div>
+								<div class="text-truncate min-w-0"><%=(app.isReplicated ? 'Storage' : 'Resource usage')%></div>
 							</div>
 							<%if (!app.resourceMetrics) {%>
 								<i class="icon-loader-circle icon-fw icon-spin"></i>
 							<%} else {%>
 								<div class="row g-5">
+									<%if (!app.isReplicated) {%>
 									<div class="col-6">
 										<div class="d-flex align-items-center justify-content-between">
 											<small class="fg-4"><i class="icon-cpu icon-fw me-1"></i>CPU</small>
@@ -125,7 +130,8 @@
 											<u-progress-bar width="<%=(networkMaxBytesPerSec > 0 ? _.min([(app.resourceMetrics.network?.tx || 0) / networkMaxBytesPerSec * 100, 100]) : 0)%>"></u-progress-bar>
 										</u-progress>
 									</div>
-									<div class="col-12 pt-3">
+									<%}%>
+									<div class="<%=(app.isReplicated ? 'col-12' : 'col-12 pt-3')%>">
 										<%if (!app.isUnmanaged && _.toLower(app.snapshotPolicy?.mode) !== 'disabled') {%>
 											<u-progress shadow="false">
 												<u-progress-bar width="<%=((app.resourceMetrics.storage?.dataset || 0) + (app.resourceMetrics.storage?.snapshots || 0) > 0 ? (app.resourceMetrics.storage?.dataset || 0) / ((app.resourceMetrics.storage?.dataset || 0) + (app.resourceMetrics.storage?.snapshots || 0)) * 100 : 0)%>" warning-threshold="999" danger-threshold="999" tip="Data: <%=prettyBytes(app.resourceMetrics.storage?.dataset || 0, { binary: true })%>"></u-progress-bar>
@@ -153,7 +159,9 @@
 				<div class="detail-main">
 					<div class="nav-overflow" data-bs-toggle="nav-overflow">
 						<ul class="nav nav-underline d-flex gap-0 border-bottom">
-							<li class="nav-item"><button type="button" class="nav-link detail-default-tab px-4 <%=(_.includes(['protection', 'recovery', 'nextcloud-apps', 'nextcloud-accounts', 'mail-domains', 'mail-accounts', 'mail-blocked', 'traefik-certificates', 'traefik-blocked'], activeTab) ? '' : 'active border-primary fw-normal')%>" data-app-tab="services"><i class="icon-box icon-fw"></i>Services <small class="opacity-75"><%=_.size(app.projectContainers)%></small></button></li>
+							<%if (!app.isReplicated) {%>
+								<li class="nav-item"><button type="button" class="nav-link detail-default-tab px-4 <%=(_.includes(['protection', 'recovery', 'nextcloud-apps', 'nextcloud-accounts', 'mail-domains', 'mail-accounts', 'mail-blocked', 'traefik-certificates', 'traefik-blocked'], activeTab) ? '' : 'active border-primary fw-normal')%>" data-app-tab="services"><i class="icon-box icon-fw"></i>Services <small class="opacity-75"><%=_.size(app.projectContainers)%></small></button></li>
+							<%}%>
 							<%if (!app.isUnmanaged) {%>
 								<%if (app.isOnThisNode) {%>
 									<li class="nav-item">
@@ -539,7 +547,7 @@
 							</div>
 						</div>
 						<div class="<%=(activeTab === 'protection' ? '' : 'd-none')%>">
-							<%=appProtectionTemplate({ app, appJobs, snapshotRules, replicationNodes, replicationByDataset, prettyBytes, moment })%>
+							<%=appProtectionTemplate({ app, appJobs, snapshotRules, replicationNodes, replicationByDataset, replicationNodesTemplate, prettyBytes, moment })%>
 						</div>
 						<div class="<%=(activeTab === 'recovery' ? '' : 'd-none')%>">
 							<%=appRecoveryTemplate({ app, appJobs, appSnapshotActionsTemplate, renderSnapshots })%>
