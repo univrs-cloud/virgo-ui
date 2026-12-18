@@ -22,7 +22,7 @@
 									<%if (fleet?.authFailed) {%>
 										<small class="d-block fg-danger lh-xs">Registration expired, please re-register.</small>
 									<%} else {%>
-										<small class="d-block lh-xs <%=(fleet?.connected ? 'fg-success' : 'fg-warning')%>"><i class="icon-circle-filled icon-sm me-1"></i><%=(fleet?.connected ? 'Connected' : 'Reconnecting...')%></small>
+										<small class="d-flex align-items-center lh-xs <%=(fleet?.connected ? 'fg-success' : 'fg-warning')%>"><i class="icon-circle-filled icon-sm me-1"></i><%=(fleet?.connected ? 'Connected' : 'Reconnecting...')%></small>
 									<%}%>
 								<%}%>
 							</div>
