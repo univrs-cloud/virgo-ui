@@ -614,8 +614,8 @@ const render = (state) => {
 	filterCount.textContent = activeFilters || '';
 
 	apps = state.apps;
-	apps = filterListByQuery(apps, searchValue, ['title', 'name', 'icon', 'urls']);
-	apps = _.filter(apps, (app) => {
+	const searchedApps = filterListByQuery(apps, searchValue, ['title', 'name', 'icon', 'urls']);
+	const filteredApps = _.filter(searchedApps, (app) => {
 		if (!_.isEmpty(filterValues.category) && !_.includes(_.map(filterValues.category, _.toLower), _.toLower(app.category))) {
 			return false;
 		}
@@ -635,8 +635,8 @@ const render = (state) => {
 	});
 	const total = _.size(state.apps);
 	const noun = (total === 1 ? 'app' : 'apps');
-	listCount.textContent = (_.trim(searchValue) || activeFilters ? `${_.size(apps)} of ${total} ${noun}` : `${total} ${noun}`);
-	apps = _.orderBy(apps,
+	listCount.textContent = (_.trim(searchValue) || activeFilters ? `${_.size(filteredApps)} of ${total} ${noun}` : `${total} ${noun}`);
+	const visibleApps = _.orderBy(filteredApps,
 		[
 			(app) => {
 				const value = _.get(app, tableOrder.field);
@@ -645,7 +645,7 @@ const render = (state) => {
 		],
 		[tableOrder.direction]
 	);
-	const rows = _.join(_.map(apps, (app) => {
+	const rows = _.join(_.map(visibleApps, (app) => {
 		const { jobs } = filterJobsByApp(state.jobs, app);
 		return appTemplate({ app, jobs, appActionsTemplate, prettyBytes });
 	}), '');
@@ -666,7 +666,7 @@ const render = (state) => {
 	}
 	
 	const isEmpty = _.isEmpty(state.apps);
-	const hasNoMatch = (!isEmpty && _.isEmpty(apps));
+	const hasNoMatch = (!isEmpty && _.isEmpty(visibleApps));
 	tableScroll.classList.toggle('d-none', hasNoMatch);
 	noResults.classList.toggle('d-none', !hasNoMatch);
 	loading.classList.add('d-none');
