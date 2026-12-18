@@ -689,7 +689,7 @@ const handleRoute = (ctx) => {
 };
 
 const syncResourceMetrics = () => {
-	const shouldWatch = (!module.classList.contains('d-none') && document.visibilityState === 'visible');
+	const shouldWatch = !module.classList.contains('d-none');
 	if (shouldWatch === isWatchingResourceMetrics) {
 		return;
 	}
@@ -722,7 +722,6 @@ table.querySelector('tbody').addEventListener('click', expand);
 
 appService.subscribe([render, renderCustomCreateButton]);
 new MutationObserver(syncResourceMetrics).observe(module, { attributes: true, attributeFilter: ['class'] });
-document.addEventListener('visibilitychange', syncResourceMetrics);
 syncResourceMetrics();
 
 import('node/modules/apps/logs');

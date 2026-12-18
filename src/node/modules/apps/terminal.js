@@ -180,6 +180,12 @@ const restore = () => {
 	containerId = null;
 };
 
+const restoreOnLeave = () => {
+	if (module.classList.contains('d-none')) {
+		restore();
+	}
+};
+
 const setStatus = (label, isLive = false) => {
 	const liveIndicator = terminalContainer?.querySelector('.service small');
 	if (!liveIndicator) {
@@ -280,5 +286,6 @@ module.addEventListener('click', clickSearch);
 module.addEventListener('input', typeSearch);
 module.addEventListener('keydown', stepSearch);
 module.addEventListener('details:hide', restore);
+new MutationObserver(restoreOnLeave).observe(module, { attributes: true, attributeFilter: ['class'] });
 window.addEventListener('resize', resize);
 document.addEventListener('keydown', openSearch, true);

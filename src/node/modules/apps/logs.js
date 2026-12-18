@@ -114,6 +114,12 @@ const syncDisconnected = () => {
 	setStatus(label);
 };
 
+const restoreOnLeave = () => {
+	if (module.classList.contains('d-none')) {
+		restore();
+	}
+};
+
 const setStatus = (label, isLive = false) => {
 	const liveIndicator = logsContainer?.querySelector('.service small');
 	if (!liveIndicator) {
@@ -356,4 +362,5 @@ module.addEventListener('click', reconnect);
 module.addEventListener('click', closeLogs);
 module.addEventListener('click', toggleLevel);
 module.addEventListener('details:hide', restore);
+new MutationObserver(restoreOnLeave).observe(module, { attributes: true, attributeFilter: ['class'] });
 appService.subscribe([syncDisconnected]);

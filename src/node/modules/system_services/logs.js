@@ -329,7 +329,7 @@ const escapeHtml = (text) => {
 };
 
 const syncLogs = () => {
-	const shouldWatch = (!module.classList.contains('d-none') && document.visibilityState === 'visible');
+	const shouldWatch = !module.classList.contains('d-none');
 	if (shouldWatch === isWatchingLogs) {
 		return;
 	}
@@ -395,5 +395,4 @@ module.addEventListener('click', reconnect);
 module.addEventListener('click', toggleLevel);
 module.addEventListener('details:hide', restore);
 new MutationObserver(syncLogs).observe(module, { attributes: true, attributeFilter: ['class'] });
-document.addEventListener('visibilitychange', syncLogs);
 syncLogs();

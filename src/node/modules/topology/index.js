@@ -783,7 +783,7 @@ const readGesture = () => {
 };
 
 const syncTraffic = () => {
-	const shouldWatch = (!module.classList.contains('d-none') && document.visibilityState === 'visible');
+	const shouldWatch = !module.classList.contains('d-none');
 	if (shouldWatch === isWatchingTraffic) {
 		return;
 	}
@@ -836,5 +836,4 @@ resizeObserver.observe(viewport);
 resizeObserver.observe(content);
 
 new MutationObserver(syncVisibility).observe(module, { attributes: true, attributeFilter: ['class'] });
-document.addEventListener('visibilitychange', syncTraffic);
 syncVisibility();
