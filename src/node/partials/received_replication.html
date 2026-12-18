@@ -7,6 +7,8 @@
 			<u-badge color="gray" tint="100" tip="Turned off on the source node." pill>Stopped</u-badge>
 		<%} else if (receivedReplication.state === 'paused') {%>
 			<u-badge color="orange" tint="100" tip="Snapshotting is paused on the source node." pill>Paused</u-badge>
+		<%} else if (receivedReplication.state === 'queued') {%>
+			<u-badge color="gray" tint="100" tip="Starts when this node finishes the replications ahead of it." pill>Queued</u-badge>
 		<%} else if (receivedReplication.state === 'running') {%>
 			<u-badge color="blue" tint="100" pill>Replicating</u-badge>
 		<%} else if (receivedReplication.state === 'interrupted') {%>

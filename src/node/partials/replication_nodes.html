@@ -28,6 +28,9 @@
 						<%} else if (replication.state === 'paused') {%>
 							<u-badge color="orange" tint="100" pill>Paused</u-badge>
 							<small><%=(snapshotMode === 'disabled' ? 'Snapshots are off. Turn them on to replicate.' : 'Snapshotting is paused. Replication resumes when snapshotting is resumed.')%></small>
+						<%} else if (replication.state === 'queued') {%>
+							<u-badge color="gray" tint="100" pill>Queued</u-badge>
+							<small>Starts when <%-node.name%> finishes the replications ahead of it.</small>
 						<%} else if (replication.state === 'running') {%>
 							<u-badge color="blue" tint="100" pill>Replicating</u-badge>
 							<small class="ms-auto" data-bs-toggle="tooltip" data-bs-original-title="<%=prettyBytes(replication.sent, { binary: true })%> / <%=prettyBytes(replication.total, { binary: true })%>"><span class="tooltip-hint"><%=progress%>%</span></small>
