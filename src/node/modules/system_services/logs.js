@@ -29,6 +29,9 @@ const render = (event) => {
 
 	const nextUnit = event.detail?.unit;
 	if (nextUnit === unit && container === logsContainer) {
+		if (shouldScroll && logs) {
+			logs.scrollTop = logs.scrollHeight;
+		}
 		return;
 	}
 
