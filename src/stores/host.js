@@ -415,6 +415,10 @@ class Host extends Store {
 		this.socket.emit('host:replications:toggle', data);
 	}
 
+	retryReplication(data) {
+		this.socket.emit('host:replications:retry', data);
+	}
+
 	createSnapshotRule(data) {
 		this.socket.emit('host:snapshotRules:create', data);
 	}

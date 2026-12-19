@@ -18,10 +18,15 @@ import replicationNodesPartial from 'node/partials/replication_nodes.html';
 import receivedReplicationPartial from 'node/partials/received_replication.html';
 import appsImage from 'assets/img/illustrations/apps.svg';
 import noResultsImage from 'assets/img/illustrations/no-results.svg';
+import * as systemService from 'node/services/system';
 import * as appService from 'node/modules/apps/services/app';
-import { renderSnapshots, clearSnapshots } from 'node/snapshots';
+import * as snapshotService from 'node/snapshots/services/snapshot';
+import * as replicationService from 'node/replication/services/replication';
+import * as snapshots from 'node/snapshots';
 import { filterListByQuery } from 'utils/list_search';
 import { banReason } from 'utils/ban_reason';
+import { holdPendingSwitch } from 'utils/pending_switch';
+import 'node/replication';
 
 const moduleTemplate = _.template(modulePartial);
 const appTemplate = _.template(appPartial);
@@ -483,34 +488,6 @@ const filterJobsByApp = (jobs, app) => {
 	return { jobs: _.concat(appJobs, serviceJobs), appJobs, serviceJobs };
 };
 
-const holdPendingSwitch = (jobs) => {
-	return (fromEl, toEl) => {
-		if (!fromEl.classList.contains('replication-switch') || !fromEl.dataset.pending) {
-			return;
-		}
-
-		if (toEl.dataset.replicationDataset !== fromEl.dataset.replicationDataset || toEl.dataset.replicationNode !== fromEl.dataset.replicationNode) {
-			return;
-		}
-
-		const job = _.find(jobs, { name: 'host:replications:toggle', data: { config: { dataset: fromEl.dataset.replicationDataset, nodeId: fromEl.dataset.replicationNode } } });
-		if (job?.progress?.state === 'failed') {
-			delete fromEl.dataset.pending;
-			fromEl.checked = !fromEl.checked;
-			fromEl.disabled = false;
-			return false;
-		}
-
-		if (!job && toEl.hasAttribute('checked') === fromEl.checked) {
-			delete fromEl.dataset.pending;
-			return;
-		}
-
-		fromEl.disabled = toEl.hasAttribute('disabled');
-		return false;
-	};
-};
-
 const renderAppDetails = (name) => {
 	if (!name) {
 		return;
@@ -532,13 +509,13 @@ const renderAppDetails = (name) => {
 	const mailserver = appService.getMailserver();
 	const traefik = appService.getTraefik();
 	const nextcloudAccounts = appService.getNextcloudAccounts();
-	const networkMaxBytesPerSec = appService.getDefaultNetworkInterfaceSpeed();
-	const snapshotRules = appService.getSnapshotRules();
-	const replicationNodes = appService.getReplicationNodes();
-	const replicationByDataset = appService.getReplications();
-	const replicationJobs = appService.getReplicationJobs();
+	const networkMaxBytesPerSec = systemService.getDefaultNetworkInterfaceSpeed();
+	const snapshotRules = snapshotService.getRules();
+	const replicationNodes = replicationService.getReplicationNodes();
+	const replicationByDataset = replicationService.getReplications();
+	const replicationJobs = replicationService.getReplicationJobs();
 	const holdReplicationSwitch = holdPendingSwitch(replicationJobs);
-	const receivedReplication = _.find(appService.getReceivedReplications(), { dataset: app.dataset, sourceId: app.replicaOf });
+	const receivedReplication = _.find(replicationService.getReceivedReplications(), { dataset: app.dataset, sourceId: app.replicaOf });
 	const integrationService = (_.toLower(app.name) === 'traefik' ? 'crowdsec' : _.toLower(app.name));
 	const isIntegrationRunning = app.isOnThisNode && _.some(app.projectContainers, (container) => { return _.toLower(container.labels?.comDockerComposeService) === integrationService && container.state === 'running'; });
 	const requestedTab = (appTabs[name] || 'services');
@@ -546,7 +523,7 @@ const renderAppDetails = (name) => {
 	const activeTab = (app.isReplicated && reachableTab === 'services' ? 'recovery' : reachableTab);
 	morphdom(
 		details,
-		`<div>${appDetailsTemplate({ app, jobs, appJobs, serviceJobs, nextcloudJobs, nextcloudAppUpdates, nextcloudAccounts, mailserver, traefik, snapshotRules, replicationNodes, replicationByDataset, replicationJobs, receivedReplication, system: appService.getSystem(), appActionsTemplate, appProtectionTemplate, appRecoveryTemplate, appSnapshotActionsTemplate, appNextcloudAppsTemplate, appNextcloudAccountsTemplate, appMailserverTemplate, appTraefikTemplate, mailDnsRecordsTemplate, replicationNodesTemplate, receivedReplicationTemplate, expandedChangelogs: [...expandedChangelogs], expandedDns: [...expandedDns], renderChangelog, renderSnapshots, networkMaxBytesPerSec, isIntegrationRunning, activeTab, prettyBytes, prettyMilliseconds, moment, banReason })}</div>`,
+		`<div>${appDetailsTemplate({ app, jobs, appJobs, serviceJobs, nextcloudJobs, nextcloudAppUpdates, nextcloudAccounts, mailserver, traefik, snapshotRules, replicationNodes, replicationByDataset, replicationJobs, receivedReplication, system: systemService.getSystem(), appActionsTemplate, appProtectionTemplate, appRecoveryTemplate, appSnapshotActionsTemplate, appNextcloudAppsTemplate, appNextcloudAccountsTemplate, appMailserverTemplate, appTraefikTemplate, mailDnsRecordsTemplate, replicationNodesTemplate, receivedReplicationTemplate, expandedChangelogs: [...expandedChangelogs], expandedDns: [...expandedDns], renderChangelog, renderSnapshots: snapshots.render, networkMaxBytesPerSec, isIntegrationRunning, activeTab, prettyBytes, prettyMilliseconds, moment, banReason })}</div>`,
 		{
 			childrenOnly: true,
 			onBeforeElUpdated: (fromEl, toEl) => {
@@ -572,7 +549,7 @@ const clearAppState = (name) => {
 	if (_.isUndefined(name) || _.toLower(name) === 'mailserver') {
 		expandedDns.clear();
 	}
-	clearSnapshots((key) => { return (_.isUndefined(name) ? _.startsWith(key, 'app:') : _.toLower(key) === _.toLower(`app:${name}`)); });
+	snapshots.clear((key) => { return (_.isUndefined(name) ? _.startsWith(key, 'app:') : _.toLower(key) === _.toLower(`app:${name}`)); });
 };
 
 const hideAppDetails = () => {
@@ -591,7 +568,7 @@ const render = (state) => {
 	}
 	
 	const statusStates = { running: 'success', partial: 'warning', stopped: 'danger' };
-	const replications = appService.getReplications();
+	const replications = replicationService.getReplications();
 	const replicationOf = (app) => {
 		if (app.isNodeScoped) {
 			return null;
@@ -727,7 +704,6 @@ syncResourceMetrics();
 import('node/modules/apps/logs');
 import('node/modules/apps/terminal');
 import('node/modules/apps/app_center');
-import('node/modules/apps/app_replication');
 import('node/modules/apps/app_install');
 import('node/modules/apps/app_custom');
 import('node/modules/apps/mailserver');

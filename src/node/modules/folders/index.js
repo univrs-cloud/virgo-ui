@@ -1,5 +1,5 @@
-import copy from 'copy-to-clipboard';
 import page from 'page';
+import copy from 'copy-to-clipboard';
 import modulePartial from 'node/modules/folders/partials/index.html';
 import folderPartial from 'node/modules/folders/partials/folder.html';
 import folderActionsPartial from 'node/modules/folders/partials/folder_actions.html';
@@ -10,11 +10,16 @@ import receivedReplicationPartial from 'node/partials/received_replication.html'
 import foldersImage from 'assets/img/illustrations/folders.svg';
 import noResultsImage from 'assets/img/illustrations/no-results.svg';
 import snapshotsImage from 'assets/img/illustrations/snapshots.svg';
+import * as systemService from 'node/services/system';
 import * as folderService from 'node/modules/folders/services/folder';
 import * as userService from 'node/modules/folders/services/user';
-import { renderSnapshots, clearSnapshots } from 'node/snapshots';
+import * as snapshotService from 'node/snapshots/services/snapshot';
+import * as replicationService from 'node/replication/services/replication';
+import * as snapshots from 'node/snapshots';
 import { filterListByQuery } from 'utils/list_search';
 import { getShareAddress } from 'utils/share_address';
+import { holdPendingSwitch } from 'utils/pending_switch';
+import 'node/replication';
 
 const moduleTemplate = _.template(modulePartial);
 const folderTemplate = _.template(folderPartial);
@@ -50,7 +55,7 @@ const search = (event) => {
 	searchTimer = setTimeout(() => {
 		searchValue = event.target.value;
 		const folders = folderService.getFolders();
-		const networkInterface = folderService.getDefaultNetworkInterface();
+		const networkInterface = systemService.getDefaultNetworkInterface();
 		const jobs = folderService.getJobs();
 		render({ folders, networkInterface, jobs });
 	}, 300);
@@ -77,7 +82,7 @@ const order = (event) => {
 	_.each(table.querySelectorAll('thead th'), (cell) => { cell.classList.remove('asc', 'desc'); });
 	cell.classList.add(tableOrder.direction);
 	const folders = folderService.getFolders();
-	const networkInterface = folderService.getDefaultNetworkInterface();
+	const networkInterface = systemService.getDefaultNetworkInterface();
 	const jobs = folderService.getJobs();
 	render({ folders, networkInterface, jobs });
 };
@@ -113,7 +118,7 @@ const clearFolderTabs = (name) => {
 			delete folderTabs[key];
 		}
 	});
-	clearSnapshots((key) => { return (_.isUndefined(name) ? _.startsWith(key, 'folder:') : _.toLower(key) === _.toLower(`folder:${name}`)); });
+	snapshots.clear((key) => { return (_.isUndefined(name) ? _.startsWith(key, 'folder:') : _.toLower(key) === _.toLower(`folder:${name}`)); });
 };
 
 const compress = (event) => {
@@ -148,42 +153,6 @@ const filterJobsByFolder = (jobs, folder) => {
 	return _.filter(jobs, (job) => { return job.data?.config?.comment === folder.comment || job.data?.config?.name === folder.name; });
 };
 
-const findSwitchJob = (jobs, element) => {
-	if (element.classList.contains('replication-switch')) {
-		return _.find(jobs, { name: 'host:replications:toggle', data: { config: { dataset: element.dataset.replicationDataset, nodeId: element.dataset.replicationNode } } });
-	}
-
-	return _.find(jobs, { name: 'share:toggle', data: { config: { name: element.closest('.item').dataset.id } } });
-};
-
-const holdPendingSwitch = (jobs) => {
-	return (fromEl, toEl) => {
-		if (!fromEl.matches('.share-switch, .replication-switch') || !fromEl.dataset.pending) {
-			return;
-		}
-
-		if (toEl.dataset.replicationDataset !== fromEl.dataset.replicationDataset || toEl.dataset.replicationNode !== fromEl.dataset.replicationNode) {
-			return;
-		}
-
-		const job = findSwitchJob(jobs, fromEl);
-		if (job?.progress?.state === 'failed') {
-			delete fromEl.dataset.pending;
-			fromEl.checked = !fromEl.checked;
-			fromEl.disabled = false;
-			return false;
-		}
-
-		if (!job && toEl.hasAttribute('checked') === fromEl.checked) {
-			delete fromEl.dataset.pending;
-			return;
-		}
-
-		fromEl.disabled = toEl.hasAttribute('disabled');
-		return false;
-	};
-};
-
 const renderFolderDetails = (name) => {
 	if (!name) {
 		return;
@@ -201,19 +170,19 @@ const renderFolderDetails = (name) => {
 
 	const jobs = filterJobsByFolder(folderService.getJobs(), folder);
 	const users = userService.getUsers();
-	const accessOn = getShareAddress(folderService.getSystem());
-	const networkMaxBytesPerSec = folderService.getDefaultNetworkInterfaceSpeed();
-	const snapshotRules = folderService.getSnapshotRules();
-	const replicationNodes = folderService.getReplicationNodes();
-	const replicationByDataset = folderService.getReplications();
-	const replicationJobs = folderService.getReplicationJobs();
-	const receivedReplication = _.find(folderService.getReceivedReplications(), { dataset: folder.dataset, sourceId: folder.replicaOf });
-	const isVirtualIpHolder = Boolean(folderService.getSystem()?.virtualIp?.holding);
+	const accessOn = getShareAddress(systemService.getSystem());
+	const networkMaxBytesPerSec = systemService.getDefaultNetworkInterfaceSpeed();
+	const snapshotRules = snapshotService.getRules();
+	const replicationNodes = replicationService.getReplicationNodes();
+	const replicationByDataset = replicationService.getReplications();
+	const replicationJobs = replicationService.getReplicationJobs();
+	const receivedReplication = _.find(replicationService.getReceivedReplications(), { dataset: folder.dataset, sourceId: folder.replicaOf });
+	const isVirtualIpHolder = Boolean(systemService.getSystem()?.virtualIp?.holding);
 	const requestedTab = (folderTabs[name] || 'overview');
 	const activeTab = (!isVirtualIpHolder && requestedTab === 'protection' ? 'overview' : requestedTab);
 	morphdom(
 		details,
-		`<div>${folderDetailsTemplate({ folder, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, replicationNodes, replicationByDataset, replicationJobs, receivedReplication, system: folderService.getSystem(), isVirtualIpHolder, activeTab, folderActionsTemplate, snapshotsImage, folderSnapshotActionsTemplate, replicationNodesTemplate, receivedReplicationTemplate, renderSnapshots, prettyBytes, moment })}</div>`,
+		`<div>${folderDetailsTemplate({ folder, users, jobs, accessOn, networkMaxBytesPerSec, snapshotRules, replicationNodes, replicationByDataset, replicationJobs, receivedReplication, system: systemService.getSystem(), isVirtualIpHolder, activeTab, folderActionsTemplate, snapshotsImage, folderSnapshotActionsTemplate, replicationNodesTemplate, receivedReplicationTemplate, renderSnapshots: snapshots.render, prettyBytes, moment })}</div>`,
 		{ childrenOnly: true, onBeforeElUpdated: holdPendingSwitch(_.concat(jobs, replicationJobs)) }
 	);
 };
@@ -246,7 +215,7 @@ const render = (state) => {
 		],
 		[tableOrder.direction]
 	);
-	const isVirtualIpHolder = Boolean(folderService.getSystem()?.virtualIp?.holding);
+	const isVirtualIpHolder = Boolean(systemService.getSystem()?.virtualIp?.holding);
 	const rows = _.join(_.map(folders, (folder) => {
 		const jobs = filterJobsByFolder(state.jobs, folder);
 		return folderTemplate({ folder, jobs, isVirtualIpHolder, folderActionsTemplate, prettyBytes });
@@ -306,6 +275,5 @@ folderService.subscribe([render, renderCreateButton]);
 import('node/modules/folders/folder_create');
 import('node/modules/folders/folder_update');
 import('node/modules/folders/folder_toggle');
-import('node/modules/folders/folder_replication');
 import('node/modules/folders/folder_delete');
 import('node/modules/folders/folder_snapshots');

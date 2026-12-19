@@ -1,4 +1,9 @@
+import Host from 'stores/host';
 import Indexer from 'stores/indexer';
+
+const getRules = () => {
+	return Host.getSnapshotRules();
+};
 
 const searchSnapshots = (query) => {
 	return Indexer.search(query);
@@ -29,6 +34,7 @@ const restoreSnapshotSelection = (config) => {
 };
 
 export {
+	getRules,
 	searchSnapshots,
 	browseSnapshot,
 	browseSnapshotChanges,

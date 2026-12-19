@@ -11,7 +11,7 @@ const filters = {};
 const searches = {};
 const results = {};
 
-const renderSnapshots = (key, options) => {
+const render = (key, options) => {
 	cards[key] = options;
 	return snapshotsTemplate({
 		key,
@@ -28,7 +28,7 @@ const renderSnapshots = (key, options) => {
 	});
 };
 
-const clearSnapshots = (isCleared) => {
+const clear = (isCleared) => {
 	_.each([cards, filters, searches, results], (state) => {
 		_.each(_.filter(_.keys(state), isCleared), (key) => {
 			delete state[key];
@@ -46,7 +46,7 @@ const rerender = (key) => {
 		return;
 	}
 
-	morphdom(card, renderSnapshots(key, cards[key]));
+	morphdom(card, render(key, cards[key]));
 };
 
 const keyOf = (element) => {
@@ -180,6 +180,6 @@ document.addEventListener('click', filterSnapshots);
 document.addEventListener('keydown', searchSnapshots);
 
 export {
-	renderSnapshots,
-	clearSnapshots
+	render,
+	clear
 };

@@ -3,6 +3,7 @@ import validUserPartial from 'node/modules/folders/partials/valid_user.html';
 import snapshotRuleDetailsPartial from 'node/modules/folders/partials/modals/snapshot_rule_details.html';
 import * as folderService from 'node/modules/folders/services/folder';
 import * as userService from 'node/modules/folders/services/user';
+import * as snapshotService from 'node/snapshots/services/snapshot';
 
 const validUserTemplate = _.template(validUserPartial);
 const snapshotRuleDetailsTemplate = _.template(snapshotRuleDetailsPartial);
@@ -22,7 +23,7 @@ const snapshotRule = form.querySelector('.snapshot-rule');
 const snapshotRuleDetails = form.querySelector('.snapshot-rule-details');
 
 const renderSnapshotRuleDetails = () => {
-	const rule = _.find(folderService.getSnapshotRules(), (current) => { return _.toLower(current.name) === _.toLower(snapshotRule.value); });
+	const rule = _.find(snapshotService.getRules(), (current) => { return _.toLower(current.name) === _.toLower(snapshotRule.value); });
 	snapshotRuleDetails.innerHTML = snapshotRuleDetailsTemplate({ rule: rule ?? null });
 };
 
@@ -45,7 +46,7 @@ const render = async () => {
 	pathSelect.options = options;
 	refquota.classList.remove('d-none');
 	snapshots.classList.remove('d-none');
-	const rules = folderService.getSnapshotRules() || [];
+	const rules = snapshotService.getRules() || [];
 	snapshotRule.options = _.map(rules, (rule) => { return { value: rule.name, label: rule.name, content: snapshotRuleDetailsTemplate({ rule }), default: rule.isDefault }; });
 	snapshotRule.value = (_.find(rules, 'isDefault') ?? _.first(rules))?.name ?? '';
 	renderSnapshotRuleDetails();
@@ -73,7 +74,7 @@ const createFolder = (event) => {
 		path: data.path,
 		validUsers,
 		...(isNewShare && { refquota: Number(data.refquota) * 1024 * 1024 * 1024, snapshots: snapshots.checked }),
-		...(isNewShare && snapshots.checked && !_.find(folderService.getSnapshotRules(), { name: data.snapshotRule })?.isDefault && { snapshotRule: data.snapshotRule })
+		...(isNewShare && snapshots.checked && !_.find(snapshotService.getRules(), { name: data.snapshotRule })?.isDefault && { snapshotRule: data.snapshotRule })
 	};
 	folderService.createFolder(config);
 	bootstrap.Dialog.getInstance(modal)?.hide();

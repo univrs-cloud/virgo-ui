@@ -2,10 +2,10 @@ import Job from 'stores/job';
 import Docker from 'stores/docker';
 import Host from 'stores/host';
 import { createSubscription, storeAttach } from 'libs/services/module_store_subscription';
+import * as systemService from 'node/services/system';
 import { getPortConflictTip } from 'node/modules/apps/services/port_conflicts';
-import { composeReplicationNodes } from 'utils/replication_nodes';
+import * as replicationService from 'node/replication/services/replication';
 
-const DEFAULT_NETWORK_INTERFACE_SPEED_BPS = 1_000_000_000;
 const FLEET_ZONE = 'univrs.cloud';
 const FILTERS_KEY = 'apps:filters';
 
@@ -25,7 +25,7 @@ const { subscribe } = createSubscription({
 		}
 	],
 	filters: {
-		jobs: (job) => { return isAppsJob(job) || isReplicationJob(job); }
+		jobs: (job) => { return isAppsJob(job) || replicationService.isReplicationJob(job); }
 	},
 	attachStore: storeAttach.beforeCallbacks,
 	mapState: (properties) => {
@@ -87,10 +87,6 @@ function sortNextcloudAccounts(nextcloudAccounts) {
 
 function isAppsJob(job) {
 	return _.startsWith(job?.name, 'app');
-}
-
-function isReplicationJob(job) {
-	return job?.name === 'host:replications:toggle';
 }
 
 function isGated(field) {
@@ -315,10 +311,6 @@ const getJobs = () => {
 	return _.filter(Job.getJobs() || [], isAppsJob);
 };
 
-const getReplicationJobs = () => {
-	return _.filter(Job.getJobs() || [], isReplicationJob);
-};
-
 const getApps = () => {
 	return composeAllApps(Docker.getConfigured(), Docker.getContainers(), Docker.getAppsResourceMetrics(), Docker.getImageUpdates(), Docker.getNextcloud()?.appUpdates, Host.getSnapshots(), Docker.getTemplates(), Boolean(Host.getSystem()?.virtualIp?.holding));
 };
@@ -339,45 +331,13 @@ const getTraefik = () => {
 	return sortTraefik(Docker.getTraefik(), Docker.getConfigured());
 };
 
-const getSnapshotRules = () => {
-	return Host.getSnapshotRules();
-};
-
-const getReplications = () => {
-	return Host.getReplications();
-};
-
-const getSystem = () => {
-	return Host.getSystem();
-};
-
-const getReceivedReplications = () => {
-	return Host.getReceivedReplications();
-};
-
-const toggleReplication = (data) => {
-	Host.toggleReplication(data);
-};
-
-const getReplicationNodes = () => {
-	return composeReplicationNodes(Host.getPeers(), Host.getExternalPeers(), Host.getDiscovery());
-};
-
-const getDefaultNetworkInterface = () => {
-	return _.find(Host.getSystem()?.networkInterfaces, { default: true });
-};
-
 const getNodeAddress = () => {
 	const virtualIp = Host.getSystem()?.virtualIp?.address;
 	if (virtualIp) {
 		return virtualIp;
 	}
 
-	return _.find(getDefaultNetworkInterface()?.addrInfo, { family: 'inet' })?.local ?? null;
-};
-
-const getDefaultNetworkInterfaceSpeed = () => {
-	return ((getDefaultNetworkInterface()?.speed || (DEFAULT_NETWORK_INTERFACE_SPEED_BPS / 1_000_000)) * 1_000_000 / 8);
+	return _.find(systemService.getDefaultNetworkInterface()?.addrInfo, { family: 'inet' })?.local ?? null;
 };
 
 const updateStack = (data) => {
@@ -465,20 +425,11 @@ export {
 	watchResourceMetrics,
 	getSocket,
 	getJobs,
-	getReplicationJobs,
 	getApps,
 	getNextcloudAppUpdates,
 	getNextcloudAccounts,
 	getMailserver,
 	getTraefik,
-	getSnapshotRules,
-	getSystem,
-	getReplicationNodes,
-	getReplications,
-	getReceivedReplications,
-	toggleReplication,
-	getDefaultNetworkInterface,
-	getDefaultNetworkInterfaceSpeed,
 	getNodeAddress,
 	updateStack,
 	checkNextcloudAppUpdates,

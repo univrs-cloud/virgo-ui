@@ -3,9 +3,7 @@ import Host from 'stores/host';
 import Share from 'stores/share';
 import User from 'stores/user';
 import { createSubscription, storeAttach } from 'libs/services/module_store_subscription';
-import { composeReplicationNodes } from 'utils/replication_nodes';
-
-const DEFAULT_NETWORK_INTERFACE_SPEED_BPS = 1_000_000_000;
+import * as replicationService from 'node/replication/services/replication';
 
 const { subscribe } = createSubscription({
 	stores: [
@@ -27,7 +25,7 @@ const { subscribe } = createSubscription({
 		}
 	],
 	filters: {
-		jobs: (job) => { return isBackupDisksJob(job) || isReplicationJob(job); }
+		jobs: (job) => { return isBackupDisksJob(job) || replicationService.isReplicationJob(job); }
 	},
 	attachStore: storeAttach.beforeCallbacks,
 	mapState: (properties) => {
@@ -44,10 +42,6 @@ const { subscribe } = createSubscription({
 
 function isBackupDisksJob(job) {
 	return _.startsWith(job?.name, 'share');
-}
-
-function isReplicationJob(job) {
-	return job?.name === 'host:replications:toggle';
 }
 
 function composeBackupDisks(shares, clients, snapshots, isVirtualIpHolder) {
@@ -100,44 +94,8 @@ const getJobs = () => {
 	return _.filter(Job.getJobs() || [], isBackupDisksJob);
 };
 
-const getReplicationJobs = () => {
-	return _.filter(Job.getJobs() || [], isReplicationJob);
-};
-
-const getSystem = () => {
-	return Host.getSystem();
-};
-
 const getBackupDisks = () => {
 	return composeBackupDisks(Share.getShares(), Share.getClients(), Host.getSnapshots(), Boolean(Host.getSystem()?.virtualIp?.holding));
-};
-
-const getSnapshotRules = () => {
-	return Host.getSnapshotRules();
-};
-
-const getReplications = () => {
-	return Host.getReplications();
-};
-
-const getReceivedReplications = () => {
-	return Host.getReceivedReplications();
-};
-
-const toggleReplication = (data) => {
-	Host.toggleReplication(data);
-};
-
-const getReplicationNodes = () => {
-	return composeReplicationNodes(Host.getPeers(), Host.getExternalPeers(), Host.getDiscovery());
-};
-
-const getDefaultNetworkInterface = () => {
-	return _.find(Host.getSystem()?.networkInterfaces, { default: true });
-};
-
-const getDefaultNetworkInterfaceSpeed = () => {
-	return ((getDefaultNetworkInterface()?.speed || (DEFAULT_NETWORK_INTERFACE_SPEED_BPS / 1_000_000)) * 1_000_000 / 8);
 };
 
 const createBackupDisk = (data) => {
@@ -173,16 +131,7 @@ const rollbackBackupDisk = (data) => {
 export {
 	subscribe,
 	getJobs,
-	getReplicationJobs,
-	getSystem,
 	getBackupDisks,
-	getSnapshotRules,
-	getReplicationNodes,
-	getReplications,
-	getReceivedReplications,
-	toggleReplication,
-	getDefaultNetworkInterface,
-	getDefaultNetworkInterfaceSpeed,
 	createBackupDisk,
 	updateBackupDisk,
 	toggleBackupDisk,

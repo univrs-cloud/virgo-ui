@@ -3,7 +3,7 @@
 		<%const replication = _.find(replications, { nodeId: node.id });%>
 		<%const progress = (replication?.total ? _.round(replication.sent / replication.total * 100) : 0);%>
 		<div class="d-flex align-items-start gap-3">
-			<u-switch class="replication-switch flex-shrink-0" data-replication-node="<%-node.id%>" data-replication-dataset="<%-dataset%>" <%=(replication?.isEnabled ? 'checked' : '')%> <%=(snapshotMode === 'disabled' || _.some(replicationJobs, { data: { config: { dataset, nodeId: node.id } } }) ? 'disabled' : '')%>></u-switch>
+			<u-switch class="replication-switch flex-shrink-0" data-replication-node="<%-node.id%>" data-replication-dataset="<%-dataset%>" <%=(replication?.isEnabled ? 'checked' : '')%> <%=(snapshotMode === 'disabled' || _.some(replicationJobs, { name: 'host:replications:toggle', data: { config: { dataset, nodeId: node.id } } }) ? 'disabled' : '')%>></u-switch>
 			<div class="min-w-0 flex-fill">
 				<div class="d-flex align-items-center gap-2">
 					<span class="node-icon">
@@ -40,6 +40,7 @@
 						<%} else if (replication.state === 'failed') {%>
 							<u-badge color="red" tint="100" pill>Failed</u-badge>
 							<small><%-replication.error%> Tried <%=moment(replication.lastAttemptAt).fromNow()%>, trying again <%=moment(replication.nextAttemptAt).fromNow()%>.</small>
+							<u-button variant="secondary" size="sm" class="replication-retry" data-replication-node="<%-node.id%>" data-replication-dataset="<%-dataset%>" outline <%=(_.some(replicationJobs, { name: 'host:replications:retry', data: { config: { dataset, nodeId: node.id } } }) ? 'disabled' : '')%>>Retry now</u-button>
 						<%} else if (!replication.lastSucceededAt) {%>
 							<u-badge color="gray" tint="100" pill>Waiting</u-badge>
 							<small>The first replication starts with the next snapshot.</small>

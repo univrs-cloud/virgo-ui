@@ -77,10 +77,10 @@
 				</div>
 				<%if (!_.isEmpty(appJobs)) {%>
 					<span class="btn-icon btn-text theme-secondary btn-sm pe-none"><i class="icon-settings icon-fw icon-spin"></i></span>
-				<%} else {%>
+				<%} else if (_.some(snapshotActions, 'isAllowed')) {%>
 					<div class="d-inline-flex align-items-center bg-2 rounded-3 px-1">
-						<%_.each(snapshotActions, ({ mode, label, icon, color, isAllowed }) => {%>
-							<%if (isAllowed && mode === 'enabled' && snapshotMode === 'disabled' && _.size(snapshotRules) > 1) {%>
+						<%_.each(_.filter(snapshotActions, 'isAllowed'), ({ mode, label, icon, color }) => {%>
+							<%if (mode === 'enabled' && snapshotMode === 'disabled' && _.size(snapshotRules) > 1) {%>
 								<div class="dropdown">
 									<u-button variant="secondary" size="sm" class="actions-button" tip="<%-label%>" data-bs-toggle="menu" data-bs-placement="bottom-end" text icon><i class="<%=icon%> icon-fw <%=color%>"></i></u-button>
 									<div class="menu">
@@ -93,7 +93,7 @@
 									</div>
 								</div>
 							<%} else {%>
-								<u-button variant="secondary" size="sm" class="actions-button" tip="<%-label%>" data-snapshot-mode="<%-mode%>" text icon <%=(isAllowed ? '' : 'disabled')%>><i class="<%=icon%> icon-fw <%=(isAllowed ? color : 'fg-gray-500')%>"></i></u-button>
+								<u-button variant="secondary" size="sm" class="actions-button" tip="<%-label%>" data-snapshot-mode="<%-mode%>" text icon><i class="<%=icon%> icon-fw <%=color%>"></i></u-button>
 							<%}%>
 						<%})%>
 					</div>

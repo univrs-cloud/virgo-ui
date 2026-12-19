@@ -4,9 +4,7 @@ import Host from 'stores/host';
 import Share from 'stores/share';
 import User from 'stores/user';
 import { createSubscription, storeAttach } from 'libs/services/module_store_subscription';
-import { composeReplicationNodes } from 'utils/replication_nodes';
-
-const DEFAULT_NETWORK_INTERFACE_SPEED_BPS = 1_000_000_000;
+import * as replicationService from 'node/replication/services/replication';
 
 const { subscribe } = createSubscription({
 	stores: [
@@ -32,7 +30,7 @@ const { subscribe } = createSubscription({
 		}
 	],
 	filters: {
-		jobs: (job) => { return isFoldersJob(job) || isReplicationJob(job); }
+		jobs: (job) => { return isFoldersJob(job) || replicationService.isReplicationJob(job); }
 	},
 	attachStore: storeAttach.beforeCallbacks,
 	mapState: (properties) => {
@@ -49,10 +47,6 @@ const { subscribe } = createSubscription({
 
 function isFoldersJob(job) {
 	return _.startsWith(job?.name, 'share');
-}
-
-function isReplicationJob(job) {
-	return job?.name === 'host:replications:toggle';
 }
 
 function composeFolders(shares, clients, snapshots, configured, isVirtualIpHolder) {
@@ -124,44 +118,8 @@ const getJobs = () => {
 	return _.filter(Job.getJobs() || [], isFoldersJob);
 };
 
-const getReplicationJobs = () => {
-	return _.filter(Job.getJobs() || [], isReplicationJob);
-};
-
-const getSystem = () => {
-	return Host.getSystem();
-};
-
 const getFolders = () => {
 	return composeFolders(Share.getShares(), Share.getClients(), Host.getSnapshots(), Docker.getConfigured(), Boolean(Host.getSystem()?.virtualIp?.holding));
-};
-
-const getSnapshotRules = () => {
-	return Host.getSnapshotRules();
-};
-
-const getReplications = () => {
-	return Host.getReplications();
-};
-
-const getReceivedReplications = () => {
-	return Host.getReceivedReplications();
-};
-
-const toggleReplication = (data) => {
-	Host.toggleReplication(data);
-};
-
-const getReplicationNodes = () => {
-	return composeReplicationNodes(Host.getPeers(), Host.getExternalPeers(), Host.getDiscovery());
-};
-
-const getDefaultNetworkInterface = () => {
-	return _.find(Host.getSystem()?.networkInterfaces, { default: true });
-};
-
-const getDefaultNetworkInterfaceSpeed = () => {
-	return ((getDefaultNetworkInterface()?.speed || (DEFAULT_NETWORK_INTERFACE_SPEED_BPS / 1_000_000)) * 1_000_000 / 8);
 };
 
 const getCustomPaths = () => {
@@ -204,16 +162,7 @@ const rollbackFolder = (data) => {
 export {
 	subscribe,
 	getJobs,
-	getReplicationJobs,
-	getSystem,
 	getFolders,
-	getSnapshotRules,
-	getReplicationNodes,
-	getReplications,
-	getReceivedReplications,
-	toggleReplication,
-	getDefaultNetworkInterface,
-	getDefaultNetworkInterfaceSpeed,
 	getCustomPaths,
 	createFolder,
 	updateFolder,
