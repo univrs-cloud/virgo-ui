@@ -1,0 +1,10 @@
+<%
+	const sent = _.sumBy(replications, 'sent');
+	const total = _.sumBy(replications, 'total');
+	const progress = (total ? _.round(sent / total * 100) : 0);
+	const names = _.compact(_.map(replications, (replication) => { return _.find(replicationNodes, { id: replication.nodeId })?.name; }));
+%>
+<small class="fw-light fg-emphasis-secondary tooltip-hint" data-bs-toggle="tooltip" data-bs-original-title="Replicating to <%-_.map(names, _.escape).join(', ')%><br><%=prettyBytes(sent, { binary: true })%> / <%=prettyBytes(total, { binary: true })%>"><%=progress%>%</small>
+<u-progress shadow="false">
+	<u-progress-bar color="blue" width="<%=progress%>" warning-threshold="999" danger-threshold="999" striped animated></u-progress-bar>
+</u-progress>

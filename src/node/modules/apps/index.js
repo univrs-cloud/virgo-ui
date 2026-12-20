@@ -16,6 +16,8 @@ import appMailDnsRecordsPartial from 'node/modules/apps/partials/app_mail_dns_re
 import filtersPartial from 'node/modules/apps/partials/filters.html';
 import replicationNodesPartial from 'node/partials/replication_nodes.html';
 import receivedReplicationPartial from 'node/partials/received_replication.html';
+import replicationStatusPartial from 'node/partials/replication_status.html';
+import replicationProgressPartial from 'node/partials/replication_progress.html';
 import appsImage from 'assets/img/illustrations/apps.svg';
 import noResultsImage from 'assets/img/illustrations/no-results.svg';
 import * as systemService from 'node/services/system';
@@ -43,6 +45,8 @@ const mailDnsRecordsTemplate = _.template(appMailDnsRecordsPartial);
 const filtersTemplate = _.template(filtersPartial);
 const replicationNodesTemplate = _.template(replicationNodesPartial);
 const receivedReplicationTemplate = _.template(receivedReplicationPartial);
+const replicationStatusTemplate = _.template(replicationStatusPartial);
+const replicationProgressTemplate = _.template(replicationProgressPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ appsImage, noResultsImage }));
 const module = document.querySelector('#apps');
 const loading = module.querySelector('.loading');
@@ -622,9 +626,10 @@ const render = (state) => {
 		],
 		[tableOrder.direction]
 	);
+	const replicationNodes = replicationService.getReplicationNodes();
 	const rows = _.join(_.map(visibleApps, (app) => {
 		const { jobs } = filterJobsByApp(state.jobs, app);
-		return appTemplate({ app, jobs, appActionsTemplate, prettyBytes });
+		return appTemplate({ app, jobs, replicationNodes, replications: replications?.[app.dataset], appActionsTemplate, replicationStatusTemplate, replicationProgressTemplate, prettyBytes });
 	}), '');
 	
 	morphdom(

@@ -7,6 +7,8 @@ import folderDetailsPartial from 'node/modules/folders/partials/folder_details.h
 import folderSnapshotActionsPartial from 'node/modules/folders/partials/folder_snapshot_actions.html';
 import replicationNodesPartial from 'node/partials/replication_nodes.html';
 import receivedReplicationPartial from 'node/partials/received_replication.html';
+import replicationStatusPartial from 'node/partials/replication_status.html';
+import replicationProgressPartial from 'node/partials/replication_progress.html';
 import foldersImage from 'assets/img/illustrations/folders.svg';
 import noResultsImage from 'assets/img/illustrations/no-results.svg';
 import snapshotsImage from 'assets/img/illustrations/snapshots.svg';
@@ -28,6 +30,8 @@ const folderDetailsTemplate = _.template(folderDetailsPartial);
 const folderSnapshotActionsTemplate = _.template(folderSnapshotActionsPartial);
 const replicationNodesTemplate = _.template(replicationNodesPartial);
 const receivedReplicationTemplate = _.template(receivedReplicationPartial);
+const replicationStatusTemplate = _.template(replicationStatusPartial);
+const replicationProgressTemplate = _.template(replicationProgressPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ foldersImage, noResultsImage }));
 const module = document.querySelector('#folders');
 const loading = module.querySelector('.loading');
@@ -216,9 +220,11 @@ const render = (state) => {
 		[tableOrder.direction]
 	);
 	const isVirtualIpHolder = Boolean(systemService.getSystem()?.virtualIp?.holding);
+	const replicationNodes = replicationService.getReplicationNodes();
+	const replicationByDataset = replicationService.getReplications();
 	const rows = _.join(_.map(folders, (folder) => {
 		const jobs = filterJobsByFolder(state.jobs, folder);
-		return folderTemplate({ folder, jobs, isVirtualIpHolder, folderActionsTemplate, prettyBytes });
+		return folderTemplate({ folder, jobs, isVirtualIpHolder, replicationNodes, replications: replicationByDataset?.[folder.dataset], folderActionsTemplate, replicationStatusTemplate, replicationProgressTemplate, prettyBytes });
 	}), '');
 	
 	morphdom(

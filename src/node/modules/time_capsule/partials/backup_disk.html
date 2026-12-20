@@ -72,7 +72,17 @@
 	</td>
 	<td class="text-end text-nowrap d-none md:d-table-cell">
 		<%if (!backupDisk.isNotReplicated) {%>
-			<small class="fw-light fg-emphasis-secondary tooltip-hint" data-bs-toggle="tooltip" data-bs-original-title="<%=snapshotTooltip%>"><%=_.sumBy(backupDisk.backups, (m) => { return _.size(m.snapshots || []); })%></small>
+			<%const runningReplications = _.filter(replications, { isEnabled: true, state: 'running' });%>
+			<%if (!_.isEmpty(runningReplications)) {%>
+				<%=replicationProgressTemplate({ replicationNodes, replications: runningReplications, prettyBytes })%>
+			<%} else {%>
+				<div class="d-flex align-items-center gap-3">
+					<%if (!backupDisk.isReplicated) {%>
+						<%=replicationStatusTemplate({ replicationNodes, replications })%>
+					<%}%>
+					<small class="fw-light fg-emphasis-secondary tooltip-hint ms-auto" data-bs-toggle="tooltip" data-bs-original-title="<%=snapshotTooltip%>"><%=_.sumBy(backupDisk.backups, (m) => { return _.size(m.snapshots || []); })%></small>
+				</div>
+			<%}%>
 		<%}%>
 	</td>
 	<td class="text-center">

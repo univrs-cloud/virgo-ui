@@ -112,18 +112,26 @@
 				<i class="icon-loader-circle icon-fw icon-spin"></i>
 			<%} else {%>
 				<%const snapshotMode = _.toLower(app.snapshotPolicy?.mode);%>
-				<div class="d-flex align-items-center gap-3">
-					<%if (snapshotMode === 'enabled') {%>
-						<i class="icon-circle-play icon-width-auto fg-green-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots enabled"></i>
-					<%} else if (snapshotMode === 'paused') {%>
-						<i class="icon-circle-pause icon-width-auto fg-orange-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots paused"></i>
-					<%} else if (snapshotMode === 'disabled') {%>
-						<i class="icon-circle-slash icon-width-auto fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots disabled"></i>
-					<%}%>
-					<%if (snapshotMode !== 'disabled' || app.isReplicated) {%>
-						<small class="fw-light fg-emphasis-secondary ms-auto"><%=prettyBytes(app.resourceMetrics?.storage?.snapshots || 0, { binary: true })%></small>
-					<%}%>
-				</div>
+				<%const runningReplications = _.filter(replications, { isEnabled: true, state: 'running' });%>
+				<%if (!_.isEmpty(runningReplications)) {%>
+					<%=replicationProgressTemplate({ replicationNodes, replications: runningReplications, prettyBytes })%>
+				<%} else {%>
+					<div class="d-flex align-items-center gap-3">
+						<%if (snapshotMode === 'enabled') {%>
+							<i class="icon-circle-play icon-width-auto fg-green-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots enabled"></i>
+						<%} else if (snapshotMode === 'paused') {%>
+							<i class="icon-circle-pause icon-width-auto fg-orange-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots paused"></i>
+						<%} else if (snapshotMode === 'disabled') {%>
+							<i class="icon-circle-slash icon-width-auto fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots disabled"></i>
+						<%}%>
+						<%if (!app.isReplicated && !app.isNodeScoped) {%>
+							<%=replicationStatusTemplate({ replicationNodes, replications })%>
+						<%}%>
+						<%if (snapshotMode !== 'disabled' || app.isReplicated) {%>
+							<small class="fw-light fg-emphasis-secondary ms-auto"><%=prettyBytes(app.resourceMetrics?.storage?.snapshots || 0, { binary: true })%></small>
+						<%}%>
+					</div>
+				<%}%>
 			<%}%>
 		<%}%>
 	</td>

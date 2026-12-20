@@ -7,6 +7,8 @@ import backupDiskDetailsPartial from 'node/modules/time_capsule/partials/backup_
 import backupDiskSnapshotActionsPartial from 'node/modules/time_capsule/partials/backup_disk_snapshot_actions.html';
 import replicationNodesPartial from 'node/partials/replication_nodes.html';
 import receivedReplicationPartial from 'node/partials/received_replication.html';
+import replicationStatusPartial from 'node/partials/replication_status.html';
+import replicationProgressPartial from 'node/partials/replication_progress.html';
 import backupDisksImage from 'assets/img/illustrations/backup-disks.svg';
 import noResultsImage from 'assets/img/illustrations/no-results.svg';
 import snapshotsImage from 'assets/img/illustrations/snapshots.svg';
@@ -28,6 +30,8 @@ const backupDiskDetailsTemplate = _.template(backupDiskDetailsPartial);
 const backupDiskSnapshotActionsTemplate = _.template(backupDiskSnapshotActionsPartial);
 const replicationNodesTemplate = _.template(replicationNodesPartial);
 const receivedReplicationTemplate = _.template(receivedReplicationPartial);
+const replicationStatusTemplate = _.template(replicationStatusPartial);
+const replicationProgressTemplate = _.template(replicationProgressPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ backupDisksImage, noResultsImage }));
 const module = document.querySelector('#time-capsule');
 const loading = module.querySelector('.loading');
@@ -216,9 +220,11 @@ const render = (state) => {
 		[tableOrder.direction]
 	);
 	const isVirtualIpHolder = Boolean(systemService.getSystem()?.virtualIp?.holding);
+	const replicationNodes = replicationService.getReplicationNodes();
+	const replicationByDataset = replicationService.getReplications();
 	const rows = _.join(_.map(backupDisks, (backupDisk) => {
 		const jobs = filterJobsByBackupDisk(state.jobs, backupDisk);
-		return backupDiskTemplate({ backupDisk, jobs, isVirtualIpHolder, backupDiskActionsTemplate, prettyBytes, moment });
+		return backupDiskTemplate({ backupDisk, jobs, isVirtualIpHolder, replicationNodes, replications: replicationByDataset?.[backupDisk.dataset], backupDiskActionsTemplate, replicationStatusTemplate, replicationProgressTemplate, prettyBytes, moment });
 	}), '');
 	
 	morphdom(

@@ -1,0 +1,30 @@
+<%
+	const statuses = _.compact(_.map(replicationNodes, (node) => {
+		const replication = _.find(replications, { nodeId: node.id, isEnabled: true });
+		if (!replication) {
+			return null;
+		}
+		if (replication.state === 'failed') {
+			return { name: node.name, label: 'Failed', color: 'red' };
+		}
+		if (_.includes(['paused', 'interrupted'], replication.state)) {
+			return { name: node.name, label: _.capitalize(replication.state), color: 'orange' };
+		}
+		if (replication.state === 'queued') {
+			return { name: node.name, label: 'Queued', color: 'gray' };
+		}
+		if (!replication.lastSucceededAt) {
+			return { name: node.name, label: 'Waiting', color: 'gray' };
+		}
+		if (replication.isBehind) {
+			return { name: node.name, label: 'Behind', color: 'orange' };
+		}
+		return { name: node.name, label: 'In sync', color: 'green' };
+	}));
+	const color = (_.find(['red', 'orange', 'gray'], (candidate) => { return _.some(statuses, { color: candidate }); }) || 'green');
+%>
+<%if (_.isEmpty(statuses)) {%>
+	<i class="icon-repeat-off icon-width-auto fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="Not replicating to any node"></i>
+<%} else {%>
+	<i class="icon-repeat icon-width-auto fg-<%-color%>-200" data-bs-toggle="tooltip" data-bs-original-title="<%-_.map(statuses, (status) => { return `${_.escape(status.name)}: ${status.label}`; }).join('<br>')%>"></i>
+<%}%>
