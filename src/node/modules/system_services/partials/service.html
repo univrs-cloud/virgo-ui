@@ -37,7 +37,7 @@
 			const stateBadgeColor = (service.active === 'active' ? (service.sub === 'running' ? 'green' : 'blue') : (service.active === 'failed' ? 'red' : 'gray'));
 			const stateBadgeTint = (service.active === 'failed' ? 200 : 100);
 		%>
-		<u-badge color="<%=stateBadgeColor%>" tint="<%=stateBadgeTint%>" pill><%-service.sub%></u-badge>
+		<u-badge color="<%=stateBadgeColor%>" tint="<%=stateBadgeTint%>" class="d-flex w-fit" pill><%-service.sub%></u-badge>
 	</td>
 	<td class="text-center px-0">
 		<%=serviceActionsTemplate({ service, jobs, inline: false })%>

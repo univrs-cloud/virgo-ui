@@ -106,29 +106,25 @@
 			<%}%>
 		<%}%>
 	</td>
-	<td class="text-nowrap d-none md:d-table-cell">
+	<td class="text-end text-nowrap d-none md:d-table-cell">
 		<%if (!app.isNotReplicated) {%>
-			<div class="d-flex align-items-center w-100">
-				<div class="w-100 text-end">
-					<%if (!app.resourceMetrics) {%>
-						<i class="icon-loader-circle icon-fw icon-spin"></i>
-					<%} else {%>
-						<%const snapshotMode = _.toLower(app.snapshotPolicy?.mode);%>
-						<div class="d-flex align-items-center gap-3">
-							<%if (snapshotMode === 'enabled') {%>
-								<i class="icon-circle-play icon-width-auto fg-green-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots enabled"></i>
-							<%} else if (snapshotMode === 'paused') {%>
-								<i class="icon-circle-pause icon-width-auto fg-orange-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots paused"></i>
-							<%} else if (snapshotMode === 'disabled') {%>
-								<i class="icon-circle-slash icon-width-auto fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots disabled"></i>
-							<%}%>
-							<%if (snapshotMode !== 'disabled' || app.isReplicated) {%>
-								<small class="fw-light fg-emphasis-secondary ms-auto"><%=prettyBytes(app.resourceMetrics?.storage?.snapshots || 0, { binary: true })%></small>
-							<%}%>
-						</div>
+			<%if (!app.resourceMetrics) {%>
+				<i class="icon-loader-circle icon-fw icon-spin"></i>
+			<%} else {%>
+				<%const snapshotMode = _.toLower(app.snapshotPolicy?.mode);%>
+				<div class="d-flex align-items-center gap-3">
+					<%if (snapshotMode === 'enabled') {%>
+						<i class="icon-circle-play icon-width-auto fg-green-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots enabled"></i>
+					<%} else if (snapshotMode === 'paused') {%>
+						<i class="icon-circle-pause icon-width-auto fg-orange-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots paused"></i>
+					<%} else if (snapshotMode === 'disabled') {%>
+						<i class="icon-circle-slash icon-width-auto fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots disabled"></i>
+					<%}%>
+					<%if (snapshotMode !== 'disabled' || app.isReplicated) {%>
+						<small class="fw-light fg-emphasis-secondary ms-auto"><%=prettyBytes(app.resourceMetrics?.storage?.snapshots || 0, { binary: true })%></small>
 					<%}%>
 				</div>
-			</div>
+			<%}%>
 		<%}%>
 	</td>
 	<td class="text-center text-nowrap d-none md:d-table-cell">
@@ -142,7 +138,7 @@
 			<%if (app.isReplicated) {%>
 				<i class="icon-repeat icon-fw fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="Replicated"></i>
 			<%} else {%>
-				<u-badge color="<%=color%>" class="font-tabular-nums" pill>
+				<u-badge color="<%=color%>" class="font-tabular-nums d-flex justify-content-center" pill>
 					<%=_.size(_.filter(app.projectContainers, { state: 'running' }))%> / <%=_.size(app.projectContainers)%>
 				</u-badge>
 			<%}%>

@@ -82,7 +82,7 @@
 		<%}%>
 	</td>
 	<td>
-		<u-badge color="<%=stateColor(pool.properties.health.value)%>" pill><%-pool.properties.health.value%></u-badge>
+		<u-badge color="<%=stateColor(pool.properties.health.value)%>" class="d-flex w-fit" pill><%-pool.properties.health.value%></u-badge>
 	</td>
 	<td class="text-center px-0">
 		<%=poolActionsTemplate({ pool, expandJob, inline: false, prettyBytes })%>

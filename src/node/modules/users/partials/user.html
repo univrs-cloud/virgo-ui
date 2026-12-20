@@ -34,9 +34,11 @@
 		</div>
 	</td>
 	<td class="d-none md:d-table-cell">
-		<%_.each(_.without(user.groups, 'two-factor'), (group) => {%>
-			<u-badge color="purple" pill><%-group%></u-badge>
-		<%})%>
+		<div class="d-flex flex-wrap gap-1">
+			<%_.each(_.without(user.groups, 'two-factor'), (group) => {%>
+				<u-badge color="purple" pill><%-group%></u-badge>
+			<%})%>
+		</div>
 	</td>
 	<td class="text-center text-nowrap d-none md:d-table-cell">
 		<%if (!user.isReplicated) {%>
@@ -46,12 +48,12 @@
 	<td class="text-nowrap">
 		<%if (!user.isReplicated) {%>
 			<%if (_.isEmpty(sessions)) {%>
-				<u-badge color="gray" tint="100" pill>
+				<u-badge color="gray" tint="100" class="d-flex w-fit" pill>
 					<i class="icon-circle-filled icon-2xs"></i>
 					<small>0</small>
 				</u-badge>
 			<%} else {%>
-				<a href="#user-sessions" class="d-inline-flex align-items-center gap-1 text-decoration-none" data-bs-toggle="dialog">
+				<a href="#user-sessions" class="d-flex w-fit align-items-center gap-1 text-decoration-none" data-bs-toggle="dialog">
 					<%if (_.some(sessions, 'isConnected')) {%>
 						<u-badge color="gray" tint="100" pill>
 							<i class="icon-circle-filled icon-2xs fg-green-500"></i>
@@ -72,9 +74,9 @@
 		<%if (user.isReplicated) {%>
 			<i class="icon-repeat icon-fw fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="Replicated. Can log in only after this node takes over the virtual IP."></i>
 		<%} else if (user.isDisabled) {%>
-			<u-badge color="red" pill>locked</u-badge>
+			<u-badge color="red" class="d-flex w-fit" pill>locked</u-badge>
 		<%} else {%>
-			<u-badge color="green" pill>unlocked</u-badge>
+			<u-badge color="green" class="d-flex w-fit" pill>unlocked</u-badge>
 		<%}%>
 	</td>
 	<td class="text-center px-0">

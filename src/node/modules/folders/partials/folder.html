@@ -22,12 +22,12 @@
 	<td class="text-nowrap d-none md:d-table-cell">
 		<%if (!folder.isNotReplicated && !folder.isReplicated) {%>
 			<%if (_.isEmpty(folder.clients)) {%>
-				<u-badge color="gray" tint="100" pill>
+				<u-badge color="gray" tint="100" class="d-flex w-fit" pill>
 					<i class="icon-user icon-xs"></i>
 					<small>0</small>
 				</u-badge>
 			<%} else {%>
-				<u-badge color="gray" tint="100" tip="<%-_.map(folder.clients, (client) => { return _.escape(`${_.join(client.usernames, ', ')} (${client.address})`); }).join('<br>')%>" pill>
+				<u-badge color="gray" tint="100" class="d-flex w-fit" tip="<%-_.map(folder.clients, (client) => { return _.escape(`${_.join(client.usernames, ', ')} (${client.address})`); }).join('<br>')%>" pill>
 					<i class="icon-user icon-xs fg-green-500"></i>
 					<small><%-_.size(folder.clients)%></small>
 				</u-badge>
