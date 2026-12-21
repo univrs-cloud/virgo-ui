@@ -14,6 +14,7 @@ const ALERT_RATIO = 0.9;
 const CHARTS = {
 	cpu: {
 		series: [{ key: 'cpu', label: 'CPU', color: '--blue-500', alertColor: '--red-500' }],
+		details: [{ value: (sample) => { return sample?.cpuSensors?.temperature; }, label: 'CPU temperature', format: (value) => { return `${value.toFixed(0)} °C`; } }],
 		format: (value) => { return `${value.toFixed(0)}%`; }
 	},
 	memory: {
@@ -34,6 +35,7 @@ const CHARTS = {
 };
 let charts = {};
 let chartValues = {};
+let detailValues = {};
 let timeline = null;
 let maxima = {};
 let stats = [];
@@ -80,7 +82,7 @@ const getBucketMs = (width, windowMs) => {
 	return Math.max(1, Math.ceil(windowMs / SAMPLE_INTERVAL_MS / width)) * SAMPLE_INTERVAL_MS;
 };
 
-const toColumns = (series, start, end, bucketMs) => {
+const toBuckets = (start, end, bucketMs) => {
 	const firstBucket = Math.floor(start / bucketMs);
 	const buckets = Array.from({ length: Math.max(Math.floor(end / bucketMs) - firstBucket + 1, 0) }, () => { return []; });
 	_.each(stats, (sample) => {
@@ -89,13 +91,23 @@ const toColumns = (series, start, end, bucketMs) => {
 			buckets[index].push(sample);
 		}
 	});
+	return { times: buckets.map((bucket, index) => { return (firstBucket + index) * bucketMs; }), buckets };
+};
 
-	const columns = [buckets.map((bucket, index) => { return (firstBucket + index) * bucketMs; })];
-	series.forEach(({ key, value }) => {
+const toColumns = (series, buckets) => {
+	return series.map(({ key, value }) => {
 		const read = value ?? ((sample) => { return sample?.[key]; });
-		columns.push(buckets.map((bucket) => { return (bucket.length > 0 ? _.meanBy(bucket, (sample) => { return read(sample) || 0; }) : 0); }));
+		return buckets.map((bucket) => { return (bucket.length > 0 ? _.meanBy(bucket, (sample) => { return read(sample) || 0; }) : 0); });
 	});
-	return columns;
+};
+
+const toDetailColumns = (details, buckets) => {
+	return details.map(({ value }) => {
+		return buckets.map((bucket) => {
+			const readings = bucket.map((sample) => { return value(sample); }).filter(Number.isFinite);
+			return (readings.length > 0 ? _.mean(readings) : null);
+		});
+	});
 };
 
 const makeGradientFill = (color) => {
@@ -223,14 +235,20 @@ const tooltipPlugin = () => {
 				const start = times[dataIndex];
 				const end = start + (times.length > 1 ? times[1] - times[0] : SAMPLE_INTERVAL_MS) - SAMPLE_INTERVAL_MS;
 				const range = (end > start ? `${moment(start).format('HH:mm:ss')} to ${moment(end).format('HH:mm:ss')}` : moment(start).format('HH:mm:ss'));
-				const values = _.flatMap(CHARTS, ({ series, format }, name) => {
+				const values = _.flatMap(CHARTS, ({ series, details, format }, name) => {
 					if (!charts[name]) {
 						return [];
 					}
 
-					return series.map(({ label }, seriesIndex) => {
-						return `<div>${label}: ${format(chartValues[name]?.[seriesIndex + 1]?.[dataIndex] ?? 0)}</div>`;
-					});
+					return [
+						...series.map(({ label }, seriesIndex) => {
+							return `<div>${label}: ${format(chartValues[name]?.[seriesIndex + 1]?.[dataIndex] ?? 0)}</div>`;
+						}),
+						...(details ?? []).map((detail, detailIndex) => {
+							const value = detailValues[name]?.[detailIndex]?.[dataIndex];
+							return (Number.isFinite(value) ? `<div>${detail.label}: ${detail.format(value)}</div>` : '');
+						})
+					];
 				});
 				tooltip.innerHTML = `
 					<div class="opacity-75">${range}</div>
@@ -350,8 +368,10 @@ const updateData = () => {
 	const { start, end } = getRange();
 	_.each(charts, (chart, name) => {
 		const bucketMs = getBucketMs(chart.width, timeframe.size);
-		const columns = toColumns(CHARTS[name].series, start - bucketMs, Math.min(end, latest.time), bucketMs);
+		const { times, buckets } = toBuckets(start - bucketMs, Math.min(end, latest.time), bucketMs);
+		const columns = [times, ...toColumns(CHARTS[name].series, buckets)];
 		chartValues[name] = columns;
+		detailValues[name] = toDetailColumns(CHARTS[name].details ?? [], buckets);
 		chart.setData(withAlerts(name, toStacked(name, columns)), false);
 	});
 };
