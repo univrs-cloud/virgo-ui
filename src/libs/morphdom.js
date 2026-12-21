@@ -66,6 +66,16 @@ const morphdom = (fromNode, toNode, options) => {
 				return false;
 			}
 
+			const tipId = (fromEl.matches(TOOLTIP_SELECTOR) ? fromEl.getAttribute('aria-describedby') : null);
+			if (tipId) {
+				toEl.setAttribute('aria-describedby', tipId);
+				const tipInner = document.getElementById(tipId)?.querySelector('.tooltip-inner');
+				if (tipInner && fromEl.dataset.bsOriginalTitle !== toEl.dataset.bsOriginalTitle) {
+					tipInner.innerHTML = toEl.dataset.bsOriginalTitle;
+					bootstrap.Tooltip.getInstance(fromEl)?.update();
+				}
+			}
+
 			if (!fromEl.classList.contains('show')) {
 				return;
 			}

@@ -33,10 +33,10 @@
 							<small>Starts when <%-node.name%> finishes the replications ahead of it.</small>
 						<%} else if (replication.state === 'running') {%>
 							<u-badge color="blue" tint="100" pill>Replicating</u-badge>
-							<small class="ms-auto" data-bs-toggle="tooltip" data-bs-original-title="<%=prettyBytes(replication.sent, { binary: true })%> / <%=prettyBytes(replication.total, { binary: true })%>"><span class="tooltip-hint"><%=progress%>%</span></small>
+							<small class="ms-auto" data-bs-toggle="tooltip" data-bs-original-title="<%=prettyBytes(replication.sent, { binary: true })%> of <%=prettyBytes(replication.total, { binary: true })%><%=(replication.speed ? ` at ${_.prettyBitRate(replication.speed)}` : '')%>"><span class="tooltip-hint"><%=progress%>%</span></small>
 						<%} else if (replication.state === 'interrupted') {%>
 							<u-badge color="orange" tint="100" pill>Interrupted</u-badge>
-							<small class="ms-auto" data-bs-toggle="tooltip" data-bs-original-title="<%=prettyBytes(replication.sent, { binary: true })%> / <%=prettyBytes(replication.total, { binary: true })%>"><span class="tooltip-hint"><%=progress%>%</span></small>
+							<small class="ms-auto" data-bs-toggle="tooltip" data-bs-original-title="<%=prettyBytes(replication.sent, { binary: true })%> of <%=prettyBytes(replication.total, { binary: true })%>"><span class="tooltip-hint"><%=progress%>%</span></small>
 						<%} else if (replication.state === 'failed') {%>
 							<u-badge color="red" tint="100" pill>Failed</u-badge>
 							<small><%-replication.error%> Tried <%=moment(replication.lastAttemptAt).fromNow()%>, trying again <%=moment(replication.nextAttemptAt).fromNow()%>.</small>
