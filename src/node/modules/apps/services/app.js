@@ -236,7 +236,7 @@ function composeApps(configured, containers, appsResourceMetrics, imageUpdates, 
 				return container;
 			});
 			let activeCount = _.size(_.filter(entity.projectContainers, (container) => { return _.includes(['running', 'restarting'], container.state); }));
-			if (activeCount === _.size(entity.projectContainers)) {
+			if (activeCount > 0 && activeCount === _.size(entity.projectContainers)) {
 				entity.state = 'success'; // All containers are running or restarting
 			} else if (activeCount === 0) {
 				entity.state = 'danger'; // No containers are running or restarting
