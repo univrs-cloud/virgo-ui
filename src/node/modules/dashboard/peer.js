@@ -68,15 +68,11 @@ const performActions = (event) => {
 		},
 		handover: async () => {
 			const notReplicated = peerService.getNotReplicated(peerId);
-			if (_.isEmpty(notReplicated)) {
-				peerService.handoverVirtualIp({ peerId });
-				return;
-			}
-
 			const node = _.find(peerService.getPeers(), { id: peerId });
 			const name = `<strong>${_.escape(node?.name || node?.address)}</strong>`;
 			const list = _.join(_.map(notReplicated, (item) => { return `<li><strong>${_.escape(item.title)}</strong> (${typeLabels[item.type]})</li>`; }), '');
-			const message = `These are not replicated to ${name}:<ul class="my-4">${list}</ul>Their latest data stays on this node and cannot be used until this node holds the virtual IP again.`;
+			const warning = (_.isEmpty(notReplicated) ? '' : `<br><br>These are not replicated to ${name}:<ul class="my-4">${list}</ul>Their latest data stays on this node and cannot be used until this node holds the virtual IP again.`);
+			const message = `This node will stop its apps, folders and backup disks and replicate the latest data to ${name}. Then ${name} will take over the virtual IP.${warning}`;
 			if (await confirm(message, { buttons: [{ text: 'Hand over', class: 'btn-solid theme-danger' }] })) {
 				peerService.handoverVirtualIp({ peerId });
 			}
