@@ -5,6 +5,8 @@
 	<u-badge color="gray" tint="100" pill>Nodes</u-badge>
 </div>
 <%const problemPages = { app: '/apps/', folder: '/folders/', backupDisk: '/time-capsule/' }%>
+<%const isVirtualIpUnheld = Boolean(system?.virtualIp?.address && !system.virtualIp.holding && _.isArray(discovered) && !_.some(discovered, { holdsVirtualIp: true, virtualIp: system.virtualIp.address }))%>
+<%const holderId = (isVirtualIpUnheld ? _.find(adopted, { id: system.virtualIp.lastHolderId })?.id : _.find(discovered, { holdsVirtualIp: true, virtualIp: system?.virtualIp?.address })?.id)%>
 <%const problemIcons = { app: 'icon-grip', folder: 'icon-folder', backupDisk: 'icon-history' }%>
 <div class="node-list d-flex flex-wrap align-items-center gap-3 font-tabular-nums">
 	<div class="node card border-0 mb-0 d-grid sm:d-flex flex-row align-items-center column-gap-3 row-gap-1 px-4 py-2">
@@ -70,11 +72,15 @@
 						<%if (system?.virtualIp?.holding && seen) {%>
 							<a href="#" class="menu-item" data-action="handover" data-peer="<%-node.id%>"><i class="icon-arrow-left-right icon-fw"></i>Hand over virtual IP</a>
 							<div class="menu-divider"></div>
-						<%} else if (seen && seen.holdsVirtualIp && seen.virtualIp === system?.virtualIp?.address) {%>
-							<a href="#" class="menu-item" data-action="promote"><i class="icon-arrow-left-right icon-fw"></i>Take over virtual IP</a>
+						<%} else if (!system?.virtualIp?.holding && (holderId ? node.id === holderId : isVirtualIpUnheld)) {%>
+							<a href="#" class="menu-item" data-action="promote" data-peer="<%-holderId%>"><i class="icon-arrow-left-right icon-fw"></i>Take over virtual IP</a>
 							<div class="menu-divider"></div>
 						<%}%>
-						<a href="#" class="menu-item fg-danger" data-action="remove" data-peer="<%-node?.id%>"><i class="icon-circle-minus icon-fw"></i>Remove node</a>
+						<%if (isVirtualIpUnheld) {%>
+							<span class="d-block" tabindex="0" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-original-title="No node holds the virtual IP. Take it over first."><button type="button" class="menu-item disabled"><i class="icon-circle-minus icon-fw"></i>Remove node</button></span>
+						<%} else {%>
+							<a href="#" class="menu-item fg-danger" data-action="remove" data-peer="<%-node?.id%>"><i class="icon-circle-minus icon-fw"></i>Remove node</a>
+						<%}%>
 					</div>
 				</div>
 			</div>

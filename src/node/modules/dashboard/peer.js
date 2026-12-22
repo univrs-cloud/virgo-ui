@@ -51,7 +51,20 @@ const performActions = (event) => {
 				peerService.removePeer({ peerId });
 			}
 		},
-		promote: () => { peerService.promoteVirtualIp(); },
+		promote: async () => {
+			const holder = _.find(peerService.getPeers(), { id: peerId });
+			if (!holder) {
+				peerService.promoteVirtualIp();
+				return;
+			}
+
+			const name = `<strong>${_.escape(holder.name || holder.address)}</strong>`;
+			const isOnline = _.some(peerService.getDiscovered(), { id: peerId });
+			const message = (isOnline ? `This node will take over the virtual IP from ${name}. If ${name} does not answer, it will be removed from the cluster and must be adopted again.` : `${name} does not answer. Make sure ${name} is turned off before you continue. This node will take over the virtual IP and ${name} will be removed from the cluster. If it comes back, it must be adopted again.`);
+			if (await confirm(message, { buttons: [{ text: 'Take over', class: 'btn-solid theme-danger' }] })) {
+				peerService.promoteVirtualIp();
+			}
+		},
 		handover: () => { peerService.handoverVirtualIp({ peerId }); }
 	};
 	actions[button.getAttribute('data-action')]?.();
