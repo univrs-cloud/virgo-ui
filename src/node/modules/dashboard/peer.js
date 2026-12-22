@@ -3,6 +3,7 @@ import * as peerService from 'node/modules/dashboard/services/peer';
 
 const peerTemplate = _.template(peerPartial);
 const container = document.querySelector('#peer');
+const typeLabels = { app: 'app', folder: 'folder', backupDisk: 'backup disk' };
 
 /** Adopted and adoptable are shown together — adopting one node does not stop another appearing, and a
  * node that is adopted but no longer advertising is exactly what an operator needs to see. Reachability
@@ -65,7 +66,21 @@ const performActions = (event) => {
 				peerService.promoteVirtualIp();
 			}
 		},
-		handover: () => { peerService.handoverVirtualIp({ peerId }); }
+		handover: async () => {
+			const notReplicated = peerService.getNotReplicated(peerId);
+			if (_.isEmpty(notReplicated)) {
+				peerService.handoverVirtualIp({ peerId });
+				return;
+			}
+
+			const node = _.find(peerService.getPeers(), { id: peerId });
+			const name = `<strong>${_.escape(node?.name || node?.address)}</strong>`;
+			const list = _.join(_.map(notReplicated, (item) => { return `<li><strong>${_.escape(item.title)}</strong> (${typeLabels[item.type]})</li>`; }), '');
+			const message = `These are not replicated to ${name}:<ul class="my-4">${list}</ul>Their latest data stays on this node and cannot be used until this node holds the virtual IP again.`;
+			if (await confirm(message, { buttons: [{ text: 'Hand over', class: 'btn-solid theme-danger' }] })) {
+				peerService.handoverVirtualIp({ peerId });
+			}
+		}
 	};
 	actions[button.getAttribute('data-action')]?.();
 };

@@ -50,6 +50,27 @@ function composeReplicationProblems(replications, configured, shares) {
 	});
 }
 
+function findTemplate(templates, name) {
+	const appName = _.toLower(name);
+	return _.find(templates, (template) => {
+		const templateName = _.toLower(template.name);
+		return templateName === appName || (template.multiple === true && _.startsWith(appName, `${templateName}-`));
+	});
+}
+
+const getNotReplicated = (nodeId) => {
+	const datasets = _.map(_.keys(_.pickBy(Host.getReplications(), (entries) => { return _.some(entries, { nodeId, isEnabled: true }); })), _.toLower);
+	const isReplicated = (location) => { return _.some(datasets, (dataset) => { return _.startsWith(`${_.toLower(location)}/`, `${dataset}/`); }); };
+	const apps = _.filter(Docker.getConfigured(), (entry) => {
+		return entry.type === 'app' && entry.hasDataset && _.toLower(findTemplate(Docker.getTemplates(), entry.name)?.scope) !== 'node' && !isReplicated(entry.dataset);
+	});
+	const shares = _.filter(Share.getShares(), (share) => { return share.isEnabled && !isReplicated(share.dataset || _.trimStart(share.path, '/')); });
+	return _.sortBy([
+		..._.map(apps, (app) => { return { type: 'app', title: app.title }; }),
+		..._.map(shares, (share) => { return { type: (share.isBackupDisk ? 'backupDisk' : 'folder'), title: (share.comment || share.name) }; })
+	], ['type', (item) => { return _.toLower(item.title); }]);
+};
+
 const getSystem = () => {
 	return Host.getSystem();
 };
@@ -92,6 +113,7 @@ export {
 	getDiscovered,
 	getPeers,
 	getExternalPeers,
+	getNotReplicated,
 	adoptPeer,
 	adoptExternalPeer,
 	removePeer,
