@@ -1,7 +1,7 @@
 <div class="snapshot-timeline d-flex flex-column flex-grow-1 min-h-0" data-snapshot-key="<%-key%>">
 	<%
-		const snapshotTierOrder = ['frequently', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'update'];
-		const snapshotTierColors = { frequently: 'blue-200', hourly: 'blue-300', daily: 'blue-500', weekly: 'indigo-300', monthly: 'indigo-500', yearly: 'indigo-700', update: 'orange-500' };
+		const snapshotTierOrder = ['frequently', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'update', 'handover'];
+		const snapshotTierColors = { frequently: 'blue-200', hourly: 'blue-300', daily: 'blue-500', weekly: 'indigo-300', monthly: 'indigo-500', yearly: 'indigo-700', update: 'orange-500', handover: 'green-500' };
 		const snapshotNow = moment();
 		const snapshotEntries = _.filter(_.map(_.filter(snapshots, 'createdAt'), (snapshot) => {
 			const createdMoment = moment(snapshot.createdAt);
@@ -53,12 +53,12 @@
 				const createdMoment = point.createdMoment;
 				const day = createdMoment.format('YYYY-MM-DD');
 				const previous = _.last(rows);
-				if (previous?.day === day || (!_.includes(point.tiers, 'update') && !_.isEmpty(_.intersection(point.tiers, ['frequently', 'hourly'])))) {
+				if (previous?.day === day || (_.isEmpty(_.intersection(point.tiers, ['update', 'handover'])) && !_.isEmpty(_.intersection(point.tiers, ['frequently', 'hourly'])))) {
 					return [...rows, ...(previous?.day === day ? [] : [{ header: snapshotDay(createdMoment) }]), { point, day, label: createdMoment.format('HH:mm') }];
 				}
 
 				let label = snapshotDay(createdMoment);
-				if (_.includes(point.tiers, 'update')) {
+				if (!_.isEmpty(_.intersection(point.tiers, ['update', 'handover']))) {
 					label = `${label} ${createdMoment.format('HH:mm')}`;
 				} else if (_.includes(['monthly', 'yearly'], _.last(point.tiers))) {
 					label = createdMoment.format('MMM YYYY');

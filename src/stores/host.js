@@ -2,8 +2,14 @@ import Store from 'stores/store';
 
 const STATS_HISTORY_MS = 60 * 60 * 1000;
 const SNAPSHOT_STAMP_PATTERN = /^\d{4}-\d{2}-\d{2}_\d{2}:\d{2}:\d{2}$/;
+const HANDOVER_SNAPSHOT_PATTERN = /^switch-over_(\d{4}-\d{2}-\d{2}T\d{2})-(\d{2})-(\d{2})-\d{3}Z$/i;
 
 const parseSnapshotName = (snapshotName) => {
+	const [, hour, minute, second] = (_.toString(snapshotName).match(HANDOVER_SNAPSHOT_PATTERN) || []);
+	if (hour) {
+		return { tier: 'handover', createdAt: Date.parse(`${hour}:${minute}:${second}Z`) };
+	}
+
 	const segments = _.split(snapshotName, '_');
 	const isUpdate = (_.toLower(_.first(segments)) === 'update');
 	const stamp = (isUpdate ? _.tail(segments) : segments.slice(1, -1)).join('_');
