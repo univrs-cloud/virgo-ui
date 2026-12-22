@@ -36,7 +36,7 @@ const { subscribe } = createSubscription({
 });
 
 function isPeerJob(job) {
-	return job?.name === 'host:peer:adopt';
+	return _.includes(['host:peer:adopt', 'host:network:virtualIp:promote', 'host:network:virtualIp:handover'], job?.name);
 }
 
 function composeReplicationProblems(replications, configured, shares) {

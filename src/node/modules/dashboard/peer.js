@@ -61,7 +61,7 @@ const performActions = (event) => {
 
 			const name = `<strong>${_.escape(holder.name || holder.address)}</strong>`;
 			const isOnline = _.some(peerService.getDiscovered(), { id: peerId });
-			const message = (isOnline ? `This node will take over the virtual IP from ${name}. If ${name} does not answer, it will be removed from the cluster and must be adopted again.` : `${name} does not answer. Make sure ${name} is turned off before you continue. This node will take over the virtual IP and ${name} will be removed from the cluster. If it comes back, it must be adopted again.`);
+			const message = (isOnline ? `${name} will stop its apps, folders and backup disks and replicate the latest data to this node. Then this node will take over the virtual IP. Anything that is not replicated stays on ${name} and cannot be used until ${name} holds the virtual IP again.<br><br>If ${name} does not answer, it will be removed from the cluster and must be adopted again.` : `${name} does not answer. Make sure ${name} is turned off before you continue. This node will take over the virtual IP and ${name} will be removed from the cluster. If it comes back, it must be adopted again.`);
 			if (await confirm(message, { buttons: [{ text: 'Take over', class: 'btn-solid theme-danger' }] })) {
 				peerService.promoteVirtualIp();
 			}
