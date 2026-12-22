@@ -237,10 +237,10 @@ const performMailAction = async (event) => {
 	event.preventDefault();
 	const { mailAction: action, domain, email, address, recipient, ip } = button.dataset;
 	const confirmations = {
-		'domain:delete': [`Are you sure you want to delete the domain ${domain}?<br><br>Its DKIM key is <strong>permanently deleted</strong> and can only be recovered from a snapshot of MailServer. If you add ${domain} again, it gets a new key and its DKIM record has to be replaced in its DNS. Remove the domain's DNS records at your DNS provider too.`, 'Delete', 'I understand the DKIM key of this domain will be permanently deleted'],
-		'dkim:regenerate': [`Are you sure you want to create a new DKIM key for ${domain}?<br><br>The current key is replaced right away. Mail sent from ${domain} is signed with the new key from then on, and receiving servers can only check it once the new record is in the DNS of ${domain}. Until then, that mail can be <strong>marked as spam or rejected</strong>.<br><br>Right after creating it, open <strong>DNS records</strong> under ${domain}, copy the new value of the TXT record <strong>${_.find(appService.getMailserver()?.domains, { name: domain })?.dkim?.selector ?? 'dms'}._domainkey.${domain}</strong>, and replace the old value at your DNS provider. The change can take a few hours to reach every server.`, 'Create new key'],
-		'account:delete': [`Are you sure you want to delete the account ${email}?<br><br>All of its mail, its aliases and its storage limit are <strong>permanently deleted</strong>. The mail can only be recovered from a snapshot of MailServer.`, 'Delete', 'I understand all mail in this account will be permanently deleted'],
-		'alias:remove': [`Are you sure you want ${address} to stop forwarding to ${recipient}?`, 'Remove']
+		'domain:delete': [`Are you sure you want to delete the domain ${_.escape(domain)}?<br><br>Its DKIM key is <strong>permanently deleted</strong> and can only be recovered from a snapshot of MailServer. If you add ${_.escape(domain)} again, it gets a new key and its DKIM record has to be replaced in its DNS. Remove the domain's DNS records at your DNS provider too.`, 'Delete', 'I understand the DKIM key of this domain will be permanently deleted'],
+		'dkim:regenerate': [`Are you sure you want to create a new DKIM key for ${_.escape(domain)}?<br><br>The current key is replaced right away. Mail sent from ${_.escape(domain)} is signed with the new key from then on, and receiving servers can only check it once the new record is in the DNS of ${_.escape(domain)}. Until then, that mail can be <strong>marked as spam or rejected</strong>.<br><br>Right after creating it, open <strong>DNS records</strong> under ${_.escape(domain)}, copy the new value of the TXT record <strong>${_.escape(_.find(appService.getMailserver()?.domains, { name: domain })?.dkim?.selector ?? 'dms')}._domainkey.${_.escape(domain)}</strong>, and replace the old value at your DNS provider. The change can take a few hours to reach every server.`, 'Create new key'],
+		'account:delete': [`Are you sure you want to delete the account ${_.escape(email)}?<br><br>All of its mail, its aliases and its storage limit are <strong>permanently deleted</strong>. The mail can only be recovered from a snapshot of MailServer.`, 'Delete', 'I understand all mail in this account will be permanently deleted'],
+		'alias:remove': [`Are you sure you want ${_.escape(address)} to stop forwarding to ${_.escape(recipient)}?`, 'Remove']
 	};
 	if (confirmations[action] && !await confirm(confirmations[action][0], { buttons: [{ text: confirmations[action][1], class: 'btn-solid theme-danger' }], acknowledge: confirmations[action][2] })) {
 		return;
@@ -331,7 +331,7 @@ const performAppAction = async (event) => {
 	const actionMessage = (button.dataset.action === 'uninstall' ? '<br><br>Data will <strong>NOT</strong> be deleted.' : '');
 	if (
 		button.classList.contains('confirm') &&
-		!await confirm(`Are you sure you want to ${button.dataset.action} the ${(app.isUnmanaged && !app.isStack ? 'container' : 'app')} ${app.title}?${actionMessage}`, { buttons: [{ text: _.upperFirst(button.dataset.action), class: (button.classList.contains('confirm') ? 'btn-solid theme-danger' : 'btn-solid theme-primary') }] })
+		!await confirm(`Are you sure you want to ${button.dataset.action} the ${(app.isUnmanaged && !app.isStack ? 'container' : 'app')} ${_.escape(app.title)}?${actionMessage}`, { buttons: [{ text: _.upperFirst(button.dataset.action), class: (button.classList.contains('confirm') ? 'btn-solid theme-danger' : 'btn-solid theme-primary') }] })
 	) {
 		return;
 	}
@@ -364,7 +364,7 @@ const performServiceAction = async (event) => {
 
 	if (
 		button.classList.contains('confirm') &&
-		!await confirm(`Are you sure you want to ${button.dataset.action} the service ${service.labels?.comDockerComposeService || _.trimStart(_.first(service.names), '/')}?`, { buttons: [{ text: _.upperFirst(button.dataset.action), class: (button.classList.contains('confirm') ? 'btn-solid theme-danger' : 'btn-solid theme-primary') }] })
+		!await confirm(`Are you sure you want to ${button.dataset.action} the service ${_.escape(service.labels?.comDockerComposeService || _.trimStart(_.first(service.names), '/'))}?`, { buttons: [{ text: _.upperFirst(button.dataset.action), class: (button.classList.contains('confirm') ? 'btn-solid theme-danger' : 'btn-solid theme-primary') }] })
 	) {
 		return;
 	}
@@ -426,7 +426,7 @@ const updateSnapshots = async (event) => {
 
 	if (
 		mode === 'disabled' &&
-		!await confirm(`Are you sure you want to disable snapshots for the app ${app.title}?<br><br>All existing snapshots of this app will be <strong>permanently deleted</strong> and no new ones will be taken. Without snapshots, its data can no longer be recovered after an accidental deletion, a corruption or a failed update.<br><br>To stop taking new snapshots while keeping the existing ones, pause them instead.`, { buttons: [{ text: 'Disable', class: 'btn-solid theme-danger' }] })
+		!await confirm(`Are you sure you want to disable snapshots for the app ${_.escape(app.title)}?<br><br>All existing snapshots of this app will be <strong>permanently deleted</strong> and no new ones will be taken. Without snapshots, its data can no longer be recovered after an accidental deletion, a corruption or a failed update.<br><br>To stop taking new snapshots while keeping the existing ones, pause them instead.`, { buttons: [{ text: 'Disable', class: 'btn-solid theme-danger' }] })
 	) {
 		return;
 	}
@@ -474,7 +474,7 @@ const rollback = async (event) => {
 	}
 
 	const date = button.dataset.rollbackDate;
-	if (!await confirm(`Are you sure you want to roll back ${app.title} to ${date}?<br><br>${app.title} will be stopped, its data and settings will be put back as they were on ${date}, and it will be started again with the versions it ran then.<br><br>Everything ${app.title} saved after ${date} will be <strong>permanently lost</strong>, together with the snapshots taken since then.`, { buttons: [{ text: 'Roll back', class: 'btn-solid theme-danger' }], acknowledge: 'I understand this permanently erases data and this cannot be undone' })) {
+	if (!await confirm(`Are you sure you want to roll back ${_.escape(app.title)} to ${date}?<br><br>${_.escape(app.title)} will be stopped, its data and settings will be put back as they were on ${date}, and it will be started again with the versions it ran then.<br><br>Everything ${_.escape(app.title)} saved after ${date} will be <strong>permanently lost</strong>, together with the snapshots taken since then.`, { buttons: [{ text: 'Roll back', class: 'btn-solid theme-danger' }], acknowledge: 'I understand this permanently erases data and this cannot be undone' })) {
 		return;
 	}
 

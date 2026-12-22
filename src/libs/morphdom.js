@@ -1,4 +1,5 @@
 import mdom from 'morphdom';
+import sanitizeHtml from 'libs/sanitize_html';
 
 const TOOLTIP_SELECTOR = '[data-bs-toggle="tooltip"]';
 
@@ -71,7 +72,7 @@ const morphdom = (fromNode, toNode, options) => {
 				toEl.setAttribute('aria-describedby', tipId);
 				const tipInner = document.getElementById(tipId)?.querySelector('.tooltip-inner');
 				if (tipInner && fromEl.dataset.bsOriginalTitle !== toEl.dataset.bsOriginalTitle) {
-					tipInner.innerHTML = toEl.dataset.bsOriginalTitle;
+					tipInner.innerHTML = sanitizeHtml(toEl.dataset.bsOriginalTitle);
 					bootstrap.Tooltip.getInstance(fromEl)?.update();
 				}
 			}

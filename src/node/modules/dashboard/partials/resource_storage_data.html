@@ -58,13 +58,13 @@
 						], '')}</div>`;
 					%>
 					<%if (isAdmin) {%>
-						<a href="/storage" class="underline-0" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-original-title="<%=drivesTip%>">
+						<a href="/storage" class="underline-0" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-original-title="<%-drivesTip%>">
 							<u-badge size="sm" color="<%=worstColor%>" tint="100">
 								<i class="icon-hard-drive icon-fw me-1"></i><%=_.size(flaggedDrives)%>
 							</u-badge>
 						</a>
 					<%} else {%>
-						<span data-bs-toggle="tooltip" data-bs-placement="left" data-bs-original-title="<%=drivesTip%>">
+						<span data-bs-toggle="tooltip" data-bs-placement="left" data-bs-original-title="<%-drivesTip%>">
 							<u-badge size="sm" color="<%=worstColor%>" tint="100">
 								<i class="icon-hard-drive icon-fw me-1"></i><%=_.size(flaggedDrives)%>
 							</u-badge>

@@ -60,7 +60,7 @@ const unban = async (event) => {
 		return;
 	}
 
-	if (!await confirm(`Are you sure you want to unblock ${address}?`, { buttons: [{ text: 'Yes, unblock', class: 'btn-solid theme-danger' }] })) {
+	if (!await confirm(`Are you sure you want to unblock ${_.escape(address)}?`, { buttons: [{ text: 'Yes, unblock', class: 'btn-solid theme-danger' }] })) {
 		return;
 	}
 

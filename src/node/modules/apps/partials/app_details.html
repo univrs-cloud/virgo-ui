@@ -434,7 +434,7 @@
 															<%if (container.state === 'running') {%>
 																<%const publishedPorts = _.uniqBy(_.filter(container.ports, (p) => p.publicPort), (p) => `${p.publicPort}:${p.privatePort}:${p.type}`);%>
 																<%_.each(_.orderBy(publishedPorts, ['privatePort'], ['asc']), (port, index) => {%>
-																	<u-badge color="gray" tint="100" tip="<%=`${port.publicPort} &rlarr; ${port.privatePort} (${port.type})`%>" pill>:<%=port.publicPort%></u-badge>
+																	<u-badge color="gray" tint="100" tip="<%-`${port.publicPort} ⇄ ${port.privatePort} (${port.type})`%>" pill>:<%-port.publicPort%></u-badge>
 																<%})%>
 															<%}%>
 														<%} else {%>

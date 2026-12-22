@@ -14,7 +14,7 @@ const revoke = async (event) => {
 
 	if (
 		button.classList.contains('confirm') &&
-		!await confirm(`Are you sure you want to remove access for ${email}?`, { buttons: [{ text: 'Remove', class: 'btn-solid theme-danger' }] })
+		!await confirm(`Are you sure you want to remove access for ${_.escape(email)}?`, { buttons: [{ text: 'Remove', class: 'btn-solid theme-danger' }] })
 	) {
 		return;
 	}

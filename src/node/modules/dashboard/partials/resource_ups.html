@@ -16,7 +16,7 @@
 			<span class="<%=(mode === 'failed' ? 'fg-orange-700' : '')%>"><%-fault%></span>
 		<%} else if (mode === 'reading' && state.ups.powerSource) {%>
 			<u-badge size="sm" color="<%=(state.ups.powerSource === 'battery' ? 'orange' : 'green')%>">
-				<%=state.ups.powerSource.toUpperCase()%>
+				<%-state.ups.powerSource.toUpperCase()%>
 			</u-badge>
 		<%}%>
 	</div>
@@ -25,7 +25,7 @@
 	<%} else if (mode === 'reading') {%>
 		<div class="fs-xl fw-medium lh-1"><%=state.ups?.capacity?.toFixed(0)%><span class="fs-sm fg-gray-500">%</span></div>
 		<u-progress class="mt-auto">
-			<u-progress-bar color="<%=(state.ups?.powerSource === 'grid' ? 'green' : 'orange')%>" width="<%=state.ups?.capacity%>" striped="<%=(state.ups?.powerSource === 'battery' || state.ups?.isCharging)%>" animated="<%=(state.ups?.powerSource === 'battery' || state.ups?.isCharging)%>" warning-threshold="999" danger-threshold="999"></u-progress-bar>
+			<u-progress-bar color="<%=(state.ups?.powerSource === 'grid' ? 'green' : 'orange')%>" width="<%=state.ups?.capacity%>" striped="<%-(state.ups?.powerSource === 'battery' || state.ups?.isCharging)%>" animated="<%-(state.ups?.powerSource === 'battery' || state.ups?.isCharging)%>" warning-threshold="999" danger-threshold="999"></u-progress-bar>
 		</u-progress>
 		<div class="resource-legend"></div>
 	<%}%>

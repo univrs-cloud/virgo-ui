@@ -62,7 +62,7 @@ const revoke = async (link) => {
 
 const revokeAll = async (name) => {
 	const isSameAsLoggedIn = (name === account?.user);
-	const question = (isSameAsLoggedIn ? 'Are you sure you want to sign out all other sessions?' : `Are you sure you want to sign out all sessions of ${name}?`);
+	const question = (isSameAsLoggedIn ? 'Are you sure you want to sign out all other sessions?' : `Are you sure you want to sign out all sessions of ${_.escape(name)}?`);
 	if (!await confirm(question, { buttons: [{ text: 'Sign out', class: 'btn-solid theme-danger' }] })) {
 		return;
 	}

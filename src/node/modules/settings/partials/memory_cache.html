@@ -33,7 +33,7 @@
 							<div class="flex-shrink-0 size-5"></div>
 							<div class="min-w-0 flex-fill">
 								<div class="form-range mt-7">
-									<input type="range" class="arc-max form-range-input" min="<%=min%>" max="<%=max%>" step="<%=step%>" value="<%=arc.max%>" list="arc-ticks">
+									<input type="range" class="arc-max form-range-input" min="<%=min%>" max="<%=max%>" step="<%=step%>" value="<%-arc.max%>" list="arc-ticks">
 									<datalist id="arc-ticks">
 										<%_.each(ticks, (tick) => {%>
 											<option value="<%=tick%>" label="<%=prettyBytes(tick, { binary: true })%>"></option>

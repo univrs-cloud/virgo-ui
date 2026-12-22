@@ -1,6 +1,7 @@
 import { LitElement, html } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
+import sanitizeHtml from 'libs/sanitize_html';
 import { sheet } from '../styles.js';
 
 export class Toast extends LitElement {
@@ -78,8 +79,8 @@ export class Toast extends LitElement {
 			<div class="toast ${classMap({ [this.#getBackgroundClass()]: true })} border-0 position-relative overflow-hidden" @click=${this.#onActionClick}>
 				<div class="d-flex">
 					<div class="toast-body w-100">
-						<strong>${unsafeHTML(this.title)}</strong>
-						${unsafeHTML(this.message)}
+						<strong>${unsafeHTML(sanitizeHtml(this.title))}</strong>
+						${unsafeHTML(sanitizeHtml(this.message))}
 					</div>
 					${this.dismissible ? html`<button type="button" class="btn-close ${this.type === 'neutral' ? '' : 'fg-white'} me-3 m-auto" @click=${() => { this.hide(); }}></button>` : ''}
 				</div>

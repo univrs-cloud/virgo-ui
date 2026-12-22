@@ -2,6 +2,7 @@ import { LitElement, html, nothing } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { size } from '@floating-ui/dom';
+import sanitizeHtml from 'libs/sanitize_html';
 import { sheet } from '../styles.js';
 
 export class Select extends LitElement {
@@ -201,7 +202,7 @@ export class Select extends LitElement {
 			>
 				<span class="menu-item-content">
 					<span>${option.label}</span>
-					${option.content ? html`<span class="d-block">${unsafeHTML(option.content)}</span>` : ''}
+					${option.content ? html`<span class="d-block">${unsafeHTML(sanitizeHtml(option.content))}</span>` : ''}
 				</span>
 				<i class="icon-check menu-item-check"></i>
 			</button>

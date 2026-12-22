@@ -51,7 +51,7 @@
 							<i class="icon-globe icon-fw lh-md fg-4 me-3"></i>
 							<div class="min-w-0">
 								<div class="text-truncate"><%-domain.name%></div>
-								<small class="d-block fg-4 text-truncate"><%=_.pluralize('account', domain.accounts, true)%>, <%=_.pluralize('alias', domain.aliases, true)%></small>
+								<small class="d-block fg-4 text-truncate"><%-_.pluralize('account', domain.accounts, true)%>, <%-_.pluralize('alias', domain.aliases, true)%></small>
 								<%if (!domain.dkim) {%>
 									<small class="d-block fg-orange-500">No DKIM key, so mail from this domain is not signed.</small>
 								<%}%>

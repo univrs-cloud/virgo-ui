@@ -12,7 +12,7 @@ const lockUser = async (event) => {
 	const row = button.closest('.item');
 	const user = _.find(userService.getUsers(), { uid: Number(row.dataset.uid) });
 	
-	if (!await confirm(`Are you sure you want to lock the user ${user.username}?`, { buttons: [{ text: 'Lock', class: 'btn-solid theme-danger' }] })) {
+	if (!await confirm(`Are you sure you want to lock the user ${_.escape(user.username)}?`, { buttons: [{ text: 'Lock', class: 'btn-solid theme-danger' }] })) {
 		return;
 	}
 
@@ -32,7 +32,7 @@ const unlockUser = async (event) => {
 	const row = button.closest('.item');
 	const user = _.find(userService.getUsers(), { uid: Number(row.dataset.uid) });
 	
-	if (!await confirm(`Are you sure you want to unlock the user ${user.username}?`, { buttons: [{ text: 'Unlock' }] })) {
+	if (!await confirm(`Are you sure you want to unlock the user ${_.escape(user.username)}?`, { buttons: [{ text: 'Unlock' }] })) {
 		return;
 	}
 

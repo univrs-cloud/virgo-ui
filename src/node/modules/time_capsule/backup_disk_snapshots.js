@@ -14,7 +14,7 @@ const updateSnapshots = async (event) => {
 	const mode = button.dataset.mode;
 	if (
 		mode === 'disabled' &&
-		!await confirm(`Are you sure you want to disable snapshots for the backup disk ${backupDisk.comment}?<br><br>All existing snapshots of this backup disk will be <strong>permanently deleted</strong> and no new ones will be taken. Without snapshots, backups that are deleted, damaged or encrypted by mistake can no longer be recovered.<br><br>To stop taking new snapshots while keeping the existing ones, pause them instead.`, { buttons: [{ text: 'Yes, disable', class: 'btn-solid theme-danger' }] })
+		!await confirm(`Are you sure you want to disable snapshots for the backup disk ${_.escape(backupDisk.comment)}?<br><br>All existing snapshots of this backup disk will be <strong>permanently deleted</strong> and no new ones will be taken. Without snapshots, backups that are deleted, damaged or encrypted by mistake can no longer be recovered.<br><br>To stop taking new snapshots while keeping the existing ones, pause them instead.`, { buttons: [{ text: 'Yes, disable', class: 'btn-solid theme-danger' }] })
 	) {
 		return;
 	}
@@ -62,7 +62,7 @@ const rollback = async (event) => {
 	}
 
 	const date = button.dataset.rollbackDate;
-	if (!await confirm(`Are you sure you want to roll back the backup disk ${backupDisk.comment} to ${date}?<br><br>Its backups will be put back as they were on ${date}.<br><br>Everything backed up to ${backupDisk.comment} after ${date} will be <strong>permanently lost</strong>, together with the snapshots taken since then.`, { buttons: [{ text: 'Roll back', class: 'btn-solid theme-danger' }], acknowledge: 'I understand this permanently erases data and this cannot be undone' })) {
+	if (!await confirm(`Are you sure you want to roll back the backup disk ${_.escape(backupDisk.comment)} to ${date}?<br><br>Its backups will be put back as they were on ${date}.<br><br>Everything backed up to ${_.escape(backupDisk.comment)} after ${date} will be <strong>permanently lost</strong>, together with the snapshots taken since then.`, { buttons: [{ text: 'Roll back', class: 'btn-solid theme-danger' }], acknowledge: 'I understand this permanently erases data and this cannot be undone' })) {
 		return;
 	}
 

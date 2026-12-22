@@ -74,7 +74,7 @@
 										<%}%>
 										Started <%-moment.unix(scan.startTime).fromNow()%>.
 										Scanned <strong><%=prettyBytes(scan.examined || 0, { binary: true })%></strong> / <%=prettyBytes(scan.toExamine || 0, { binary: true })%>.
-										Repaired <strong><%=prettyBytes(scan.processed || 0, { binary: true })%></strong>, <%=_.pluralize('error', scan.errors || 0, true)%>.
+										Repaired <strong><%=prettyBytes(scan.processed || 0, { binary: true })%></strong>, <%-_.pluralize('error', scan.errors || 0, true)%>.
 										<%if (!isPaused && rate > 0) {%>
 											<%if (_.isNull(remaining)) {%>
 												Running at <strong><%=prettyBytes(rate, { binary: true })%>/s</strong>.
@@ -91,7 +91,7 @@
 										<%if (!_.isNull(duration)) {%>
 											Took <%-duration%> to scan <strong><%=prettyBytes(scan.examined || 0, { binary: true })%></strong>.
 										<%}%>
-										Repaired <strong><%=prettyBytes(scan.processed || 0, { binary: true })%></strong>, <%=_.pluralize('error', scan.errors || 0, true)%>.
+										Repaired <strong><%=prettyBytes(scan.processed || 0, { binary: true })%></strong>, <%-_.pluralize('error', scan.errors || 0, true)%>.
 									</small>
 								<%}%>
 								<%if (scanState !== 'SCANNING' && pool.nextScrub) {%>

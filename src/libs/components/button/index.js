@@ -64,7 +64,7 @@ export class Button extends LitElement {
 
 	loading() {
 		this.disabled = true;
-		this.innerHTML = this.loadingText || 'Loading...';
+		this.textContent = this.loadingText || 'Loading...';
 	}
 
 	reset() {

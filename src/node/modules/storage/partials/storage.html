@@ -60,9 +60,9 @@
 				<%const duration = moment.duration(moment.unix(pool.scanStats.endTime).diff(moment.unix(pool.scanStats.startTime))).humanize()%>
 				<%const tip = `Completed ${moment.unix(pool.scanStats.endTime).fromNow()}.<br>Took ${duration} to scan <strong>${prettyBytes(pool.scanStats.toExamine || 0, { binary: true })}</strong>.<br>Repaired <strong>${prettyBytes(pool.scanStats.processed || 0, { binary: true })}</strong>, ${pool.scanStats.errors || 0} errors.`%>
 				<%if (pool.scanStats.errors > 0) {%>
-					<i class="icon-triangle-alert icon-fw fg-red-300" data-bs-toggle="tooltip" data-bs-original-title="<%=tip%>" data-bs-custom-class="storage-scan-progress"></i>
+					<i class="icon-triangle-alert icon-fw fg-red-300" data-bs-toggle="tooltip" data-bs-original-title="<%-tip%>" data-bs-custom-class="storage-scan-progress"></i>
 				<%} else {%>
-					<i class="icon-circle-check icon-fw fg-green-300" data-bs-toggle="tooltip" data-bs-original-title="<%=tip%>" data-bs-custom-class="storage-scan-progress"></i>
+					<i class="icon-circle-check icon-fw fg-green-300" data-bs-toggle="tooltip" data-bs-original-title="<%-tip%>" data-bs-custom-class="storage-scan-progress"></i>
 				<%}%>
 			<%}%>
 			<%if (pool.scanStats?.state.toLowerCase() === 'scanning') {%>
@@ -72,7 +72,7 @@
 				<%const issued = `${prettyBytes(pool.scanStats.issued || 0, { binary: true })} / ${total}`%>
 				<%const tip = (isPaused ? `<strong>Paused</strong> since ${moment.unix(pool.scanStats.scrubPause).fromNow()}.<br>` : ``) + `Started ${moment.unix(pool.scanStats.startTime).fromNow()}.<br>Scanned ${scanned}.<br>Issued ${issued}.<br>Repaired <strong>${prettyBytes(pool.scanStats.processed || 0, { binary: true })}</strong>, ${pool.scanStats.errors || 0} errors.`%>
 				<%const progress = (pool.scanStats.toExamine === 0 ? 0 : (pool.scanStats.issued / pool.scanStats.toExamine) * 100)%>
-				<small class="fw-light fg-emphasis-secondary" data-bs-toggle="tooltip" data-bs-original-title="<%=tip%>" data-bs-custom-class="storage-scan-progress"><%=progress.toFixed(2)%>%</small>
+				<small class="fw-light fg-emphasis-secondary" data-bs-toggle="tooltip" data-bs-original-title="<%-tip%>" data-bs-custom-class="storage-scan-progress"><%=progress.toFixed(2)%>%</small>
 				<u-progress shadow="false">
 					<u-progress-bar color="cyan" tint="300" width="<%=progress%>" striped="<%=(!isPaused)%>" animated="<%=(!isPaused)%>" warning-threshold="999" danger-threshold="999"></u-progress-bar>
 				</u-progress>

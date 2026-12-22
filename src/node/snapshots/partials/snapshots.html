@@ -314,15 +314,15 @@
 																<small class="d-flex flex-column fg-4">
 																	<%_.each(versionEntries, (version) => {%>
 																		<%const versionPoint = resultPoint(version.snapshot);%>
-																		<span class="<%=(version.renamedFrom ? 'text-break' : 'text-nowrap')%>">
+																		<span class="<%-(version.renamedFrom ? 'text-break' : 'text-nowrap')%>">
 																			<%if (versionPoint) {%>
-																				<%=versionPoint.createdMoment.format('D MMM YYYY, HH:mm')%>
+																				<%-versionPoint.createdMoment.format('D MMM YYYY, HH:mm')%>
 																			<%} else if (isResultPruned(version.snapshot)) {%>
 																				<span data-bs-toggle="tooltip" data-bs-original-title="This snapshot no longer exists."><%-resultDate(version.snapshot)%></span>
 																			<%} else {%>
 																				<%-resultDate(version.snapshot)%>
 																			<%}%>
-																			<%=` · ${version.label}`%>
+																			<%-` · ${version.label}`%>
 																			<%if (version.renamedFrom) {%>
 																				from <span class="fg-emphasis-secondary"><%-version.renamedFrom%></span>
 																			<%}%>

@@ -200,7 +200,7 @@ const performServiceAction = async (event) => {
 	const actionLabel = _.upperFirst(button.dataset.action.replace('-', ' & '));
 	if (
 		button.classList.contains('confirm') &&
-		!await confirm(`Are you sure you want to ${actionLabel.toLowerCase()} the service ${service.unit}?`, { buttons: [{ text: actionLabel, class: (button.classList.contains('confirm') ? 'btn-solid theme-danger' : 'btn-solid theme-primary') }] })
+		!await confirm(`Are you sure you want to ${actionLabel.toLowerCase()} the service ${_.escape(service.unit)}?`, { buttons: [{ text: actionLabel, class: (button.classList.contains('confirm') ? 'btn-solid theme-danger' : 'btn-solid theme-primary') }] })
 	) {
 		return;
 	}
