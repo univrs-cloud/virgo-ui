@@ -53,7 +53,7 @@ const install = async () => {
 	installing = true;
 	_.each(buttons, (button) => { button.disabled = true; });
 	const node = _.find(nodeService.getNodes() ?? [], { nodeId });
-	const name = node?.name ?? nodeId;
+	const name = _.escape(node?.name ?? nodeId);
 	try {
 		const result = await nodeService.startSystemUpdate({ nodeId });
 		if (result?.status === 'succeeded') {
@@ -82,7 +82,7 @@ const complete = async (event) => {
 	event.preventDefault();
 	const targetNodeId = link.dataset.nodeId;
 	const node = _.find(nodeService.getNodes() ?? [], { nodeId: targetNodeId });
-	const name = node?.name ?? targetNodeId;
+	const name = _.escape(node?.name ?? targetNodeId);
 	try {
 		const result = await nodeService.completeSystemUpdate({ nodeId: targetNodeId });
 		if (result?.status !== 'succeeded') {

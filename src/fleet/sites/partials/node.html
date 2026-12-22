@@ -51,7 +51,7 @@
 		}
 
 		if (node.ups?.error) {
-			return { color: 'orange', tint: 100, icon: 'icon-car-battery', animation: '', label: 'UPS error', tip: (node.ups.message || 'The UPS reading from this node could not be read') };
+			return { color: 'orange', tint: 100, icon: 'icon-car-battery', animation: '', label: 'UPS error', tip: _.escape(node.ups.message || 'The UPS reading from this node could not be read') };
 		}
 
 		return null;

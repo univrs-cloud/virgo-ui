@@ -14,7 +14,7 @@ const remove = async (event) => {
 	const button = event.target.closest('a');
 	const nodeId = button.dataset.nodeId;
 	const node = _.find(nodeService.getNodes() ?? [], { nodeId });
-	const name = node?.name ?? nodeId;
+	const name = _.escape(node?.name ?? nodeId);
 
 	const releasesDomain = Boolean(node?.fqdn) && !node?.online;
 	const message = (releasesDomain

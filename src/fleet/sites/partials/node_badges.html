@@ -5,7 +5,7 @@
 	</u-badge>
 <%}%>
 <%if (upsBadge) {%>
-	<u-badge color="<%=upsBadge.color%>" tint="<%=upsBadge.tint%>" class="z-1 position-relative me-1" tip="<%=upsBadge.tip%>" pill>
+	<u-badge color="<%=upsBadge.color%>" tint="<%=upsBadge.tint%>" class="z-1 position-relative me-1" tip="<%-upsBadge.tip%>" pill>
 		<i class="<%=upsBadge.icon%>" style="<%=upsBadge.animation%>"></i><%=upsBadge.label%>
 	</u-badge>
 <%}%>
@@ -57,7 +57,7 @@
 	%>
 	<a href="#node-app-updates" data-bs-toggle="dialog" data-node-id="<%-node.nodeId%>" class="z-1 position-relative lh-1 text-decoration-none me-1">
 		<%if (!_.isEmpty(updating)) {%>
-			<u-badge color="blue" tip="Updating <%-_.join(_.map(updating, (app) => { return app.title; }), ', ')%>" pill>
+			<u-badge color="blue" tip="Updating <%-_.escape(_.join(_.map(updating, (app) => { return app.title; }), ', '))%>" pill>
 				<i class="icon-settings icon-spin"></i><%=_.size(updating)%>
 			</u-badge>
 		<%} else {%>

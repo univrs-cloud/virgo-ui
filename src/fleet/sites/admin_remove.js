@@ -40,7 +40,7 @@ const revokeGroup = async (event) => {
 	const button = event.target.closest('a');
 	const nodeId = button.dataset.nodeId;
 	const groupId = button.dataset.groupId;
-	const groupName = button.dataset.groupName;
+	const groupName = _.escape(button.dataset.groupName);
 
 	if (
 		button.classList.contains('confirm') &&

@@ -74,7 +74,7 @@ const update = async (event) => {
 
 	const name = button.dataset.name;
 	const node = _.find(nodeService.getNodes() ?? [], { nodeId });
-	const title = _.find(node?.updates?.apps || [], { name })?.title ?? name;
+	const title = _.escape(_.find(node?.updates?.apps || [], { name })?.title ?? name);
 	clearTimeout(pending.get(name));
 	pending.set(name, setTimeout(() => { clearPending(name); render(); }, PENDING_TIMEOUT_MS));
 	render();
