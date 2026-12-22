@@ -81,7 +81,7 @@ const readUsedIcons = () => {
 	const used = new Set();
 	const unresolved = [];
 	files.forEach(({ file, content }) => {
-		for (const { index } of content.matchAll(/(?<![\w-])icon-/g)) {
+		for (const { index } of content.matchAll(/(?<![\w-]|\[class[\^*]=" ?)icon-/g)) {
 			const rest = content.slice(index + 'icon-'.length);
 			const [literal] = rest.match(/^[a-z0-9-]*/);
 			const [, template, lodash] = rest.slice(literal.length).match(/^(?:\$\{([^}]*)\}|<%[=-]([\s\S]*?)%>)/) || [];
