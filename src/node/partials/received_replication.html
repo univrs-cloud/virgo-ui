@@ -16,7 +16,7 @@
 		<%} else if (receivedReplication.state === 'failed') {%>
 			<u-badge color="red" tint="100" tip="<%-receivedReplication.error%>" pill>Failed</u-badge>
 		<%} else if (!receivedReplication.lastSucceededAt) {%>
-			<u-badge color="gray" tint="100" tip="The first replication starts with the next snapshot." pill>Waiting</u-badge>
+			<u-badge color="gray" tint="100" tip="Replication starts with the next snapshot." pill>Waiting</u-badge>
 		<%} else if (receivedReplication.isBehind) {%>
 			<u-badge color="orange" tint="100" tip="Last replicated <%=moment(receivedReplication.lastSucceededAt).fromNow()%>." pill>Behind</u-badge>
 		<%} else {%>

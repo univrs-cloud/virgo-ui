@@ -43,7 +43,7 @@
 							<u-button variant="secondary" size="sm" class="replication-retry" data-replication-node="<%-node.id%>" data-replication-dataset="<%-dataset%>" outline <%=(_.some(replicationJobs, { name: 'host:replications:retry', data: { config: { dataset, nodeId: node.id } } }) ? 'disabled' : '')%>>Retry now</u-button>
 						<%} else if (!replication.lastSucceededAt) {%>
 							<u-badge color="gray" tint="100" pill>Waiting</u-badge>
-							<small>The first replication starts with the next snapshot.</small>
+							<small>Replication starts with the next snapshot.</small>
 						<%} else if (replication.isBehind) {%>
 							<u-badge color="orange" tint="100" pill>Behind</u-badge>
 							<small>Snapshots are being taken, but none has reached <%-node.name%> in <%=moment(replication.lastSucceededAt).fromNow(true)%>.</small>
