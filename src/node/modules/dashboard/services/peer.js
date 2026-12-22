@@ -58,17 +58,35 @@ function findTemplate(templates, name) {
 	});
 }
 
-const getNotReplicated = (nodeId) => {
-	const datasets = _.map(_.keys(_.pickBy(Host.getReplications(), (entries) => { return _.some(entries, { nodeId, isEnabled: true }); })), _.toLower);
-	const isReplicated = (location) => { return _.some(datasets, (dataset) => { return _.startsWith(`${_.toLower(location)}/`, `${dataset}/`); }); };
-	const apps = _.filter(Docker.getConfigured(), (entry) => {
-		return entry.type === 'app' && entry.hasDataset && _.toLower(findTemplate(Docker.getTemplates(), entry.name)?.scope) !== 'node' && !isReplicated(entry.dataset);
-	});
-	const shares = _.filter(Share.getShares(), (share) => { return share.isEnabled && !isReplicated(share.dataset || _.trimStart(share.path, '/')); });
+function isNodeScoped(app) {
+	return _.toLower(findTemplate(Docker.getTemplates(), app.name)?.scope) === 'node';
+}
+
+function composeNotReplicated(apps, shares) {
 	return _.sortBy([
 		..._.map(apps, (app) => { return { type: 'app', title: app.title }; }),
 		..._.map(shares, (share) => { return { type: (share.isBackupDisk ? 'backupDisk' : 'folder'), title: (share.comment || share.name) }; })
 	], ['type', (item) => { return _.toLower(item.title); }]);
+}
+
+const getNotReplicated = (nodeId) => {
+	const datasets = _.map(_.keys(_.pickBy(Host.getReplications(), (entries) => { return _.some(entries, { nodeId, isEnabled: true }); })), _.toLower);
+	const isReplicated = (location) => { return _.some(datasets, (dataset) => { return _.startsWith(`${_.toLower(location)}/`, `${dataset}/`); }); };
+	const apps = _.filter(Docker.getConfigured(), (entry) => {
+		return entry.type === 'app' && entry.hasDataset && !isNodeScoped(entry) && !isReplicated(entry.dataset);
+	});
+	const shares = _.filter(Share.getShares(), (share) => { return share.isEnabled && !isReplicated(share.dataset || _.trimStart(share.path, '/')); });
+	return composeNotReplicated(apps, shares);
+};
+
+const getNotReplicatedHere = (holderId) => {
+	const stoppedDatasets = _.map(_.filter(Host.getReceivedReplications(), { sourceId: holderId, isEnabled: false }), (entry) => { return _.toLower(entry.dataset); });
+	const isStopped = (entry, location) => { return entry.replicaOf === holderId && _.some(stoppedDatasets, (dataset) => { return _.startsWith(`${_.toLower(location)}/`, `${dataset}/`); }); };
+	const apps = _.filter(Docker.getConfigured(), (entry) => {
+		return entry.type === 'app' && !isNodeScoped(entry) && (entry.hasDataset === false || isStopped(entry, entry.dataset));
+	});
+	const shares = _.filter(Share.getShares(), (share) => { return share.hasDataset === false || (share.isEnabled && isStopped(share, share.dataset || _.trimStart(share.path, '/'))); });
+	return composeNotReplicated(apps, shares);
 };
 
 const getSystem = () => {
@@ -114,6 +132,7 @@ export {
 	getPeers,
 	getExternalPeers,
 	getNotReplicated,
+	getNotReplicatedHere,
 	adoptPeer,
 	adoptExternalPeer,
 	removePeer,
