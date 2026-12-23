@@ -5,6 +5,7 @@ import folderPartial from 'node/modules/folders/partials/folder.html';
 import folderActionsPartial from 'node/modules/folders/partials/folder_actions.html';
 import folderDetailsPartial from 'node/modules/folders/partials/folder_details.html';
 import folderSnapshotActionsPartial from 'node/modules/folders/partials/folder_snapshot_actions.html';
+import filtersPartial from 'node/modules/folders/partials/filters.html';
 import replicationNodesPartial from 'node/partials/replication_nodes.html';
 import receivedReplicationPartial from 'node/partials/received_replication.html';
 import replicationStatusPartial from 'node/partials/replication_status.html';
@@ -28,6 +29,7 @@ const folderTemplate = _.template(folderPartial);
 const folderActionsTemplate = _.template(folderActionsPartial);
 const folderDetailsTemplate = _.template(folderDetailsPartial);
 const folderSnapshotActionsTemplate = _.template(folderSnapshotActionsPartial);
+const filtersTemplate = _.template(filtersPartial);
 const replicationNodesTemplate = _.template(replicationNodesPartial);
 const receivedReplicationTemplate = _.template(receivedReplicationPartial);
 const replicationStatusTemplate = _.template(replicationStatusPartial);
@@ -40,6 +42,8 @@ const emptyList = module.querySelector('.empty-list');
 const container = module.querySelector('.container-fluid');
 const searchInput = module.querySelector('.search');
 const listCount = module.querySelector('.list-count');
+const filterMenu = module.querySelector('.filter-menu');
+const filterCount = module.querySelector('.filter-count');
 const table = container.querySelector('.table');
 const tableScroll = container.querySelector('.table-scroll');
 const noResults = container.querySelector('.no-results');
@@ -47,6 +51,14 @@ const details = container.querySelector('.details');
 let routeFolderName = null;
 let searchTimer;
 let searchValue = '';
+const filterGroups = [
+	{ key: 'state', order: ['enabled', 'disabled'], defaults: ['enabled', 'disabled'] },
+	{ key: 'access', order: ['users', 'guests'], defaults: ['users', 'guests'] },
+	{ key: 'clients', order: ['connected', 'none'], defaults: ['connected', 'none'] },
+	{ key: 'snapshots', order: ['enabled', 'paused', 'disabled'], defaults: ['enabled', 'disabled'] },
+	{ key: 'replication', order: ['replicated', 'not-replicated'], defaults: ['replicated', 'not-replicated'] }
+];
+let filters = folderService.getFilters();
 let tableOrder = {
 	field: 'name',
 	direction: 'asc'
@@ -63,6 +75,81 @@ const search = (event) => {
 		const jobs = folderService.getJobs();
 		render({ folders, networkInterface, jobs });
 	}, 300);
+};
+
+const toggleFilter = (event) => {
+	const option = event.target.closest('button[data-filter-key], button[data-action="reset-filters"]');
+	if (!option) {
+		return;
+	}
+
+	const { filterKey, value, isSingle } = option.dataset;
+	if (option.dataset.action === 'reset-filters') {
+		filters = _.mapValues(filters, () => { return []; });
+	} else if (!value) {
+		filters[filterKey] = [];
+	} else if (isSingle === 'true') {
+		filters[filterKey] = (_.isEqual(filters[filterKey], [value]) ? [] : [value]);
+	} else {
+		filters[filterKey] = _.xor(filters[filterKey], [value]);
+	}
+	folderService.setFilters(filters);
+	const folders = folderService.getFolders();
+	const networkInterface = systemService.getDefaultNetworkInterface();
+	const jobs = folderService.getJobs();
+	render({ folders, networkInterface, jobs });
+};
+
+const filterValue = (folder, key) => {
+	if (key === 'access') {
+		return (_.isEmpty(folder.validUsers) ? 'guests' : 'users');
+	}
+
+	if (key === 'replication') {
+		return (folder.isReplicated || _.some(replicationService.getReplications()?.[folder.dataset], { isEnabled: true }) ? 'replicated' : 'not-replicated');
+	}
+
+	if (folder.isNotReplicated) {
+		return '';
+	}
+
+	if (key === 'snapshots') {
+		return _.toLower(folder.snapshotPolicy?.mode || 'disabled');
+	}
+
+	if (folder.isReplicated) {
+		return '';
+	}
+
+	if (key === 'state') {
+		return (folder.isEnabled ? 'enabled' : 'disabled');
+	}
+
+	return (_.isEmpty(folder.clients) ? 'none' : 'connected');
+};
+
+const matchesFilters = (folder, exceptKey) => {
+	return _.every(filters, (values, key) => {
+		return key === exceptKey || _.isEmpty(values) || values.includes(filterValue(folder, key));
+	});
+};
+
+const renderFilters = (allFolders, searchedFolders) => {
+	const groups = _.map(filterGroups, ({ key, order, defaults }) => {
+		const present = _.union(defaults, _.map(allFolders, (folder) => { return filterValue(folder, key); }), filters[key]);
+		const values = _.intersection(order, present);
+		const counts = _.countBy(_.filter(searchedFolders, (folder) => { return matchesFilters(folder, key); }), (folder) => { return filterValue(folder, key); });
+		return {
+			key,
+			selected: filters[key],
+			options: _.map(values, (value) => {
+				return { value, count: counts[value] || 0, selected: filters[key].includes(value) };
+			})
+		};
+	});
+
+	morphdom(filterMenu, `<div>${filtersTemplate({ groups })}</div>`, { childrenOnly: true });
+	filterCount.textContent = _.sumBy(_.values(filters), _.size) || '';
 };
 
 const order = (event) => {
@@ -207,9 +294,11 @@ const render = (state) => {
 
 	folders = state.folders;
 	folders = filterListByQuery(folders, searchValue, ['name', 'path', 'comment', 'validUsers']);
+	renderFilters(state.folders, folders);
+	folders = _.filter(folders, (folder) => { return matchesFilters(folder); });
 	const total = _.size(state.folders);
 	const noun = (total === 1 ? 'folder' : 'folders');
-	listCount.textContent = (_.trim(searchValue) ? `${_.size(folders)} of ${total} ${noun}` : `${total} ${noun}`);
+	listCount.textContent = (_.trim(searchValue) || _.some(filters, _.size) ? `${_.size(folders)} of ${total} ${noun}` : `${total} ${noun}`);
 	folders = _.orderBy(folders,
 		[
 			(folder) => {
@@ -272,6 +361,7 @@ module.onRoute = handleRoute;
 module.addEventListener('click', compress);
 module.addEventListener('click', selectTab);
 searchInput.addEventListener('input', search);
+filterMenu.addEventListener('click', toggleFilter);
 table.querySelector('thead').addEventListener('click', order);
 table.querySelector('tbody').addEventListener('click', expand);
 container.addEventListener('click', copyToClipboard);

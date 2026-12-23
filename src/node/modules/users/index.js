@@ -4,6 +4,7 @@ import userPartial from 'node/modules/users/partials/user.html';
 import userActionsPartial from 'node/modules/users/partials/user_actions.html';
 import userDetailsPartial from 'node/modules/users/partials/user_details.html';
 import sessionsPartial from 'node/modules/users/partials/sessions.html';
+import filtersPartial from 'node/modules/users/partials/filters.html';
 import noResultsImage from 'assets/img/illustrations/no-results.svg';
 import * as userService from 'node/modules/users/services/user';
 import { filterListByQuery } from 'utils/list_search';
@@ -13,6 +14,7 @@ const userTemplate = _.template(userPartial);
 const userActionsTemplate = _.template(userActionsPartial);
 const userDetailsTemplate = _.template(userDetailsPartial);
 const sessionsTemplate = _.template(sessionsPartial);
+const filtersTemplate = _.template(filtersPartial);
 document.querySelector('main .modules').insertAdjacentHTML('beforeend', moduleTemplate({ noResultsImage }));
 const module = document.querySelector('#users');
 const loading = module.querySelector('.loading');
@@ -20,6 +22,8 @@ const createButton = module.querySelector('[data-bs-target="#user-create"]');
 const container = module.querySelector('.container-fluid');
 const searchInput = module.querySelector('.search');
 const listCount = module.querySelector('.list-count');
+const filterMenu = module.querySelector('.filter-menu');
+const filterCount = module.querySelector('.filter-count');
 const table = container.querySelector('.table');
 const tableScroll = container.querySelector('.table-scroll');
 const noResults = container.querySelector('.no-results');
@@ -27,6 +31,13 @@ const details = container.querySelector('.details');
 let routeUid = null;
 let searchTimer;
 let searchValue = '';
+const filterGroups = [
+	{ key: 'state', order: ['unlocked', 'locked', 'replicated'], defaults: ['unlocked', 'locked'] },
+	{ key: 'twoFactor', order: ['on', 'off'], defaults: ['on', 'off'] },
+	{ key: 'shell', order: ['yes', 'no'], defaults: ['yes', 'no'] },
+	{ key: 'sessions', order: ['active', 'inactive', 'none'], defaults: ['active', 'none'] }
+];
+let filters = userService.getFilters();
 let tableOrder = {
 	field: 'username',
 	direction: 'asc'
@@ -139,6 +150,82 @@ const search = (event) => {
 	}, 300);
 };
 
+const toggleFilter = (event) => {
+	const option = event.target.closest('button[data-filter-key], button[data-action="reset-filters"]');
+	if (!option) {
+		return;
+	}
+
+	const { filterKey, value, isSingle } = option.dataset;
+	if (option.dataset.action === 'reset-filters') {
+		filters = _.mapValues(filters, () => { return []; });
+	} else if (!value) {
+		filters[filterKey] = [];
+	} else if (isSingle === 'true') {
+		filters[filterKey] = (_.isEqual(filters[filterKey], [value]) ? [] : [value]);
+	} else {
+		filters[filterKey] = _.xor(filters[filterKey], [value]);
+	}
+	userService.setFilters(filters);
+	const users = userService.getUsers();
+	const sessions = userService.getSessions();
+	const jobs = userService.getJobs();
+	render({ users, sessions, jobs });
+};
+
+const filterValue = (user, key) => {
+	if (key === 'state') {
+		if (user.isReplicated) {
+			return 'replicated';
+		}
+
+		return (user.isDisabled ? 'locked' : 'unlocked');
+	}
+
+	if (key === 'twoFactor') {
+		return (_.includes(user.groups, 'two-factor') ? 'on' : 'off');
+	}
+
+	if (user.isReplicated) {
+		return '';
+	}
+
+	if (key === 'shell') {
+		return (_.includes(user.shell, 'nologin') ? 'no' : 'yes');
+	}
+
+	const sessions = _.filter(userService.getSessions(), (session) => { return _.toLower(session.username) === _.toLower(user.username); });
+	if (_.isEmpty(sessions)) {
+		return 'none';
+	}
+
+	return (_.some(sessions, 'isConnected') ? 'active' : 'inactive');
+};
+
+const matchesFilters = (user, exceptKey) => {
+	return _.every(filters, (values, key) => {
+		return key === exceptKey || _.isEmpty(values) || values.includes(filterValue(user, key));
+	});
+};
+
+const renderFilters = (allUsers, searchedUsers) => {
+	const groups = _.map(filterGroups, ({ key, order, defaults }) => {
+		const present = _.union(defaults, _.map(allUsers, (user) => { return filterValue(user, key); }), filters[key]);
+		const values = _.intersection(order, present);
+		const counts = _.countBy(_.filter(searchedUsers, (user) => { return matchesFilters(user, key); }), (user) => { return filterValue(user, key); });
+		return {
+			key,
+			selected: filters[key],
+			options: _.map(values, (value) => {
+				return { value, count: counts[value] || 0, selected: filters[key].includes(value) };
+			})
+		};
+	});
+
+	morphdom(filterMenu, `<div>${filtersTemplate({ groups })}</div>`, { childrenOnly: true });
+	filterCount.textContent = _.sumBy(_.values(filters), _.size) || '';
+};
+
 const order = (event) => {
 	if (_.isNull(event.target.closest('.orderable'))) {
 		return;
@@ -166,9 +253,11 @@ const render = (state) => {
 	
 	let users = state.users;
 	users = filterListByQuery(users, searchValue, ['username', 'email', 'fullname', 'groups', 'shell', 'uid']);
+	renderFilters(state.users, users);
+	users = _.filter(users, (user) => { return matchesFilters(user); });
 	const total = _.size(state.users);
 	const noun = (total === 1 ? 'user' : 'users');
-	listCount.textContent = (_.trim(searchValue) ? `${_.size(users)} of ${total} ${noun}` : `${total} ${noun}`);
+	listCount.textContent = (_.trim(searchValue) || _.some(filters, _.size) ? `${_.size(users)} of ${total} ${noun}` : `${total} ${noun}`);
 	users = _.orderBy(users,
 		[
 			(user) => {
@@ -209,6 +298,7 @@ const render = (state) => {
 };
 
 searchInput.addEventListener('input', search);
+filterMenu.addEventListener('click', toggleFilter);
 table.querySelector('thead').addEventListener('click', order);
 table.querySelector('tbody').addEventListener('click', openProfile);
 table.querySelector('tbody').addEventListener('click', expand);

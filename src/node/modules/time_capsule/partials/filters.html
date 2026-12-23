@@ -1,0 +1,26 @@
+<%
+	const groupLabels = { state: 'State', clients: 'Clients', snapshots: 'Snapshots', replication: 'Replication' };
+	const optionLabels = {
+		state: { enabled: 'Enabled', disabled: 'Disabled' },
+		clients: { connected: 'Connected', none: 'None' },
+		snapshots: { enabled: 'Enabled', paused: 'Paused', disabled: 'Disabled' },
+		replication: { replicated: 'Enabled', 'not-replicated': 'Disabled' }
+	};
+%>
+<%_.each(groups, (group) => {%>
+	<h6 class="menu-header text-uppercase"><%=groupLabels[group.key]%></h6>
+	<div class="d-flex flex-wrap gap-3 px-3 pb-3">
+		<button type="button" class="chip <%=(_.isEmpty(group.selected) ? 'active' : '')%>" data-filter-key="<%-group.key%>" data-value="">Any</button>
+		<%_.each(group.options, (option) => {%>
+			<button type="button" class="chip <%=(option.selected ? 'active' : '')%> <%=(option.count === 0 && !option.selected ? 'opacity-50' : '')%>" data-filter-key="<%-group.key%>" data-value="<%-option.value%>" data-is-single="<%=(_.size(group.options) === 2)%>">
+				<%-optionLabels[group.key][option.value]%>
+				<span class="opacity-50"><%=option.count%></span>
+			</button>
+		<%})%>
+	</div>
+	<div class="menu-divider"></div>
+<%})%>
+<button type="button" class="menu-item" data-action="reset-filters">
+	<i class="icon-rotate-ccw icon-fw"></i>
+	Reset filters
+</button>

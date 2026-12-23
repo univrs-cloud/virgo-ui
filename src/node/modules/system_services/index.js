@@ -81,11 +81,15 @@ const toggleFilter = (event) => {
 		return;
 	}
 
-	const { filterKey, value } = option.dataset;
+	const { filterKey, value, isSingle } = option.dataset;
 	if (option.dataset.action === 'reset-filters') {
 		filters = _.mapValues(filters, () => { return []; });
+	} else if (!value) {
+		filters[filterKey] = [];
+	} else if (isSingle === 'true') {
+		filters[filterKey] = (_.isEqual(filters[filterKey], [value]) ? [] : [value]);
 	} else {
-		filters[filterKey] = (filters[filterKey].includes(value) ? _.without(filters[filterKey], value) : _.union(filters[filterKey], [value]));
+		filters[filterKey] = _.xor(filters[filterKey], [value]);
 	}
 	serviceService.setFilters({ type: filterType, ...filters });
 	const services = serviceService.getServices();

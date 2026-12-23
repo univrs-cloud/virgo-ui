@@ -107,9 +107,13 @@ const toggleFilter = (event) => {
 		return;
 	}
 
-	const { filterKey, value } = option.dataset;
+	const { filterKey, value, isSingle } = option.dataset;
 	if (option.dataset.action === 'reset-filters') {
 		filters = _.mapValues(filters, () => { return []; });
+	} else if (!value) {
+		filters[filterKey] = [];
+	} else if (isSingle === 'true') {
+		filters[filterKey] = (_.isEqual(filters[filterKey], [value]) ? [] : [value]);
 	} else {
 		filters[filterKey] = _.xor(filters[filterKey], [value]);
 	}

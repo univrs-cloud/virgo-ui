@@ -3,6 +3,7 @@
 	const moments = _.map(snapshots, (snapshot) => moment(snapshot.createdAt));
 	const oldestStr = (moments.length ? moment.min(moments).format('YYYY-MM-DD HH:mm') : '—');
 	const newestStr = (moments.length ? moment.max(moments).format('YYYY-MM-DD HH:mm') : '—');
+	const snapshotMode = _.toLower(backupDisk.snapshotPolicy?.mode || 'disabled');
 	const snapshotTooltip = (moments.length ? `Latest: ${newestStr}<br>Oldest: ${oldestStr}` : '');
 %>
 <tr class="item <%=(backupDisk.isNotReplicated ? '' : 'cursor-pointer')%>" data-id="<%-backupDisk.name%>" data-is-not-replicated="<%=Boolean(backupDisk.isNotReplicated)%>">
@@ -77,6 +78,13 @@
 				<%=replicationProgressTemplate({ replicationNodes, replications: runningReplications, prettyBytes })%>
 			<%} else {%>
 				<div class="d-flex align-items-center gap-3">
+					<%if (snapshotMode === 'enabled') {%>
+						<i class="icon-circle-play icon-width-auto fg-green-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots enabled"></i>
+					<%} else if (snapshotMode === 'paused') {%>
+						<i class="icon-circle-pause icon-width-auto fg-orange-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots paused"></i>
+					<%} else {%>
+						<i class="icon-circle-slash icon-width-auto fg-gray-200" data-bs-toggle="tooltip" data-bs-original-title="Snapshots disabled"></i>
+					<%}%>
 					<%if (!backupDisk.isReplicated) {%>
 						<%=replicationStatusTemplate({ replicationNodes, replications })%>
 					<%}%>

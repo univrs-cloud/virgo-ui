@@ -6,6 +6,8 @@ import User from 'stores/user';
 import { createSubscription, storeAttach } from 'libs/services/module_store_subscription';
 import * as replicationService from 'node/replication/services/replication';
 
+const FILTERS_KEY = 'folders:filters';
+
 const { subscribe } = createSubscription({
 	stores: [
 		{
@@ -129,6 +131,30 @@ const getCustomPaths = () => {
 	});
 };
 
+const getFilters = () => {
+	let stored = null;
+	try {
+		stored = JSON.parse(localStorage.getItem(FILTERS_KEY));
+	} catch (error) {
+		stored = null;
+	}
+	return {
+		state: (_.isArray(stored?.state) ? stored.state : []),
+		access: (_.isArray(stored?.access) ? stored.access : []),
+		clients: (_.isArray(stored?.clients) ? stored.clients : []),
+		snapshots: (_.isArray(stored?.snapshots) ? stored.snapshots : []),
+		replication: (_.isArray(stored?.replication) ? stored.replication : [])
+	};
+};
+
+const setFilters = (filters) => {
+	try {
+		localStorage.setItem(FILTERS_KEY, JSON.stringify(filters));
+	} catch (error) {
+		return;
+	}
+};
+
 const createFolder = (data) => {
 	data.type = 'folder';
 	Share.createShare(data);
@@ -163,6 +189,8 @@ export {
 	subscribe,
 	getJobs,
 	getFolders,
+	getFilters,
+	setFilters,
 	getCustomPaths,
 	createFolder,
 	updateFolder,

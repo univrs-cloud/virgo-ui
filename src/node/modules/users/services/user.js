@@ -4,6 +4,8 @@ import Share from 'stores/share';
 import User from 'stores/user';
 import { createSubscription, storeAttach } from 'libs/services/module_store_subscription';
 
+const FILTERS_KEY = 'users:filters';
+
 const { subscribe } = createSubscription({
 	stores: [
 		{
@@ -80,6 +82,29 @@ const getSessions = () => {
 	return User.getSessions() || [];
 };
 
+const getFilters = () => {
+	let stored = null;
+	try {
+		stored = JSON.parse(localStorage.getItem(FILTERS_KEY));
+	} catch (error) {
+		stored = null;
+	}
+	return {
+		state: (_.isArray(stored?.state) ? stored.state : []),
+		twoFactor: (_.isArray(stored?.twoFactor) ? stored.twoFactor : []),
+		shell: (_.isArray(stored?.shell) ? stored.shell : []),
+		sessions: (_.isArray(stored?.sessions) ? stored.sessions : [])
+	};
+};
+
+const setFilters = (filters) => {
+	try {
+		localStorage.setItem(FILTERS_KEY, JSON.stringify(filters));
+	} catch (error) {
+		return;
+	}
+};
+
 const listSessions = () => {
 	return User.listSessions();
 };
@@ -142,6 +167,8 @@ export {
 	getSystem,
 	getUsers,
 	getSessions,
+	getFilters,
+	setFilters,
 	listSessions,
 	revokeSession,
 	revokeAllSessions,

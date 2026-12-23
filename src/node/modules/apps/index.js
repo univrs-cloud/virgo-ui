@@ -65,7 +65,14 @@ let routeAppName = null;
 let isWatchingResourceMetrics = false;
 let searchTimer;
 let searchValue = '';
-let filterValues = appService.getFilters();
+const filterGroups = [
+	{ key: 'status', order: ['running', 'partial', 'stopped'], defaults: ['running', 'stopped'] },
+	{ key: 'updates', order: ['available', 'current'], defaults: ['available', 'current'] },
+	{ key: 'snapshots', order: ['enabled', 'paused', 'disabled'], defaults: ['enabled', 'disabled'] },
+	{ key: 'replication', order: ['replicated', 'not-replicated'], defaults: ['replicated', 'not-replicated'] },
+	{ key: 'category', order: [], defaults: [] }
+];
+let filters = appService.getFilters();
 let tableOrder = {
 	field: 'title',
 	direction: 'asc'
@@ -101,23 +108,73 @@ const search = (event) => {
 	}, 300);
 };
 
-const filterApps = (event) => {
+const toggleFilter = (event) => {
 	const option = event.target.closest('button[data-filter-key], button[data-action="reset-filters"]');
 	if (!option) {
 		return;
 	}
 
-	const { filterKey, value } = option.dataset;
+	const { filterKey, value, isSingle } = option.dataset;
 	if (option.dataset.action === 'reset-filters') {
-		filterValues = { category: [], status: '', updates: '', snapshots: '', replication: '' };
-	} else if (filterKey === 'category') {
-		const others = _.reject(filterValues.category, (category) => { return _.toLower(category) === _.toLower(value); });
-		filterValues = { ...filterValues, category: (others.length === filterValues.category.length ? [...others, value] : others) };
+		filters = _.mapValues(filters, () => { return []; });
+	} else if (!value) {
+		filters[filterKey] = [];
+	} else if (isSingle === 'true') {
+		filters[filterKey] = (_.isEqual(filters[filterKey], [value]) ? [] : [value]);
 	} else {
-		filterValues = { ...filterValues, [filterKey]: value };
+		filters[filterKey] = _.xor(filters[filterKey], [value]);
 	}
-	appService.setFilters(filterValues);
+	appService.setFilters(filters);
 	render({ apps: appService.getApps(), jobs: appService.getJobs() });
+};
+
+const filterValue = (app, key) => {
+	if (key === 'status') {
+		return { success: 'running', warning: 'partial', danger: 'stopped' }[app.state];
+	}
+
+	if (key === 'updates') {
+		return (app.hasUpdates || app.hasNextcloudAppUpdates ? 'available' : 'current');
+	}
+
+	if (key === 'snapshots') {
+		return _.toLower(app.snapshotPolicy?.mode);
+	}
+
+	if (key === 'replication') {
+		if (app.isNodeScoped) {
+			return '';
+		}
+
+		return (app.isReplicated || _.some(replicationService.getReplications()?.[app.dataset], { isEnabled: true }) ? 'replicated' : 'not-replicated');
+	}
+
+	return _.toLower(app.category);
+};
+
+const matchesFilters = (app, exceptKey) => {
+	return _.every(filters, (values, key) => {
+		return key === exceptKey || _.isEmpty(values) || values.includes(filterValue(app, key));
+	});
+};
+
+const renderFilters = (allApps, searchedApps) => {
+	const groups = _.map(filterGroups, ({ key, order, defaults }) => {
+		const present = _.union(defaults, _.compact(_.map(allApps, (app) => { return filterValue(app, key); })), filters[key]);
+		const values = _.union(_.intersection(order, present), _.sortBy(present));
+		const counts = _.countBy(_.filter(searchedApps, (app) => { return matchesFilters(app, key); }), (app) => { return filterValue(app, key); });
+		return {
+			key,
+			selected: filters[key],
+			options: _.map(values, (value) => {
+				return { value, count: counts[value] || 0, selected: filters[key].includes(value) };
+			})
+		};
+	});
+	const categories = _.keyBy(_.uniqBy(_.compact(_.map(allApps, 'category')), _.toLower), _.toLower);
+
+	morphdom(filterMenu, `<div>${filtersTemplate({ groups, categories })}</div>`, { childrenOnly: true });
+	filterCount.textContent = _.sumBy(_.values(filters), _.size) || '';
 };
 
 const order = (event) => {
@@ -571,52 +628,14 @@ const render = (state) => {
 		return;
 	}
 	
-	const statusStates = { running: 'success', partial: 'warning', stopped: 'danger' };
 	const replications = replicationService.getReplications();
-	const replicationOf = (app) => {
-		if (app.isNodeScoped) {
-			return null;
-		}
-		return (app.isReplicated || _.some(replications?.[app.dataset], { isEnabled: true }) ? 'replicated' : 'not-replicated');
-	};
-	const categories = _.sortBy(_.uniqBy([..._.compact(_.map(state.apps, 'category')), ...filterValues.category], _.toLower), _.toLower);
-	const present = {
-		status: _.uniq(_.map(state.apps, (app) => { return _.invert(statusStates)[app.state]; })),
-		updates: _.uniq(_.map(state.apps, (app) => { return (app.hasUpdates || app.hasNextcloudAppUpdates ? 'available' : 'current'); })),
-		snapshots: _.uniq(_.map(state.apps, (app) => { return _.toLower(app.snapshotPolicy?.mode); })),
-		replication: _.uniq(_.compact(_.map(state.apps, replicationOf)))
-	};
-	morphdom(
-		filterMenu,
-		`<div>${filtersTemplate({ categories, present, filters: filterValues })}</div>`,
-		{ childrenOnly: true }
-	);
-	const activeFilters = filterValues.category.length + _.size(_.compact([filterValues.status, filterValues.updates, filterValues.snapshots, filterValues.replication]));
-	filterCount.textContent = activeFilters || '';
-
 	apps = state.apps;
 	const searchedApps = filterListByQuery(apps, searchValue, ['title', 'name', 'icon', 'urls']);
-	const filteredApps = _.filter(searchedApps, (app) => {
-		if (!_.isEmpty(filterValues.category) && !_.includes(_.map(filterValues.category, _.toLower), _.toLower(app.category))) {
-			return false;
-		}
-		if (filterValues.status && app.state !== statusStates[filterValues.status]) {
-			return false;
-		}
-		if (filterValues.updates && (app.hasUpdates || app.hasNextcloudAppUpdates) !== (filterValues.updates === 'available')) {
-			return false;
-		}
-		if (filterValues.snapshots && _.toLower(app.snapshotPolicy?.mode) !== _.toLower(filterValues.snapshots)) {
-			return false;
-		}
-		if (filterValues.replication && replicationOf(app) !== filterValues.replication) {
-			return false;
-		}
-		return true;
-	});
+	renderFilters(apps, searchedApps);
+	const filteredApps = _.filter(searchedApps, (app) => { return matchesFilters(app); });
 	const total = _.size(state.apps);
 	const noun = (total === 1 ? 'app' : 'apps');
-	listCount.textContent = (_.trim(searchValue) || activeFilters ? `${_.size(filteredApps)} of ${total} ${noun}` : `${total} ${noun}`);
+	listCount.textContent = (_.trim(searchValue) || _.some(filters, _.size) ? `${_.size(filteredApps)} of ${total} ${noun}` : `${total} ${noun}`);
 	const visibleApps = _.orderBy(filteredApps,
 		[
 			(app) => {
@@ -698,7 +717,7 @@ module.addEventListener('click', rollback);
 module.addEventListener('mouseenter', toggleStateTooltip, true);
 module.addEventListener('mouseleave', toggleStateTooltip, true);
 searchInput.addEventListener('input', search);
-filterMenu.addEventListener('click', filterApps);
+filterMenu.addEventListener('click', toggleFilter);
 table.querySelector('thead').addEventListener('click', order);
 table.querySelector('tbody').addEventListener('click', expand);
 

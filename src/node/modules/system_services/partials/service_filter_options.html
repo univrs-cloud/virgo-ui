@@ -5,8 +5,9 @@
 	<%if (_.size(group.options) > 1 || !_.isEmpty(group.selected)) {%>
 		<h6 class="menu-header text-uppercase"><%=groupLabels[group.key]%></h6>
 		<div class="d-flex flex-wrap gap-3 px-3 pb-3">
+			<button type="button" class="chip <%=(_.isEmpty(group.selected) ? 'active' : '')%>" data-filter-key="<%-group.key%>" data-value="">Any</button>
 			<%_.each(group.options, (option) => {%>
-				<button type="button" class="chip <%=(option.selected ? 'active' : '')%> <%=(option.count === 0 && !option.selected ? 'opacity-50' : '')%>" data-filter-key="<%-group.key%>" data-value="<%-option.value%>">
+				<button type="button" class="chip <%=(option.selected ? 'active' : '')%> <%=(option.count === 0 && !option.selected ? 'opacity-50' : '')%>" data-filter-key="<%-group.key%>" data-value="<%-option.value%>" data-is-single="<%=(_.size(group.options) === 2)%>">
 					<%-option.value%>
 					<span class="opacity-50"><%=option.count%></span>
 				</button>

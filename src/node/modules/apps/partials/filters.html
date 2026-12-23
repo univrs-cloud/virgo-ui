@@ -1,33 +1,28 @@
 <%
-	const filterGroups = [
-		{ key: 'status', label: 'Status', options: [['', 'Any'], ['running', 'Running'], ['partial', 'Partly running'], ['stopped', 'Stopped']] },
-		{ key: 'updates', label: 'Updates', options: [['', 'Any'], ['available', 'Updates available'], ['current', 'Up to date']] },
-		{ key: 'snapshots', label: 'Snapshots', options: [['', 'Any'], ['enabled', 'Enabled'], ['paused', 'Paused'], ['disabled', 'Disabled']] },
-		{ key: 'replication', label: 'Replication', options: [['', 'Any'], ['replicated', 'Replicated'], ['not-replicated', 'Not replicated']] }
-	];
+	const groupLabels = { status: 'Status', updates: 'Updates', snapshots: 'Snapshots', replication: 'Replication', category: 'Category' };
+	const optionLabels = {
+		status: { running: 'Running', partial: 'Partly running', stopped: 'Stopped' },
+		updates: { available: 'Updates available', current: 'Up to date' },
+		snapshots: { enabled: 'Enabled', paused: 'Paused', disabled: 'Disabled' },
+		replication: { replicated: 'Enabled', 'not-replicated': 'Disabled' },
+		category: categories
+	};
 %>
-<%_.each(filterGroups, (group) => {
-	const options = _.filter(group.options, ([value]) => { return !value || _.includes(present[group.key], value) || _.toLower(value) === _.toLower(filters[group.key]); });
-%>
-	<%if (_.size(options) > 2 || filters[group.key]) {%>
-		<h6 class="menu-header text-uppercase"><%-group.label%></h6>
+<%_.each(groups, (group) => {%>
+	<%if (_.size(group.options) > 1 || !_.isEmpty(group.selected)) {%>
+		<h6 class="menu-header text-uppercase"><%=groupLabels[group.key]%></h6>
 		<div class="d-flex flex-wrap gap-3 px-3 pb-3">
-			<%_.each(options, ([value, label]) => {%>
-				<button type="button" class="chip <%=(_.toLower(value) === _.toLower(filters[group.key]) ? 'active' : '')%>" data-filter-key="<%-group.key%>" data-value="<%-value%>"><%-label%></button>
+			<button type="button" class="chip <%=(_.isEmpty(group.selected) ? 'active' : '')%>" data-filter-key="<%-group.key%>" data-value="">Any</button>
+			<%_.each(group.options, (option) => {%>
+				<button type="button" class="chip <%=(option.selected ? 'active' : '')%> <%=(option.count === 0 && !option.selected ? 'opacity-50' : '')%>" data-filter-key="<%-group.key%>" data-value="<%-option.value%>" data-is-single="<%=(_.size(group.options) === 2)%>">
+					<%-optionLabels[group.key][option.value] ?? option.value%>
+					<span class="opacity-50"><%=option.count%></span>
+				</button>
 			<%})%>
 		</div>
 		<div class="menu-divider"></div>
 	<%}%>
 <%})%>
-<%if (_.size(categories) > 1 || !_.isEmpty(filters.category)) {%>
-	<h6 class="menu-header text-uppercase">Category</h6>
-	<div class="d-flex flex-wrap gap-3 px-3 pb-3">
-		<%_.each(categories, (category) => {%>
-			<button type="button" class="chip <%=(_.includes(_.map(filters.category, _.toLower), _.toLower(category)) ? 'active' : '')%>" data-filter-key="category" data-value="<%-category%>"><%-category%></button>
-		<%})%>
-	</div>
-	<div class="menu-divider"></div>
-<%}%>
 <button type="button" class="menu-item" data-action="reset-filters">
 	<i class="icon-rotate-ccw icon-fw"></i>
 	Reset filters

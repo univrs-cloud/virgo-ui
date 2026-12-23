@@ -399,13 +399,9 @@ const getFilters = () => {
 	} catch (error) {
 		stored = null;
 	}
-	return {
-		category: _.filter(_.castArray(stored?.category ?? []), _.isString),
-		status: (_.isString(stored?.status) ? stored.status : ''),
-		updates: (_.isString(stored?.updates) ? stored.updates : ''),
-		snapshots: (_.isString(stored?.snapshots) ? stored.snapshots : ''),
-		replication: (_.isString(stored?.replication) ? stored.replication : '')
-	};
+	return _.fromPairs(_.map(['status', 'updates', 'snapshots', 'replication', 'category'], (key) => {
+		return [key, _.map(_.compact(_.filter(_.castArray(stored?.[key]), _.isString)), _.toLower)];
+	}));
 };
 
 const setFilters = (filters) => {

@@ -5,6 +5,7 @@ import backupDiskPartial from 'node/modules/time_capsule/partials/backup_disk.ht
 import backupDiskActionsPartial from 'node/modules/time_capsule/partials/backup_disk_actions.html';
 import backupDiskDetailsPartial from 'node/modules/time_capsule/partials/backup_disk_details.html';
 import backupDiskSnapshotActionsPartial from 'node/modules/time_capsule/partials/backup_disk_snapshot_actions.html';
+import filtersPartial from 'node/modules/time_capsule/partials/filters.html';
 import replicationNodesPartial from 'node/partials/replication_nodes.html';
 import receivedReplicationPartial from 'node/partials/received_replication.html';
 import replicationStatusPartial from 'node/partials/replication_status.html';
@@ -28,6 +29,7 @@ const backupDiskTemplate = _.template(backupDiskPartial);
 const backupDiskActionsTemplate = _.template(backupDiskActionsPartial);
 const backupDiskDetailsTemplate = _.template(backupDiskDetailsPartial);
 const backupDiskSnapshotActionsTemplate = _.template(backupDiskSnapshotActionsPartial);
+const filtersTemplate = _.template(filtersPartial);
 const replicationNodesTemplate = _.template(replicationNodesPartial);
 const receivedReplicationTemplate = _.template(receivedReplicationPartial);
 const replicationStatusTemplate = _.template(replicationStatusPartial);
@@ -40,6 +42,8 @@ const emptyList = module.querySelector('.empty-list');
 const container = module.querySelector('.container-fluid');
 const searchInput = module.querySelector('.search');
 const listCount = module.querySelector('.list-count');
+const filterMenu = module.querySelector('.filter-menu');
+const filterCount = module.querySelector('.filter-count');
 const table = container.querySelector('.table');
 const tableScroll = container.querySelector('.table-scroll');
 const noResults = container.querySelector('.no-results');
@@ -47,6 +51,13 @@ const details = container.querySelector('.details');
 let routeBackupDiskName = null;
 let searchTimer;
 let searchValue = '';
+const filterGroups = [
+	{ key: 'state', order: ['enabled', 'disabled'], defaults: ['enabled', 'disabled'] },
+	{ key: 'clients', order: ['connected', 'none'], defaults: ['connected', 'none'] },
+	{ key: 'snapshots', order: ['enabled', 'paused', 'disabled'], defaults: ['enabled', 'disabled'] },
+	{ key: 'replication', order: ['replicated', 'not-replicated'], defaults: ['replicated', 'not-replicated'] }
+];
+let filters = backupDiskService.getFilters();
 let tableOrder = {
 	field: 'name',
 	direction: 'asc'
@@ -63,6 +74,77 @@ const search = (event) => {
 		const jobs = backupDiskService.getJobs();
 		render({ backupDisks, networkInterface, jobs });
 	}, 300);
+};
+
+const toggleFilter = (event) => {
+	const option = event.target.closest('button[data-filter-key], button[data-action="reset-filters"]');
+	if (!option) {
+		return;
+	}
+
+	const { filterKey, value, isSingle } = option.dataset;
+	if (option.dataset.action === 'reset-filters') {
+		filters = _.mapValues(filters, () => { return []; });
+	} else if (!value) {
+		filters[filterKey] = [];
+	} else if (isSingle === 'true') {
+		filters[filterKey] = (_.isEqual(filters[filterKey], [value]) ? [] : [value]);
+	} else {
+		filters[filterKey] = _.xor(filters[filterKey], [value]);
+	}
+	backupDiskService.setFilters(filters);
+	const backupDisks = backupDiskService.getBackupDisks();
+	const networkInterface = systemService.getDefaultNetworkInterface();
+	const jobs = backupDiskService.getJobs();
+	render({ backupDisks, networkInterface, jobs });
+};
+
+const filterValue = (backupDisk, key) => {
+	if (key === 'replication') {
+		return (backupDisk.isReplicated || _.some(replicationService.getReplications()?.[backupDisk.dataset], { isEnabled: true }) ? 'replicated' : 'not-replicated');
+	}
+
+	if (backupDisk.isNotReplicated) {
+		return '';
+	}
+
+	if (key === 'snapshots') {
+		return _.toLower(backupDisk.snapshotPolicy?.mode || 'disabled');
+	}
+
+	if (backupDisk.isReplicated) {
+		return '';
+	}
+
+	if (key === 'state') {
+		return (backupDisk.isEnabled ? 'enabled' : 'disabled');
+	}
+
+	return (_.isEmpty(backupDisk.clients) ? 'none' : 'connected');
+};
+
+const matchesFilters = (backupDisk, exceptKey) => {
+	return _.every(filters, (values, key) => {
+		return key === exceptKey || _.isEmpty(values) || values.includes(filterValue(backupDisk, key));
+	});
+};
+
+const renderFilters = (allBackupDisks, searchedBackupDisks) => {
+	const groups = _.map(filterGroups, ({ key, order, defaults }) => {
+		const present = _.union(defaults, _.map(allBackupDisks, (backupDisk) => { return filterValue(backupDisk, key); }), filters[key]);
+		const values = _.intersection(order, present);
+		const counts = _.countBy(_.filter(searchedBackupDisks, (backupDisk) => { return matchesFilters(backupDisk, key); }), (backupDisk) => { return filterValue(backupDisk, key); });
+		return {
+			key,
+			selected: filters[key],
+			options: _.map(values, (value) => {
+				return { value, count: counts[value] || 0, selected: filters[key].includes(value) };
+			})
+		};
+	});
+
+	morphdom(filterMenu, `<div>${filtersTemplate({ groups })}</div>`, { childrenOnly: true });
+	filterCount.textContent = _.sumBy(_.values(filters), _.size) || '';
 };
 
 const order = (event) => {
@@ -207,9 +289,11 @@ const render = (state) => {
 
 	backupDisks = state.backupDisks;
 	backupDisks = filterListByQuery(backupDisks, searchValue, ['name', 'path', 'comment', 'validUsers']);
+	renderFilters(state.backupDisks, backupDisks);
+	backupDisks = _.filter(backupDisks, (backupDisk) => { return matchesFilters(backupDisk); });
 	const total = _.size(state.backupDisks);
 	const noun = (total === 1 ? 'backup disk' : 'backup disks');
-	listCount.textContent = (_.trim(searchValue) ? `${_.size(backupDisks)} of ${total} ${noun}` : `${total} ${noun}`);
+	listCount.textContent = (_.trim(searchValue) || _.some(filters, _.size) ? `${_.size(backupDisks)} of ${total} ${noun}` : `${total} ${noun}`);
 	backupDisks = _.orderBy(backupDisks,
 		[
 			(backupDisk) => {
@@ -272,6 +356,7 @@ module.onRoute = handleRoute;
 module.addEventListener('click', compress);
 module.addEventListener('click', selectTab);
 searchInput.addEventListener('input', search);
+filterMenu.addEventListener('click', toggleFilter);
 table.querySelector('thead').addEventListener('click', order);
 table.querySelector('tbody').addEventListener('click', expand);
 container.addEventListener('click', copyToClipboard);
