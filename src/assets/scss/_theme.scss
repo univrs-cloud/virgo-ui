@@ -33,6 +33,9 @@ u-toast {
 	--menu-padding-x: #{map.get($spacers, 3)};
 	--menu-header-padding-x: #{map.get($spacers, 3)};
 	--menu-item-padding-x: #{map.get($spacers, 3)};
+	&.filter-menu {
+		width: 20rem;
+	}
 }
 .menu-item {
 	--menu-item-hover-bg: color-mix(in oklch, var(--fg-body) 10%, transparent);
@@ -1276,6 +1279,12 @@ $card-image-size: 30px;
 #sites {
 	.card-body {
 		min-height: 8rem;
+	}
+	.invited-badge {
+		&:not(:hover, :focus-visible) .remove-label,
+		&:is(:hover, :focus-visible) .invited-label {
+			display: none;
+		}
 	}
 	.invited {
 		.menu-item {

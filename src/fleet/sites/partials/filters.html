@@ -1,0 +1,19 @@
+<%
+	const filterLabels = { status: 'Status', access: 'Access', online: 'Online', offline: 'Offline', owner: 'Owner', invited: 'Invited' };
+%>
+<%_.each(filterGroups, (group) => {%>
+	<h6 class="menu-header text-uppercase"><%=filterLabels[group.key]%></h6>
+	<div class="d-flex flex-wrap gap-3 px-3 pb-3">
+		<%_.each(group.options, (option) => {%>
+			<button type="button" class="chip <%=(option.selected ? 'active' : '')%> <%=(option.count === 0 && !option.selected ? 'opacity-50' : '')%>" data-filter-key="<%=group.key%>" data-value="<%=option.value%>">
+				<%=filterLabels[option.value]%>
+				<span class="opacity-50"><%=option.count%></span>
+			</button>
+		<%})%>
+	</div>
+	<div class="menu-divider"></div>
+<%})%>
+<button type="button" class="menu-item" data-action="reset-filters">
+	<i class="icon-rotate-ccw icon-fw"></i>
+	Reset filters
+</button>

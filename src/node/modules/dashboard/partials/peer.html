@@ -71,7 +71,7 @@
 					<span class="btn-icon btn-text theme-secondary btn-sm pe-none"><i class="icon-settings icon-fw icon-spin"></i></span>
 				<%} else {%>
 					<div class="dropdown">
-						<span data-bs-toggle="menu" data-bs-placement="top-end sm:bottom-end" class="btn-icon btn-text theme-secondary btn-sm"><i class="icon-ellipsis-vertical icon-fw fg-secondary"></i></span>
+						<span data-bs-toggle="menu" data-bs-placement="bottom-end" class="btn-icon btn-text theme-secondary btn-sm"><i class="icon-ellipsis-vertical icon-fw fg-secondary"></i></span>
 						<div class="menu w-max">
 							<%if (system?.virtualIp?.holding && seen) {%>
 								<a href="#" class="menu-item" data-action="handover" data-peer="<%-node.id%>"><i class="icon-arrow-left-right icon-fw"></i>Hand over virtual IP</a>
@@ -124,7 +124,7 @@
 				<%}%>
 				<u-badge color="gray" tint="100">external</u-badge>
 				<div class="dropdown">
-					<span data-bs-toggle="menu" data-bs-placement="top-end sm:bottom-end" class="btn-icon btn-text theme-secondary btn-sm"><i class="icon-ellipsis-vertical icon-fw fg-secondary"></i></span>
+					<span data-bs-toggle="menu" data-bs-placement="bottom-end" class="btn-icon btn-text theme-secondary btn-sm"><i class="icon-ellipsis-vertical icon-fw fg-secondary"></i></span>
 					<div class="menu w-max">
 						<a href="#" class="menu-item fg-danger" data-action="remove" data-peer="<%-node?.id%>"><i class="icon-circle-minus icon-fw"></i>Remove node</a>
 					</div>

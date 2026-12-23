@@ -51,8 +51,8 @@
 				</button>
 			</div>
 		</div>
-		<%if (!_.isEmpty(badPools)) {%>
-			<div class="col-12">
+		<div class="col-12 <%=(_.isEmpty(badPools) ? 'd-none' : '')%>">
+			<%if (!_.isEmpty(badPools)) {%>
 				<div class="alert theme-danger flex-column mb-5">
 					<div class="d-flex align-items-center">
 						<i class="icon-triangle-alert icon-fw me-3"></i>
@@ -67,16 +67,34 @@
 						</ul>
 					</div>
 				</div>
+			<%}%>
+		</div>
+		<div class="col-12">
+			<div class="row g-3 align-items-center">
+				<div class="col col-6 md:col-4">
+					<u-input type="search" name="search" placeholder="Search" value="<%-searchValue%>" class="search" no-floating></u-input>
+				</div>
+				<div class="col-auto">
+					<div class="dropdown mb-7">
+						<button type="button" class="btn-sm btn-icon btn-outline theme-secondary position-relative" data-bs-toggle="menu" data-bs-auto-close="outside">
+							<i class="icon-funnel icon-width-auto"></i>
+							<span class="filter-count badge rounded-pill theme-primary position-absolute top-0 start-100 translate-middle"><%=(selectedCount || '')%></span>
+						</button>
+						<div class="menu filter-menu"><%=filtersTemplate({ filterGroups })%></div>
+					</div>
+				</div>
+				<div class="col-auto ms-auto mb-8">
+					<span class="list-count small fg-emphasis-secondary text-nowrap"><%=(_.trim(searchValue) || selectedCount ? `${_.size(matchingNodes)} of ` : '')%><%=_.pluralize('node', _.size(nodes), true)%></span>
+				</div>
 			</div>
-		<%}%>
+		</div>
 		<%
 			// Nodes that have adopted one another (virtual-IP peering) share a clusterId, assigned per
 			// caller's own inventory server-side. Every card keeps the same fixed size regardless of
 			// group - each cluster gets its own labeled group, standalone nodes get one more, and a rule
 			// separates consecutive groups. Only worth labeling at all once a cluster exists.
-			const hasCluster = (node) => { return _.split(node.domainName || '', '.').length >= 3; };
-			const named = _.groupBy(_.filter(nodes, hasCluster), (node) => { return _.toLower(node.domainName); });
-			const unnamed = _.reject(nodes, hasCluster);
+			const named = _.groupBy(_.filter(matchingNodes, hasCluster), (node) => { return _.toLower(node.domainName); });
+			const unnamed = _.reject(matchingNodes, hasCluster);
 			const clusters = _.groupBy(_.filter(unnamed, 'clusterId'), 'clusterId');
 			const standalone = _.filter(unnamed, (node) => { return !node.clusterId; });
 			const groups = [
@@ -84,11 +102,19 @@
 				..._.map(_.values(clusters), (members) => { return { label: 'Cluster', members }; }),
 				...(_.isEmpty(standalone) ? [] : [{ label: 'Standalone', members: standalone }])
 			];
-			const showLabels = (!_.isEmpty(named) || !_.isEmpty(clusters));
+			const showLabels = _.some(nodes, (node) => { return hasCluster(node) || node.clusterId; });
+			const groupKey = (node) => { return (hasCluster(node) ? _.toLower(node.domainName) : node.clusterId); };
+			const groupSizes = _.countBy(_.filter(nodes, groupKey), groupKey);
+			const isVirtualIpHolder = (node) => { return Boolean(node.holdsVirtualIp && groupSizes[groupKey(node)] > 1); };
 		%>
-		<%if (view === 'table') {%>
+		<%if (_.isEmpty(matchingNodes)) {%>
+			<div class="no-results col-12 d-flex flex-column justify-content-center align-items-center py-7">
+				<div class="no-content-image"><%=noResultsImage%></div>
+				<h5 class="fg-4 mt-7 mb-0">Nothing matches the search or filters</h5>
+			</div>
+		<%} else if (view === 'table') {%>
 			<div class="col-12 d-flex flex-column flex-grow-1 min-h-0">
-				<div class="table-scroll overflow-y-scroll flex-grow-1 min-h-0 pe-5 mx-0 me--5">
+				<div class="table-scroll overflow-y-scroll flex-grow-1 min-h-0 mt--5 pe-5 mx-0 me--5">
 					<table class="table table-hover align-middle font-tabular-nums m-0">
 						<thead class="sticky-top">
 							<tr>
@@ -107,7 +133,7 @@
 									</tr>
 								<%}%>
 								<%_.each(group.members, (node) => {%>
-									<%=nodeTemplate({ node, view, isGrouped: showLabels, badgesTemplate, storageTemplate, menuTemplate, moment, prettyBytes })%>
+									<%=nodeTemplate({ node, view, isGrouped: showLabels, isVirtualIpHolder: isVirtualIpHolder(node), badgesTemplate, storageTemplate, menuTemplate, moment, prettyBytes })%>
 								<%})%>
 							</tbody>
 						<%})%>
@@ -122,7 +148,7 @@
 					</div>
 				<%}%>
 				<%_.each(group.members, (node) => {%>
-					<%=nodeTemplate({ node, view, badgesTemplate, storageTemplate, menuTemplate, moment, prettyBytes })%>
+					<%=nodeTemplate({ node, view, isVirtualIpHolder: isVirtualIpHolder(node), badgesTemplate, storageTemplate, menuTemplate, moment, prettyBytes })%>
 				<%})%>
 			<%})%>
 		<%}%>

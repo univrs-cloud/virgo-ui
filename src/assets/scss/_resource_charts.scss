@@ -45,6 +45,27 @@
 	width: 10rem;
 }
 
+#peer .node {
+	min-height: 2.75rem;
+	@include media-breakpoint-down(sm) {
+		width: 100%;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		> :not(.node-info) {
+			grid-row: 1;
+			grid-column: 3;
+		}
+		> :is(.dropdown, u-button), .node-actions > .dropdown {
+			margin-block: calc((1.5rem - var(--btn-input-sm-min-height)) / 2);
+		}
+		.node-addresses {
+			grid-column: 2;
+		}
+	}
+	&.adoptable {
+		--card-bg: transparent;
+		border-style: dashed;
+	}
+}
 .status-band {
 	--resource-height: calc(9.8125rem + clamp(1.5rem, 1.1rem + .75vw, 1.75rem) + var(--border-width));
 	--resource-rows: 3;
@@ -53,27 +74,6 @@
 	gap: map.get($spacers, 5);
 	#resources-monitor > .card {
 		min-height: calc(var(--resource-height) * var(--resource-rows));
-	}
-	#peer .node {
-		min-height: 2.75rem;
-		@include media-breakpoint-down(sm) {
-			width: 100%;
-			grid-template-columns: auto minmax(0, 1fr) auto;
-			> :not(.node-info) {
-				grid-row: 1;
-				grid-column: 3;
-			}
-			> :is(.dropdown, u-button), .node-actions > .dropdown {
-				margin-block: calc((1.5rem - var(--btn-input-sm-min-height)) / 2);
-			}
-			.node-addresses {
-				grid-column: 2;
-			}
-		}
-		&.adoptable {
-			--card-bg: transparent;
-			border-style: dashed;
-		}
 	}
 	#resources-monitor {
 		display: contents;

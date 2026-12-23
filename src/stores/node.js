@@ -75,6 +75,7 @@ class Node extends Store {
 		// 			isOwner: true,
 		// 			nodeId: '789',
 		// 			clusterId: 'c1',
+		// 			holdsVirtualIp: true,
 		// 			domainName: 'origin.univrs.cloud',
 		// 			connectivity: track([{ from: 24, online: true }]),
 		// 			storage: [
@@ -124,6 +125,7 @@ class Node extends Store {
 		// 			isOwner: true,
 		// 			nodeId: '345',
 		// 			clusterId: 'c2',
+		// 			holdsVirtualIp: true,
 		// 			update: { state: 'running', stage: 'download', percent: 45 },
 		// 			connectivity: track([{ from: 24, online: true }]),
 		// 			storage: [pool('messier', 'ONLINE', 88, 500e9)]

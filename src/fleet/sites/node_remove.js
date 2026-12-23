@@ -3,10 +3,7 @@ import * as nodeService from 'fleet/sites/services/node';
 const module = document.querySelector('#sites');
 
 const remove = async (event) => {
-	if (
-		!event.target.closest('a')?.classList?.contains('menu-item') ||
-		event.target.closest('a')?.dataset.action !== 'remove'
-	) {
+	if (event.target.closest('a')?.dataset.action !== 'remove') {
 		return;
 	}
 

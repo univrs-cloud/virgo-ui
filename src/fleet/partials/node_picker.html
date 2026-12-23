@@ -49,7 +49,7 @@
 								<span class="rounded-circle <%-node.online ? 'bg-success' : 'bg-danger'%>"></span>
 							</span>
 							<span class="text-truncate min-w-0"><%-node.name || node.nodeId%></span>
-							<i class="icon-circle-check icon-sm flex-shrink-0 fg-primary ms-auto ps-3"></i>
+							<i class="icon-circle-check icon-sm flex-shrink-0 fg-primary ms-auto"></i>
 						</div>
 					<%} else if (node.online) {%>
 						<a href="/nodes/<%-node.nodeId%>" rel="external" class="menu-item d-flex align-items-center">

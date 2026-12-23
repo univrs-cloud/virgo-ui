@@ -70,8 +70,14 @@
 				<%} else {%>
 					<span class="fg-body text-truncate min-w-0"><%-node.name%></span>
 				<%}%>
+				<%if (isVirtualIpHolder) {%>
+					<i class="icon-ghost icon-fw flex-shrink-0 z-1 position-relative fg-gray-500 ms-2" data-bs-toggle="tooltip" data-bs-original-title="Virtual IP"></i>
+				<%}%>
 				<%if (!node.isOwner) {%>
-					<u-badge size="sm" color="gray" tint="500" class="ms-3" pill outline>Invited</u-badge>
+					<a href="#" class="invited-badge d-flex flex-shrink-0 z-1 position-relative text-decoration-none ms-3 confirm" data-action="remove" data-node-id="<%-node.nodeId%>">
+						<u-badge size="sm" color="blue" tint="500" class="invited-label" pill outline>Invited</u-badge>
+						<u-badge size="sm" color="red" tint="500" class="remove-label" pill outline>Remove</u-badge>
+					</a>
 				<%}%>
 			</div>
 			<%if (!node.online && !isUpdatingAway && node.lastSeenAt) {%>
@@ -117,8 +123,14 @@
 							<%} else {%>
 								<span class="fg-body text-truncate min-w-0"><%-node.name%></span>
 							<%}%>
+							<%if (isVirtualIpHolder) {%>
+								<i class="icon-ghost icon-fw flex-shrink-0 z-1 position-relative fg-gray-500 ms-2" data-bs-toggle="tooltip" data-bs-original-title="Virtual IP"></i>
+							<%}%>
 							<%if (!node.isOwner) {%>
-								<u-badge size="sm" color="gray" tint="500" class="ms-3" pill outline>Invited</u-badge>
+								<a href="#" class="invited-badge d-flex flex-shrink-0 z-1 position-relative text-decoration-none ms-3 confirm" data-action="remove" data-node-id="<%-node.nodeId%>">
+									<u-badge size="sm" color="blue" tint="500" class="invited-label" pill outline>Invited</u-badge>
+									<u-badge size="sm" color="red" tint="500" class="remove-label" pill outline>Remove</u-badge>
+								</a>
 							<%}%>
 						</h5>
 					</div>

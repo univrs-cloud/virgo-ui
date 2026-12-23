@@ -522,6 +522,11 @@ html:not(:has(head > base[href="/"])) {
 				padding-bottom: map.get($spacers, 4);
 			}
 		}
+		.drawer-title {
+			.menu-item {
+				min-height: 2.75rem;
+			}
+		}
 	}
 }
 
