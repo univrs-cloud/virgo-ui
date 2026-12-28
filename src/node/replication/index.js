@@ -30,5 +30,20 @@ const retryReplication = (event) => {
 	replicationService.retryReplication(data);
 };
 
+const deleteReplica = async (event) => {
+	const button = event.target.closest('.replica-delete');
+	if (!button) {
+		return;
+	}
+
+	const { replicationDataset: dataset, title } = button.dataset;
+	if (!await confirm(`Are you sure you want to delete the ${_.escape(title)} data on this node?<br><br>The ${_.escape(title)} data on this node and all its snapshots will be <strong>permanently deleted</strong>. ${_.escape(title)} then replicates here again from the start.`, { buttons: [{ text: 'Delete data', class: 'btn-solid theme-danger' }], acknowledge: 'I understand this permanently erases data and this cannot be undone' })) {
+		return;
+	}
+
+	replicationService.deleteReplica({ dataset });
+};
+
 document.addEventListener('switch-changed', toggleReplication);
 document.addEventListener('click', retryReplication);
+document.addEventListener('click', deleteReplica);

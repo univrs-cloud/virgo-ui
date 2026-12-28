@@ -72,7 +72,7 @@
 										<small class="fg-4 d-block text-truncate">State</small>
 										<u-badge color="gray" tint="100" pill>Replicated</u-badge>
 									</div>
-									<%=receivedReplicationTemplate({ receivedReplication, snapshots: folder.snapshots, replicaOf: folder.replicaOf, replicationNodes, system, moment })%>
+									<%=receivedReplicationTemplate({ receivedReplication, replicationJobs, title: folder.comment, snapshots: folder.snapshots, replicaOf: folder.replicaOf, replicationNodes, system, moment })%>
 								</div>
 							</div>
 						<%}%>

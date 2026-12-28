@@ -71,7 +71,7 @@
 									<%}%>
 								</div>
 								<%if (app.isReplicated) {%>
-									<%=receivedReplicationTemplate({ receivedReplication, snapshots: app.snapshots, replicaOf: app.replicaOf, replicationNodes, system, moment })%>
+									<%=receivedReplicationTemplate({ receivedReplication, replicationJobs, title: app.title, snapshots: app.snapshots, replicaOf: app.replicaOf, replicationNodes, system, moment })%>
 								<%}%>
 								<%if (!app.isUnmanaged && !app.isReplicated) {%>
 									<div class="col-6">

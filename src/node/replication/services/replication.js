@@ -2,7 +2,7 @@ import Job from 'stores/job';
 import Host from 'stores/host';
 
 const isReplicationJob = (job) => {
-	return _.includes(['host:replications:toggle', 'host:replications:retry'], job?.name);
+	return _.includes(['host:replications:toggle', 'host:replications:retry', 'host:replications:delete'], job?.name);
 };
 
 const getReplicationJobs = () => {
@@ -36,6 +36,10 @@ const retryReplication = (data) => {
 	Host.retryReplication(data);
 };
 
+const deleteReplica = (data) => {
+	Host.deleteReplica(data);
+};
+
 export {
 	isReplicationJob,
 	getReplicationJobs,
@@ -43,5 +47,6 @@ export {
 	getReceivedReplications,
 	getReplicationNodes,
 	toggleReplication,
-	retryReplication
+	retryReplication,
+	deleteReplica
 };

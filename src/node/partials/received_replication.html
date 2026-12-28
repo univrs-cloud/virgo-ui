@@ -42,3 +42,9 @@
 		<span><%-_.toLower(_.compact([_.find(replicationNodes, { id: replicaOf }).name, ..._.tail(_.split(system?.osInfo?.fqdn, '.'))]).join('.'))%></span>
 	</div>
 <%}%>
+<%if (receivedReplication?.isMismatched) {%>
+	<div class="col-12">
+		<small class="d-block mb-3">This node already has different <%-title%> data, so <%-title%> cannot replicate here.</small>
+		<u-button variant="danger" size="sm" class="replica-delete" data-replication-dataset="<%-receivedReplication.dataset%>" data-title="<%-title%>" outline <%=(_.some(replicationJobs, { name: 'host:replications:delete', data: { config: { dataset: receivedReplication.dataset } } }) ? 'disabled' : '')%>>Delete data</u-button>
+	</div>
+<%}%>
