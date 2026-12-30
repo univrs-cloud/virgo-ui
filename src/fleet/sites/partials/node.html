@@ -43,7 +43,7 @@
 		}
 
 		if (node.ups?.batteryCharge === false) {
-			return { color: 'red', tint: 100, icon: 'icon-car-battery', animation: '', label: 'No UPS', tip: 'No UPS detected on this node' };
+			return { color: 'red', tint: 100, icon: 'icon-car-battery', animation: '', label: '', tip: 'No UPS detected on this node' };
 		}
 
 		if (node.ups === 'remote i/o error' || node.ups?.error === 'unreachable') {
