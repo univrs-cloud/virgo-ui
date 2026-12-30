@@ -17,5 +17,6 @@
 </div>
 
 <h6 class="mt-6 mb-2">2. Add the DNS records</h6>
-<p class="mb-3">At the company that manages the DNS of <%-domain.name%>, add these records.</p>
-<%=mailDnsRecordsTemplate({ domain, mailserver })%>
+<p class="mb-3">Add these records in the DNS settings of <%-domain.name%>, usually on the website where you bought the domain. Then check that they are set up.</p>
+<u-button variant="secondary" size="sm" class="check-dns mb-5" outline <%=(isChecking ? 'disabled' : '')%>><%=(isChecking ? 'Checking...' : 'Check')%></u-button>
+<%=mailDnsRecordsTemplate({ domain, hasStatus: (isChecking || !_.isEmpty(checkedRecords)), isChecking, checkedRecords })%>

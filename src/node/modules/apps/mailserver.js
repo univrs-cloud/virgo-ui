@@ -20,16 +20,43 @@ const addedDomains = new Set();
 document.querySelector('body').insertAdjacentHTML('beforeend', domainModalPartial + accountModalPartial + passwordModalPartial + quotaModalPartial + aliasModalPartial + banModalPartial + setupModalPartial);
 
 const setupModal = document.querySelector('#mail-domain-setup');
+let setupDomain = null;
 
-const showDomainSetup = (name) => {
-	const mailserver = appService.getMailserver();
-	const domain = _.find(mailserver?.domains, { name });
+const renderDomainSetup = ({ isChecking = false, checkedRecords = [] } = {}) => {
+	const domain = _.find(appService.getMailserver()?.domains, { name: setupDomain });
 	if (!domain) {
 		return;
 	}
 
+	morphdom(
+		setupModal.querySelector('.dialog-body'),
+		`<div>${setupBodyTemplate({ domain, nodeAddress: appService.getNodeAddress(), isChecking, checkedRecords, mailDnsRecordsTemplate })}</div>`,
+		{ childrenOnly: true }
+	);
+};
+
+const checkDomainSetup = async (event) => {
+	const button = event.target.closest('.check-dns');
+	if (!button || button.hasAttribute('disabled')) {
+		return;
+	}
+
+	const name = setupDomain;
+	renderDomainSetup({ isChecking: true });
+	const checkedRecords = await appService.checkMailDns(name);
+	if (setupDomain === name) {
+		renderDomainSetup({ checkedRecords });
+	}
+};
+
+const showDomainSetup = (name) => {
+	if (!_.some(appService.getMailserver()?.domains, { name })) {
+		return;
+	}
+
+	setupDomain = name;
 	setupModal.querySelector('.dialog-title').textContent = `Set up ${name}`;
-	setupModal.querySelector('.dialog-body').innerHTML = setupBodyTemplate({ domain, mailserver, nodeAddress: appService.getNodeAddress(), mailDnsRecordsTemplate });
+	renderDomainSetup();
 	bootstrap.Dialog.getOrCreateInstance(setupModal).show();
 };
 
@@ -310,5 +337,7 @@ wire('#mail-ban-create', {
 	},
 	toData: (data) => { return { ip: _.trim(data.ip) }; }
 });
+
+setupModal.addEventListener('click', checkDomainSetup);
 
 appService.subscribe([announceAddedDomains]);

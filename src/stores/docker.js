@@ -146,6 +146,10 @@ class Docker extends Store {
 		this.socket.emit('app:mailserver:fetch', {});
 	}
 
+	checkMailDns(domain) {
+		return this.socket.timeout(30000).emitWithAck('app:mailserver:dns:check', { domain });
+	}
+
 	manageMailserver(action, data) {
 		this.socket.emit(`app:mailserver:${action}`, data);
 	}

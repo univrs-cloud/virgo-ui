@@ -81,6 +81,8 @@ let apps = [];
 const appTabs = {};
 const expandedChangelogs = new Set();
 const expandedDns = new Set();
+const checkingDns = new Set();
+const checkedDns = {};
 
 const renderChangelog = (changelog) => {
 	const template = document.createElement('template');
@@ -267,6 +269,20 @@ const toggleChangelog = (event) => {
 	renderAppDetails(name);
 };
 
+const checkDns = async (name, domain) => {
+	if (checkingDns.has(domain)) {
+		return;
+	}
+
+	checkingDns.add(domain);
+	delete checkedDns[domain];
+	checkedDns[domain] = await appService.checkMailDns(domain);
+	checkingDns.delete(domain);
+	if (details.querySelector('.item')?.dataset.name === name) {
+		renderAppDetails(name);
+	}
+};
+
 const toggleDns = (event) => {
 	const toggle = event.target.closest('[data-mail-dns]');
 	const name = toggle?.closest('.item')?.dataset?.name;
@@ -280,7 +296,19 @@ const toggleDns = (event) => {
 		expandedDns.delete(domain);
 	} else {
 		expandedDns.add(domain);
+		checkDns(name, domain);
 	}
+	renderAppDetails(name);
+};
+
+const recheckDns = (event) => {
+	const button = event.target.closest('[data-mail-dns-check]');
+	const name = button?.closest('.item')?.dataset?.name;
+	if (!name || button.hasAttribute('disabled')) {
+		return;
+	}
+
+	checkDns(name, button.dataset.mailDnsCheck);
 	renderAppDetails(name);
 };
 
@@ -584,7 +612,7 @@ const renderAppDetails = (name) => {
 	const activeTab = (app.isReplicated && reachableTab === 'services' ? 'recovery' : reachableTab);
 	morphdom(
 		details,
-		`<div>${appDetailsTemplate({ app, jobs, appJobs, serviceJobs, nextcloudJobs, nextcloudAppUpdates, nextcloudAccounts, mailserver, traefik, snapshotRules, replicationNodes, replicationByDataset, replicationJobs, receivedReplication, system: systemService.getSystem(), appActionsTemplate, appProtectionTemplate, appRecoveryTemplate, appSnapshotActionsTemplate, appNextcloudAppsTemplate, appNextcloudAccountsTemplate, appMailserverTemplate, appTraefikTemplate, mailDnsRecordsTemplate, replicationNodesTemplate, receivedReplicationTemplate, expandedChangelogs: [...expandedChangelogs], expandedDns: [...expandedDns], renderChangelog, renderSnapshots: snapshots.render, networkMaxBytesPerSec, isIntegrationRunning, activeTab, prettyBytes, prettyMilliseconds, moment, banReason })}</div>`,
+		`<div>${appDetailsTemplate({ app, jobs, appJobs, serviceJobs, nextcloudJobs, nextcloudAppUpdates, nextcloudAccounts, mailserver, traefik, snapshotRules, replicationNodes, replicationByDataset, replicationJobs, receivedReplication, system: systemService.getSystem(), appActionsTemplate, appProtectionTemplate, appRecoveryTemplate, appSnapshotActionsTemplate, appNextcloudAppsTemplate, appNextcloudAccountsTemplate, appMailserverTemplate, appTraefikTemplate, mailDnsRecordsTemplate, replicationNodesTemplate, receivedReplicationTemplate, expandedChangelogs: [...expandedChangelogs], expandedDns: [...expandedDns], checkingDns: [...checkingDns], checkedDns, renderChangelog, renderSnapshots: snapshots.render, networkMaxBytesPerSec, isIntegrationRunning, activeTab, prettyBytes, prettyMilliseconds, moment, banReason })}</div>`,
 		{
 			childrenOnly: true,
 			onBeforeElUpdated: (fromEl, toEl) => {
@@ -707,6 +735,7 @@ module.addEventListener('click', performNextcloudAction);
 module.addEventListener('click', changeNextcloudGroup);
 module.addEventListener('click', toggleChangelog);
 module.addEventListener('click', toggleDns);
+module.addEventListener('click', recheckDns);
 module.addEventListener('click', performMailAction);
 module.addEventListener('click', performTraefikAction);
 module.addEventListener('click', performServiceAction);

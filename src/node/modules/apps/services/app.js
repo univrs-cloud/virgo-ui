@@ -364,6 +364,18 @@ const fetchMailserver = () => {
 	Docker.fetchMailserver();
 };
 
+const checkMailDns = async (domain) => {
+	try {
+		const response = await Docker.checkMailDns(domain);
+		if (response?.status !== 'succeeded') {
+			throw new Error(response?.message);
+		}
+		return response.records;
+	} catch (error) {
+		return _.map(_.find(getMailserver()?.domains, { name: domain })?.records, (record) => { return { ...record, status: 'unknown' }; });
+	}
+};
+
 const manageMailserver = (action, data) => {
 	Docker.manageMailserver(action, data);
 };
@@ -433,6 +445,7 @@ export {
 	fetchNextcloudAccounts,
 	manageNextcloudAccounts,
 	fetchMailserver,
+	checkMailDns,
 	manageMailserver,
 	fetchTraefik,
 	manageTraefik,

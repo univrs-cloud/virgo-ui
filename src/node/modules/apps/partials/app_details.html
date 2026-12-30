@@ -564,7 +564,7 @@
 							</div>
 						<%}%>
 						<%if (_.toLower(app.name) === 'mailserver' && _.startsWith(activeTab, 'mail-') && isIntegrationRunning) {%>
-							<%=appMailserverTemplate({ app, appJobs, mailserver, mailTab: activeTab, expandedDns, mailDnsRecordsTemplate, prettyBytes, moment, banReason })%>
+							<%=appMailserverTemplate({ app, appJobs, mailserver, mailTab: activeTab, expandedDns, checkingDns, checkedDns, mailDnsRecordsTemplate, prettyBytes, moment, banReason })%>
 						<%}%>
 						<%if (_.toLower(app.name) === 'traefik' && _.startsWith(activeTab, 'traefik-') && isIntegrationRunning) {%>
 							<%=appTraefikTemplate({ appJobs, traefik, traefikTab: activeTab, moment, banReason })%>

@@ -55,7 +55,10 @@
 								<%if (!domain.dkim) {%>
 									<small class="d-block fg-orange-500">No DKIM key, so mail from this domain is not signed.</small>
 								<%}%>
-								<a href="#" class="d-inline-block small underline-0 hover:underline-80" data-mail-dns="<%-domain.name%>">DNS records<i class="<%=(_.includes(expandedDns, domain.name) ? 'icon-chevron-up' : 'icon-chevron-down')%> icon-xs align-middle ms-1"></i></a>
+								<div class="d-flex align-items-center gap-3">
+									<a href="#" class="d-inline-block small underline-0 hover:underline-80" data-mail-dns="<%-domain.name%>">DNS records<i class="<%=(_.includes(expandedDns, domain.name) ? 'icon-chevron-up' : 'icon-chevron-down')%> icon-xs align-middle ms-1"></i></a>
+									<u-button variant="secondary" size="xs" class="flex-shrink-0 lh-1 <%=(_.includes(expandedDns, domain.name) ? '' : 'invisible')%>" data-mail-dns-check="<%-domain.name%>" outline <%=(_.includes(checkingDns, domain.name) ? 'disabled' : '')%>><%=(_.includes(checkingDns, domain.name) ? 'Checking...' : 'Check')%></u-button>
+								</div>
 							</div>
 						</div>
 						<div class="dropdown">
@@ -78,7 +81,7 @@
 					<%if (_.includes(expandedDns, domain.name)) {%>
 						<div class="d-flex mt-3">
 							<i class="icon-globe icon-fw invisible flex-shrink-0 me-3"></i>
-							<%=mailDnsRecordsTemplate({ domain, mailserver })%>
+							<%=mailDnsRecordsTemplate({ domain, hasStatus: true, isChecking: _.includes(checkingDns, domain.name), checkedRecords: checkedDns[domain.name] })%>
 						</div>
 					<%}%>
 				</div>
