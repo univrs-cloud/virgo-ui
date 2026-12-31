@@ -27,6 +27,7 @@ const VARIABLE_PATTERN = /^[a-z_][a-z0-9_]*$/i;
 const PLAIN_PATTERN = /^[\w.\/@,+:=-]*$/;
 const NEW_SERVICE = { name: '', image: '', network: 'public', domain: '', port: '', isPrivate: true, isRedirectingWww: false, restart: 'unless-stopped', ports: [], volumes: [], variables: [] };
 const NEW_VOLUME = { source: '', target: '', isReadOnly: false };
+const NEW_NODE_VOLUME = { source: '', target: '', isReadOnly: false, isOnNode: true };
 const NEW_PORT = { published: '', target: '', protocol: 'tcp' };
 const NEW_VARIABLE = { name: '', value: '' };
 let modal = null;
@@ -67,6 +68,15 @@ const getAppName = () => {
 
 const getAppFolder = () => {
 	return `${APPS_DIR}/${NAME_PREFIX}${getAppName() || 'app'}/`;
+};
+
+const readVolumeSource = (volume) => {
+	const source = _.trim(valueOf(volume.querySelector('.volume-source')), '/');
+	return (volume.classList.contains('volume-on-node') ? `/${source}` : source);
+};
+
+const hasAppVolumes = () => {
+	return form.querySelector('.volume:not(.volume-on-node)') !== null;
 };
 
 const getTakenHosts = () => {
@@ -136,7 +146,7 @@ const readConfig = () => {
 					: []),
 				volumes: _.map(service.querySelectorAll('.volume'), (volume) => {
 					return {
-						source: _.trim(valueOf(volume.querySelector('.volume-source')), '/'),
+						source: readVolumeSource(volume),
 						target: valueOf(volume.querySelector('.volume-target')),
 						isReadOnly: volume.querySelector('.volume-read-only').checked
 					};
@@ -183,7 +193,8 @@ const toCompose = (config) => {
 		if (!_.isEmpty(service.volumes)) {
 			lines.push('    volumes:');
 			_.each(_.sortBy(service.volumes, (volume) => { return (volume.isReadOnly ? 0 : 1); }), (volume) => {
-				lines.push(`      - \${APP_DIR:-${APPS_DIR}/${appName}}/${volume.source}:${volume.target}${volume.isReadOnly ? ':ro' : ''}`);
+				const source = (_.startsWith(volume.source, '/') ? volume.source : `\${APP_DIR:-${APPS_DIR}/${appName}}/${volume.source}`);
+				lines.push(`      - ${source}:${volume.target}${volume.isReadOnly ? ':ro' : ''}`);
 			});
 		}
 
@@ -268,14 +279,14 @@ const update = () => {
 		service.querySelector('.service-title').textContent = (valueOf(service.querySelector('.service-name')) || 'Service');
 		service.querySelector('.service-subtitle').textContent = valueOf(service.querySelector('.service-image'));
 	});
-	if ((form.querySelector('.volume') !== null) !== hasVolumes) {
+	if (hasAppVolumes() !== hasVolumes) {
 		renderProtection();
 	}
 	composePreview.textContent = toCompose(readConfig());
 };
 
 const renderProtection = () => {
-	hasVolumes = (form.querySelector('.volume') !== null);
+	hasVolumes = hasAppVolumes();
 	form.querySelector('.protection-body').innerHTML = snapshotRulesTemplate({ snapshotRules: appCenterService.getSnapshotRules(), selectedRule: snapshotRule, hasVolumes });
 };
 
@@ -325,7 +336,7 @@ const addService = (service) => {
 };
 
 const addRow = (event) => {
-	const button = event.target.closest('.add-service, .add-volume, .add-port, .add-variable, .remove-service, .remove-row, .toggle-service');
+	const button = event.target.closest('.add-service, .add-volume, .add-node-volume, .add-port, .add-variable, .remove-service, .remove-row, .toggle-service');
 	if (!button) {
 		return;
 	}
@@ -356,6 +367,9 @@ const addRow = (event) => {
 	const service = button.closest('.service');
 	if (button.classList.contains('add-volume')) {
 		service.querySelector('.volumes').insertAdjacentHTML('beforeend', volumeTemplate({ volume: NEW_VOLUME, appFolder: getAppFolder() }));
+	}
+	if (button.classList.contains('add-node-volume')) {
+		service.querySelector('.volumes').insertAdjacentHTML('beforeend', volumeTemplate({ volume: NEW_NODE_VOLUME, appFolder: getAppFolder() }));
 	}
 	if (button.classList.contains('add-port')) {
 		service.querySelector('.ports').insertAdjacentHTML('beforeend', portTemplate({ port: NEW_PORT }));
@@ -575,10 +589,14 @@ const getValidation = (isEditing) => {
 			selector: '.volume-source',
 			rules: {
 				custom: {
-					validate: (value) => {
+					validate: (value, input) => {
 						const folder = _.trim(_.trim(value), '/');
 						if (_.isEmpty(folder)) {
 							return `Can't be empty`;
+						}
+
+						if (input.closest('.volume-on-node') && !_.startsWith(_.trim(value), '/')) {
+							return 'Must be a path starting with /';
 						}
 
 						const isValid = FOLDER_PATTERN.test(folder) && !_.some(_.split(folder, '/'), (segment) => { return segment === '.' || segment === '..'; });

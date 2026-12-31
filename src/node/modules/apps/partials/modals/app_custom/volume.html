@@ -1,9 +1,14 @@
-<div class="volume border rounded-4 p-3 pb-0 mb-3">
+<%const isOnNode = (volume.isOnNode || _.startsWith(volume.source, '/'));%>
+<div class="volume <%=(isOnNode ? 'volume-on-node' : '')%> border rounded-4 p-3 pb-0 mb-3">
 	<div class="row gx-3 gy-0 align-items-center">
 		<div class="col-12">
-			<u-input label="Folder" class="volume-source" value="<%-volume.source%>">
-				<span slot="prefix" class="volume-prefix"><%-appFolder%></span>
-			</u-input>
+			<%if (isOnNode) {%>
+				<u-input label="Path on node" class="volume-source" value="<%-volume.source%>" placeholder="/etc/localtime" tip="Any file or folder on the node. It isn't included in the app's snapshots."></u-input>
+			<%} else {%>
+				<u-input label="Folder" class="volume-source" value="<%-volume.source%>" tip="Kept in the app's own storage space and included in its snapshots.">
+					<span slot="prefix" class="volume-prefix"><%-appFolder%></span>
+				</u-input>
+			<%}%>
 		</div>
 		<div class="col">
 			<u-input label="Path in container" class="volume-target" value="<%-volume.target%>" placeholder="/data"></u-input>
@@ -12,7 +17,7 @@
 			<u-checkbox class="volume-read-only" label="Read-only" <%=(volume.isReadOnly ? 'checked' : '')%>></u-checkbox>
 		</div>
 		<div class="col-auto mb-7">
-			<u-button variant="secondary" class="remove-row d-flex" outline><i class="icon-x icon-fw"></i></u-button>
+			<button type="button" class="remove-row btn-icon btn-text theme-secondary btn-xs chip-dismiss-danger"><i class="icon-x icon-fw"></i></button>
 		</div>
 	</div>
 </div>

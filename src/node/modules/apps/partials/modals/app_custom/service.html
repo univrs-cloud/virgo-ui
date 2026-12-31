@@ -6,8 +6,8 @@
 				<span class="service-subtitle fs-sm fg-4 text-truncate"></span>
 			</div>
 			<div class="d-flex align-items-center gap-2 ms-auto">
-				<button type="button" class="toggle-service btn-icon btn-text theme-secondary btn-sm"><i class="icon-chevron-up icon-fw"></i></button>
-				<u-button variant="secondary" size="sm" class="remove-service d-flex" outline><i class="icon-x icon-fw"></i></u-button>
+				<button type="button" class="toggle-service btn-icon btn-text theme-secondary btn-xs"><i class="icon-chevron-up icon-fw"></i></button>
+				<button type="button" class="remove-service btn-icon btn-text theme-secondary btn-xs chip-dismiss-danger"><i class="icon-x icon-fw"></i></button>
 			</div>
 		</div>
 		<div class="service-body collapse show">
@@ -53,7 +53,10 @@
 			</div>
 			<div class="fg-emphasis-secondary mt-5 mb-3">Volumes</div>
 			<div class="volumes"><%=_.join(_.map(service.volumes, (volume) => { return volumeTemplate({ volume, appFolder }); }), '')%></div>
-			<button type="button" class="add-volume btn-link d-inline-block p-0 min-h-0"><i class="icon-plus icon-fw me-1"></i>Add volume</button>
+			<div class="d-flex align-items-center gap-5">
+				<button type="button" class="add-volume btn-link d-inline-block p-0 min-h-0"><i class="icon-plus icon-fw me-1"></i>Add app folder</button>
+				<button type="button" class="add-node-volume btn-link d-inline-block p-0 min-h-0"><i class="icon-plus icon-fw me-1"></i>Add node path</button>
+			</div>
 			<div class="fg-emphasis-secondary mt-5 mb-3">Variables</div>
 			<div class="variables"><%=_.join(_.map(service.variables, (variable) => { return variableTemplate({ variable }); }), '')%></div>
 			<button type="button" class="add-variable btn-link d-inline-block p-0 min-h-0"><i class="icon-plus icon-fw me-1"></i>Add variable</button>
