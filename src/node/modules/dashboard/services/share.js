@@ -1,4 +1,5 @@
 import Share from 'stores/share';
+import Host from 'stores/host';
 import { createSubscription, storeAttach } from 'libs/services/module_store_subscription';
 
 const { subscribe } = createSubscription({
@@ -6,6 +7,10 @@ const { subscribe } = createSubscription({
 		{
 			store: Share,
 			propertyNames: ['shares']
+		},
+		{
+			store: Host,
+			propertyNames: ['system']
 		}
 	],
 	attachStore: storeAttach.beforeCallbacks,
@@ -18,13 +23,21 @@ const { subscribe } = createSubscription({
 
 		return {
 			shares: _.orderBy(
-				properties.shares,
+				_.map(properties.shares, (share) => { return { ...share, replicaStatus: composeReplicaStatus(share, properties?.system) }; }),
 				[(entity) => { return entity.comment.toLowerCase(); }],
 				['asc']
 			)
 		};
 	}
 });
+
+function composeReplicaStatus(share, system) {
+	if (!isAdmin || _.isUndefined(system?.virtualIp) || system.virtualIp?.holding) {
+		return null;
+	}
+
+	return (share.hasDataset === false || share.replicaOf === null ? 'not-replicated' : 'replicated');
+}
 
 export {
 	subscribe

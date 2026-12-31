@@ -1,4 +1,5 @@
 import Docker from 'stores/docker';
+import Host from 'stores/host';
 import { createSubscription, storeAttach } from 'libs/services/module_store_subscription';
 
 const CATEGORY_ORDER = ['Productivity', 'Media', 'Dev', 'Networking', 'System'];
@@ -7,7 +8,11 @@ const { subscribe } = createSubscription({
 	stores: [
 		{
 			store: Docker,
-			propertyNames: ['configured', 'containers', 'imageUpdates', 'nextcloud']
+			propertyNames: ['configured', 'containers', 'imageUpdates', 'nextcloud', 'templates']
+		},
+		{
+			store: Host,
+			propertyNames: ['system']
 		}
 	],
 	attachStore: storeAttach.beforeCallbacks,
@@ -23,6 +28,26 @@ const { subscribe } = createSubscription({
 		};
 	}
 });
+
+function findTemplate(templates, name) {
+	const appName = _.toLower(name);
+	return _.find(templates, (template) => {
+		const templateName = _.toLower(template.name);
+		return templateName === appName || (template.multiple === true && _.startsWith(appName, `${templateName}-`));
+	});
+}
+
+function composeReplicaStatus(app, templates, system) {
+	if (!isAdmin || _.isNull(templates) || _.isUndefined(system?.virtualIp) || system.virtualIp?.holding) {
+		return null;
+	}
+
+	if (_.toLower(findTemplate(templates, app.name)?.scope) === 'node') {
+		return (app.hasDataset === false ? 'not-replicated' : null);
+	}
+
+	return (app.hasDataset === false || app.replicaOf === null ? 'not-replicated' : 'replicated');
+}
 
 function composeDashboardApps(properties) {
 	let apps = _.map(properties?.configured, (entity) => {
@@ -49,6 +74,7 @@ function composeDashboardApps(properties) {
 				entity.state = 'warning'; // Some containers are running/restarting, others are not
 			}
 			entity.urls = Docker.composeUrlFromLabels(entity.projectContainers);
+			entity.replicaStatus = composeReplicaStatus(entity, properties?.templates, properties?.system);
 		}
 		return entity;
 	});

@@ -22,7 +22,15 @@
 						<%}%>
 					</div>
 				</div>
-				<%if (isAuthenticated && runtimeRole?.toLowerCase() !== 'fleet' && app.canEmbed === true && _.includes(['success', 'warning'], app.state) && !_.isEmpty(windowUrls)) {%>
+				<%if (app.replicaStatus === 'replicated') {%>
+					<div class="col-auto d-flex fs-sm pe-1">
+						<i class="icon-repeat icon-fw fg-secondary pe-auto" data-bs-toggle="tooltip" data-bs-original-title="Replicated"></i>
+					</div>
+				<%} else if (app.replicaStatus === 'not-replicated') {%>
+					<div class="col-auto d-flex fs-sm pe-1">
+						<i class="icon-repeat-off icon-fw fg-secondary pe-auto" data-bs-toggle="tooltip" data-bs-original-title="Not replicated"></i>
+					</div>
+				<%} else if (isAuthenticated && runtimeRole?.toLowerCase() !== 'fleet' && app.canEmbed === true && _.includes(['success', 'warning'], app.state) && !_.isEmpty(windowUrls)) {%>
 					<div class="col-auto d-none lg:d-block">
 						<%if (_.size(windowUrls) === 1) {%>
 							<a href="#" class="open-window btn-icon btn-text theme-secondary btn-xs fs-sm position-relative z-2" data-url="<%-windowUrls[0]%>" data-label="<%-app.title%>" data-icon="<%-(app.isUnmanaged ? '' : app.icon)%>">
