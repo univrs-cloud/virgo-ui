@@ -36,7 +36,7 @@
 		"bootstrap": "^6.0.0-alpha.2",
 		"bytes": "^3.1.2",
 		"copy-to-clipboard": "^4.0.2",
-		"dompurify": "^3.5.2",
+		"dompurify": "^3.5.3",
 		"fuse.js": "^7.5.0",
 		"inter-ui": "^4.1.1",
 		"lit": "^3.3.3",
@@ -67,7 +67,7 @@
 		"cssnano": "^10.3.0",
 		"dotenv": "^18.0.10",
 		"html-webpack-plugin": "^5.6.8",
-		"lucide-static": "1.97.0",
+		"lucide-static": "1.98.0",
 		"mini-css-extract-plugin": "^2.10.2",
 		"node-deb": "^0.10.7",
 		"postcss": "^8.5.35",
@@ -79,7 +79,7 @@
 		"subset-font": "^2.10.0",
 		"webpack": "^5.114.5",
 		"webpack-cli": "^8.0.0",
-		"webpack-dev-server": "^6.4.1",
+		"webpack-dev-server": "^6.5.0",
 		"webpack-pwa-manifest": "^4.3.0"
 	},
 	"allowScripts": {
